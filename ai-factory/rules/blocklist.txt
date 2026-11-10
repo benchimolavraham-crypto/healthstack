@@ -1,0 +1,91 @@
+# Words and names that block a design automatically (case-insensitive, whole words).
+# One per line. Lines starting with # are comments. Add to this whenever you spot something.
+# This catches the obvious cases only. The Checker and the Boss still review every design by eye.
+
+# Studios / franchises
+marvel
+avengers
+disney
+pixar
+dc comics
+star wars
+jedi
+sith
+mandalorian
+harry potter
+hogwarts
+pokemon
+pikachu
+nintendo
+mario
+zelda
+sanrio
+hello kitty
+looney tunes
+simpsons
+spongebob
+transformers
+ghostbusters
+lord of the rings
+hobbit
+game of thrones
+stranger things
+
+# Characters
+iron man
+tony stark
+doctor doom
+dr doom
+dr. doom
+spider-man
+spiderman
+batman
+superman
+hulk
+loki
+deadpool
+wolverine
+captain america
+thanos
+groot
+yoda
+darth vader
+mickey
+minnie
+elsa
+stitch
+grinch
+snoopy
+garfield
+shrek
+minion
+minions
+
+# Brands
+nike
+adidas
+supreme
+gucci
+louis vuitton
+chanel
+coca-cola
+coca cola
+pepsi
+starbucks
+mcdonald's
+mcdonalds
+tesla
+harley-davidson
+barbie
+lego
+nfl
+nba
+mlb
+nhl
+super bowl
+olympics
+olympic
+world cup
+fifa
+ncaa
+march madness

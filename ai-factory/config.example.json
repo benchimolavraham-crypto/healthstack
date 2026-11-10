@@ -1,0 +1,32 @@
+{
+  "brandName": "CHANGE ME",
+  "aiDisclosure": "Design created with the help of AI tools, then reviewed and finalized by our studio. Printed and shipped by our production partner, Printify.",
+  "descriptionFooter": "Soft, lightweight unisex tee. Unisex sizing: size down for a fitted look. Machine wash cold, inside out. Do not iron the print.",
+
+  "departments": {
+    "shirts": { "startDate": null, "monthlyCapUsd": 60 },
+    "gifts": { "startDate": null, "monthlyCapUsd": 30 }
+  },
+
+  "images": {
+    "provider": "openai",
+    "model": "gpt-image-1",
+    "size": "1024x1536",
+    "quality": "medium",
+    "estCostUsd": 0.06
+  },
+
+  "printify": {
+    "shopId": null,
+    "blueprintId": null,
+    "printProviderId": null,
+    "colors": ["Black", "White", "Navy", "Heather Grey"],
+    "sizes": ["S", "M", "L", "XL", "2XL"],
+    "priceCents": 2999,
+    "bigSizePriceCents": 3299,
+    "bigSizes": ["2XL", "3XL"],
+    "placement": { "x": 0.5, "y": 0.45, "scale": 0.85, "angle": 0 }
+  },
+
+  "etsyListingFeeUsd": 0.2
+}

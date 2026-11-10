@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Standalone AI factory scripts (plain Node, not part of the Next.js app)
+    "ai-factory/**",
   ]),
 ]);
 
