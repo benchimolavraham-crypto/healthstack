@@ -3,19 +3,32 @@
 Work top to bottom. Check items off as you go. The owner's accounts are the owner's: agents
 never create accounts or enter payment details.
 
-## Part 1: Accounts (owner, about 1 hour)
+## Part 1: Accounts (owner, about 1 hour, ~$105–125 up front)
 
-- [ ] **Etsy seller account.** Shop name = the brand name. Turn on two-factor login.
-- [ ] **Printify account** → *Manage my stores* → connect the Etsy shop.
+Do these in order. Save every key in a password manager; never paste keys into chat.
+
+- [x] **Etsy shop** (https://www.etsy.com/sell): published, Etsy Payments on, Etsy Plus
+      ($10/mo; gives 15 listings + $5 ads credit monthly and the $29 set-up fee back after
+      6 months). Set a calendar reminder at day 60 to cancel Etsy Plus if the shop is killed.
+- [ ] **Printify** (https://printify.com/app/register): My stores → connect Etsy. Profile →
+      Connections → generate a token (all scopes). Shown once: save it.
 - [ ] In Etsy, add **Printify as a production partner** (Shop Manager → Settings → Production
       partners). Every listing must name it.
-- [ ] **Printify personal access token**: My Profile → Connections → generate a token with
-      products, uploads, shops and catalog access. Save it in a password manager.
-- [ ] **OpenAI API account** (for images): add $20 credit and set a **monthly usage limit**
-      (Settings → Limits).
-- [ ] **Anthropic API account** (for the agents): add credit and set a **monthly spend limit**
-      in the Console. Use an API key, not a Claude Pro/Max login.
-- [ ] Optional: **eRank** basic plan for keyword research.
+- [ ] **Vultr** (https://www.vultr.com/register/): card with the $0 deposit option, 2FA on,
+      then https://my.vultr.com/settings/#settingsapi → Enable API (+ Allow All IPv4).
+      Don't create a server; Claude does that with the API key.
+- [ ] **Tailscale** (https://login.tailscale.com/start): install on phone and computer
+      (https://tailscale.com/download), same login. Turn on MagicDNS + HTTPS at
+      https://login.tailscale.com/admin/dns.
+- [ ] **OpenAI** (https://platform.openai.com/signup): add $20, auto-recharge off, $30 monthly
+      budget, **verify the organization** (ID check, needed for image models), create a key.
+- [ ] **Anthropic** (https://console.anthropic.com): add $25, create a key. API key only,
+      never a Claude Pro/Max login.
+
+**Where keys go:** the Vultr key goes to Claude through the secure credential form (it's the
+only key Claude needs, to build the server). The Printify, OpenAI and Anthropic keys are
+pasted by the owner directly into the server's StarNet dashboard / `ai-factory/.env`, so they
+live only on the owner's server.
 
 ## Part 2: Configure the factory (owner + Claude, about 30 minutes)
 
@@ -52,25 +65,28 @@ full-size tee print, so un-upscaled art can print soft. Options, cheapest first:
 2. Run art through an AI upscaler (Upscayl is free on a desktop; paid APIs exist) before `check`.
 3. We add an upscale step to the scripts once the first test print shows whether it's needed.
 
-## Part 5: Put it in the cloud with StarNet (after Part 3 works)
+## Part 5: The server (Vultr + StarNet), after Part 1
 
-- [ ] Rent the server: Oracle Always Free (Pay As You Go + $1 budget alert) or Contabo (~$7/mo).
-      At least 2 GB RAM; 4 GB+ preferred.
-- [ ] Lock it down: create a non-admin user, install Tailscale, close public SSH, firewall
-      everything else. Never open StarNet's port (8787) to the internet.
-- [ ] Install Node 22 and build tools (`build-essential`, `python3`, needed for `node-pty`).
-- [ ] Clone StarNet at the **`v0.15.0` tag** (not main), after reviewing what changed since
-      0.13.3. Run `node sidecar/index.js` as a background service. No auto-updates.
-- [ ] Copy this `ai-factory` folder to the server. Point StarNet's agents at the playbooks:
-      Boss = `boss/BOSS.md` (Fable 5.2), department leads = the playbooks (Sonnet 5.5),
-      workers = Haiku 5.5. Keep **approval mode on**.
-- [ ] **Computer access:** `ssh -L 8787:127.0.0.1:8787 you@<server-tailscale-name>`, then open
-      http://localhost:8787. (StarNet only answers to "localhost", so this tunnel is the
-      supported way in.)
-- [ ] **Phone access:** run StarNet's relay (`relay/`) on the same server, put it behind
-      `tailscale serve` for HTTPS, and set `STARNET_REMOTE_RELAY` to that address. Phone needs
-      the Tailscale app on.
-- [ ] Back up `designs/` and `ledger/` off the server weekly.
+1. Claude creates a Vultr **Regular Cloud Compute 2 GB** server (~$10/mo; 4 GB ~$20/mo if
+   needed), Ubuntu 24.04, US East, through the Vultr API with a first-boot script that
+   installs Node 22, build tools, Tailscale, StarNet **v0.15.0** (git tag, not main) as a
+   service, the phone relay as a service, and a firewall that only allows Tailscale traffic.
+2. Owner joins the server to Tailscale once: Vultr dashboard → the server → **View Console**,
+   log in as root (password shown in Vultr), run `tailscale up --ssh`, open the link it prints.
+   Then `tailscale serve --bg 8799` (HTTPS for the phone relay).
+3. **Computer access:** `ssh -N -L 8787:127.0.0.1:8787 starnet@station`, then open
+   http://localhost:8787. StarNet only answers to "localhost", so this tunnel is the way in.
+   (The service runs with `STARNET_TRUST_LOCAL_PEERS=1` so the dashboard gets its key through
+   the tunnel; acceptable because the server runs nothing else.)
+4. **Phone access:** with Tailscale on, open `https://station.<your-tailnet>.ts.net`, pair it
+   from StarNet's Remote settings, and Add to Home Screen.
+5. In StarNet: paste the Anthropic and OpenAI keys, turn **approval mode ON**, then set up the
+   team per `ORG_CHART.md` (Boss = Fable 5.2, leads = Sonnet 5.5, workers = Haiku 5.5).
+6. Copy `ai-factory` onto the server and fill `config.json` / `.env` (Printify token,
+   OpenAI key). Back up `designs/` and `ledger/` weekly.
+
+Not yet tested on a real server: Linux isn't an official StarNet target. If a step errors,
+send Claude the error text (never keys or passwords).
 
 ## Part 6: Weekly rhythm (once running)
 
