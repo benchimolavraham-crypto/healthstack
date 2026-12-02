@@ -49,7 +49,7 @@ p { margin: 0; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--panel-2); color: var(--muted); white-space: nowrap; }
 .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .pill.working, .pill.live, .pill.approved, .pill.artuploaded { background: var(--accent-soft); color: var(--accent); }
-.pill.waiting, .pill.awaiting, .pill.designing, .pill.needsart { background: var(--warn-soft); color: var(--warn); }
+.pill.waiting, .pill.awaiting, .pill.rework, .pill.designing, .pill.needsart { background: var(--warn-soft); color: var(--warn); }
 .pill.blocked, .pill.rejected, .pill.killed { background: var(--bad-soft); color: var(--bad); }
 .pill.new, .pill.planned, .pill.researching { background: var(--info-soft); color: var(--info); }
 button { font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 0 16px; min-height: 46px; font-weight: 600; }
@@ -343,11 +343,11 @@ nav.bar .badge:empty, nav.bar .badge[data-n="0"] { display: none; }
     const out = [];
     for (const i of S.ideas) {
       if (i.status === "rejected" || i.status === "parked") continue;
-      const st = i.status === "new" && !fromOwner(i) ? "ok" : (i.status === "new" || i.status === "researching") ? "idea" : i.status === "designing" ? "making" : i.status === "live" ? "live" : null;
+      const st = i.status === "new" && !fromOwner(i) ? "ok" : (i.status === "new" || i.status === "researching") ? "idea" : (i.status === "designing" || i.status === "rework") ? "making" : i.status === "live" ? "live" : null;
       if (st) out.push({ kind: "idea", stage: st, line: lineOf(i), d: i });
     }
     for (const p of S.products) {
-      const st = p.status === "awaiting" || p.status === "approved" ? "review" : p.status === "live" ? "live" : null;
+      const st = p.status === "awaiting" || p.status === "approved" ? "review" : p.status === "rework" ? "making" : p.status === "live" ? "live" : null;
       if (st) out.push({ kind: "product", stage: st, line: /book|amazon/i.test(str(p.channel)) ? "Books" : "Shirts", d: p });
     }
     return out;
@@ -369,21 +369,28 @@ nav.bar .badge:empty, nav.bar .badge[data-n="0"] { display: none; }
     if (x.kind === "product") {
       const url = safeUrl(d.imageUrl);
       return h("div", { class: "card item-card" }, url ? h("img", { class: "art", src: url, alt: str(d.title), loading: "lazy" }) : null,
-        h("div", { class: "row between" }, h("strong", {}, str(d.title)), pill(d.status, d.status === "awaiting" ? "waiting for you" : d.status)),
+        h("div", { class: "row between" }, h("strong", {}, str(d.title)), pill(d.status, d.status === "awaiting" ? "waiting for you" : d.status === "rework" ? "improving" : d.status)),
+        d.status === "rework" && d.feedback ? h("p", { class: "small" }, "Your note: " + str(d.feedback)) : null,
         d.status === "awaiting" ? h("a", { href: "#review", class: "small" }, "Review it ›") : null);
     }
-    const kids = [d.title ? h("strong", {}, str(d.title)) : null, h("p", { class: "small" }, str(d.text)),
+    const sampleUrl = safeUrl(d.imageUrl);
+    const kids = [sampleUrl ? h("img", { class: "art", src: sampleUrl, alt: "Sample", loading: "lazy" }) : null, d.title ? h("div", { class: "row between" }, h("strong", {}, str(d.title)), d.status === "rework" ? pill("rework", "improving") : null) : null, h("p", { class: "small" }, str(d.text)),
+      d.status === "rework" && d.feedback ? h("p", { class: "small" }, "Your note: " + str(d.feedback)) : null,
       h("span", { class: "tiny muted" }, [x.line, str(d.category), str(d.note)].filter(Boolean).join(" · "))];
-    if (x.stage === "ok") kids.push(h("div", { class: "btns" },
-      h("button", { class: "primary", onclick: (e) => setIdea(d, "designing", e.currentTarget) }, "Approve"),
-      h("button", { onclick: (e) => setIdea(d, "rejected", e.currentTarget) }, "Skip")));
-    return h("div", { class: "card" }, ...kids);
+    if (x.stage === "ok") {
+      const fb = h("textarea", { placeholder: "What should change? (for Improve)", style: "min-height:56px" });
+      kids.push(h("button", { class: "primary", onclick: (e) => setIdea(d, "designing", e.currentTarget) }, "Approve"), fb,
+        h("div", { class: "btns" },
+          h("button", { onclick: (e) => { if (!fb.value.trim()) { fb.focus(); fb.placeholder = "Tell the team what to change first"; return; } setIdea(d, "rework", e.currentTarget, fb.value); } }, "Improve"),
+          h("button", { onclick: (e) => setIdea(d, "rejected", e.currentTarget) }, "Skip")));
+    }
+    return h("div", { class: "card item-card" }, ...kids);
   }
-  async function setIdea(i, status, btn) {
+  async function setIdea(i, status, btn, feedback) {
     if (!db) return; if (btn) btn.disabled = true;
     try {
-      await db.collection("ideas").doc(i.id).update({ status, updatedAt: new Date().toISOString() });
-      await logActivity("You", (status === "designing" ? "approved “" : "skipped “") + str(i.title || i.text).slice(0, 80) + "”");
+      await db.collection("ideas").doc(i.id).update({ status, updatedAt: new Date().toISOString(), feedback: feedback || null });
+      await logActivity("You", ({ designing: "approved “", rejected: "skipped “", rework: "asked to improve “" })[status] + str(i.title || i.text).slice(0, 80) + "”" + (feedback ? " (" + feedback + ")" : ""));
     } catch (_) { if (btn) btn.disabled = false; flash("Couldn't save that. Try again."); }
   }
   $("idea-add").addEventListener("click", async () => {
@@ -402,22 +409,23 @@ nav.bar .badge:empty, nav.bar .badge[data-n="0"] { display: none; }
     $("b-review").textContent = list.length; $("b-review").dataset.n = list.length;
     $("review-list").replaceChildren(...(list.length ? list.map((p) => {
       const url = safeUrl(p.imageUrl);
-      const reason = h("input", { type: "text", id: "why-" + p.id, placeholder: "If rejecting: why? (optional)" });
+      const reason = h("textarea", { id: "why-" + p.id, placeholder: "What should change? (needed for Improve)", style: "min-height:64px" });
       return h("div", { class: "card item-card" },
         url ? h("img", { class: "art", src: url, alt: str(p.title) }) : h("div", { class: "art", style: "display:grid;place-items:center" }, "No preview"),
         h("strong", { style: "font-size:18px" }, str(p.title)),
         h("span", { class: "tiny muted" }, [str(p.channel), p.price ? money(num(p.price)) : ""].filter(Boolean).join(" · ")),
         p.bossNote ? h("p", { class: "small" }, "Boss: " + str(p.bossNote)) : null, reason,
+        h("button", { class: "primary", onclick: (e) => decide(p, "approved", "", e.currentTarget) }, "Approve"),
         h("div", { class: "btns" },
-          h("button", { class: "primary", onclick: (e) => decide(p, "approved", "", e.currentTarget) }, "Approve"),
+          h("button", { onclick: (e) => { if (!reason.value.trim()) { reason.focus(); reason.placeholder = "Tell the team what to change first"; return; } decide(p, "rework", reason.value, e.currentTarget); } }, "Improve"),
           h("button", { class: "danger", onclick: (e) => decide(p, "rejected", reason.value, e.currentTarget) }, "Reject")));
     }) : [h("div", { class: "empty" }, "All caught up. New designs show up here after the Boss reviews them.")]));
   }
   async function decide(p, status, reason, btn) {
     if (!db) return; btn.disabled = true;
     try {
-      await db.collection("products").doc(p.id).update({ status, decidedAt: new Date().toISOString(), rejectReason: status === "rejected" ? reason || "" : null });
-      await logActivity("You", (status === "approved" ? "approved “" : "rejected “") + str(p.title) + "”" + (reason ? " (" + reason + ")" : ""));
+      await db.collection("products").doc(p.id).update({ status, decidedAt: new Date().toISOString(), rejectReason: status === "rejected" ? reason || "" : null, feedback: status === "rework" ? reason : null });
+      await logActivity("You", ({ approved: "approved “", rejected: "rejected “", rework: "sent back to improve “" })[status] + str(p.title) + "”" + (reason ? " (" + reason + ")" : ""));
     } catch (_) { btn.disabled = false; flash("Couldn't save that decision. Try again."); }
   }
 
