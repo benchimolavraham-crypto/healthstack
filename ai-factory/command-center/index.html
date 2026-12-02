@@ -61,6 +61,8 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: 
 .pill.working, .pill.live, .pill.approved, .pill.done { background: var(--accent-soft); color: var(--accent); }
 .pill.waiting, .pill.awaiting, .pill.researching, .pill.designing { background: var(--warn-soft); color: var(--warn); }
 .pill.blocked, .pill.rejected, .pill.killed { background: var(--bad-soft); color: var(--bad); }
+.pill.needsart { background: var(--warn-soft); color: var(--warn); }
+.pill.artuploaded { background: var(--accent-soft); color: var(--accent); }
 .pill.new, .pill.planned { background: var(--info-soft); color: var(--info); }
 button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 7px 12px; font-weight: 500; }
 button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
@@ -162,6 +164,7 @@ tr:last-child td { border-bottom: 0; }
       <a href="#team" data-view="team">Team</a>
       <a href="#approvals" data-view="approvals">Approvals <span class="count" id="n-approvals">0</span></a>
       <a href="#products" data-view="products">Products <span class="count" id="n-products">0</span></a>
+      <a href="#art" data-view="art">Art Desk <span class="count" id="n-art">0</span></a>
       <a href="#ideas" data-view="ideas">Ideas <span class="count" id="n-ideas">0</span></a>
     </nav>
   </div>
@@ -223,6 +226,11 @@ tr:last-child td { border-bottom: 0; }
     <div class="empty" id="products-empty" hidden>No products yet. Designs show up here once the team makes them, with views, favorites and sales once they're live.</div>
   </section>
 
+  <section class="view" id="view-art" hidden>
+    <div class="row" style="justify-content:space-between"><h2>Art Desk</h2><span class="small muted">Copy the prompt, paste it into your ChatGPT “Shirt Artist” project, save the picture, upload it here.</span></div>
+    <div class="cards" id="briefs"></div>
+  </section>
+
   <section class="view" id="view-ideas" hidden>
     <div class="panel">
       <h3>Drop an idea</h3>
@@ -265,10 +273,10 @@ tr:last-child td { border-bottom: 0; }
 
 <script>
 (() => {
-  const VIEWS = ["map", "overview", "team", "approvals", "products", "ideas"];
+  const VIEWS = ["map", "overview", "team", "approvals", "art", "products", "ideas"];
   const IDEA_STATUSES = ["new", "researching", "designing", "live", "parked", "rejected"];
-  const S = { wings: [], agents: [], products: [], ideas: [], activity: [], messages: [], report: null };
-  let db = null, sample = null, openAgentId = null, ideaFilter = "all", channelFilter = "All", sortKey = "orders", sortDir = -1;
+  const S = { wings: [], agents: [], products: [], ideas: [], activity: [], messages: [], briefs: [], report: null };
+  let db = null, sample = null, assets = null, openAgentId = null, ideaFilter = "all", channelFilter = "All", sortKey = "orders", sortDir = -1;
 
   // ---- tiny DOM helper: every value goes in as text, never as markup ----
   function h(tag, attrs, ...kids) {
@@ -370,7 +378,7 @@ tr:last-child td { border-bottom: 0; }
       h("span", { class: "who" }, (m.from === "owner" ? "You" : str(a ? a.name : "Team")) + " · " + when(m.at) + (m.kind === "note" ? (m.status === "done" ? " · handled" : " · waiting for next shift") : m.source === "chat" ? " · from chat" : "")), str(m.text));
   }
 
-  function renderAll() { renderMap(); renderBossChat(); renderOverview(); renderTeam(); renderApprovals(); renderProducts(); renderIdeas(); if (openAgentId) renderDrawer(); }
+  function renderAll() { renderMap(); renderBossChat(); renderOverview(); renderTeam(); renderApprovals(); renderProducts(); renderIdeas(); renderArt(); if (openAgentId) renderDrawer(); }
 
   function renderOverview() {
     const live = S.products.filter((p) => p.status === "live");
@@ -467,6 +475,39 @@ tr:last-child td { border-bottom: 0; }
     }) : [h("div", { class: "empty" }, "No ideas here yet. Anything you type above is saved for good, and the team picks from it every shift.")]));
   }
 
+  // ---- art desk: prompts out, ChatGPT pictures in ----
+  function renderArt() {
+    const list = [...S.briefs].sort((a, b) => (a.status === "needs art" ? 0 : 1) - (b.status === "needs art" ? 0 : 1) || str(b.createdAt).localeCompare(str(a.createdAt)));
+    const open = list.filter((b) => b.status === "needs art").length;
+    $("n-art").textContent = open; $("n-art").classList.toggle("hot", open > 0);
+    $("briefs").replaceChildren(...(list.length ? list.map((b) => {
+      const url = safeUrl(b.imageUrl);
+      const note = h("span", { class: "small muted" });
+      const copyBtn = h("button", { onclick: async () => {
+        try { await navigator.clipboard.writeText(str(b.prompt)); note.textContent = "Copied. Paste it into ChatGPT."; }
+        catch (_) { const r = document.createRange(); r.selectNodeContents(promptEl); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); note.textContent = "Selected. Copy it, then paste into ChatGPT."; }
+      } }, "Copy prompt");
+      const promptEl = h("p", { class: "small", style: "margin:0;white-space:pre-wrap;max-height:9em;overflow:auto" }, str(b.prompt));
+      const file = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp", id: "up-" + b.id, hidden: true, onchange: (e) => uploadArt(b, e.target.files[0], note) });
+      const upBtn = h("button", { class: "primary", disabled: !assets, onclick: () => file.click() }, url ? "Replace art" : "Upload art");
+      return h("div", { class: "card" },
+        h("div", { class: "art" }, url ? h("img", { src: url, alt: str(b.title) }) : "Waiting for art"),
+        h("div", { class: "body" }, h("div", { class: "row", style: "justify-content:space-between" }, h("strong", {}, str(b.title)), pill(b.status)),
+          promptEl, h("div", { class: "row" }, copyBtn, upBtn, file), note,
+          !assets ? h("span", { class: "small muted" }, "Uploading works when you open HQ signed in as its owner.") : null));
+    }) : [h("div", { class: "empty" }, "No art needed right now. Approved ideas show up here with a ready-to-paste prompt.")]));
+  }
+  async function uploadArt(b, f, note) {
+    if (!f || !assets || !db) return;
+    note.textContent = "Uploading…";
+    try {
+      const r = await assets.upload(f);
+      await db.collection("briefs").doc(b.id).update({ status: "art uploaded", assetId: r.id, imageUrl: r.url, uploadedAt: new Date().toISOString() });
+      await logActivity("You", "uploaded art for “" + str(b.title) + "”");
+      note.textContent = "Uploaded. The team takes it from here.";
+    } catch (e) { note.textContent = "Upload failed. Try again, or try a smaller image."; }
+  }
+
   // ---- drawer: talk to a team member ----
   function openAgent(id) { openAgentId = id; $("drawer").hidden = false; $("scrim").hidden = false; $("d-msg").textContent = ""; renderDrawer(); $("d-input").focus(); }
   function closeAgent() { openAgentId = null; $("drawer").hidden = true; $("scrim").hidden = true; }
@@ -557,11 +598,12 @@ If the owner asks for work that needs a shift (making designs, research with web
       $("sync").textContent = "Live · " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
       renderAll();
     }, () => { clearTimeout(timer); $("sync").textContent = "Data unavailable"; });
-    sub("wings", "wings"); sub("agents", "agents"); sub("products", "products"); sub("ideas", "ideas");
+    sub("wings", "wings"); sub("agents", "agents"); sub("products", "products"); sub("ideas", "ideas"); sub("briefs", "briefs");
     db.collection("activity").orderBy("at", "desc").limit(60).onSnapshot((snap) => { S.activity = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); renderAll(); }, () => {});
     db.collection("messages").orderBy("at", "desc").limit(300).onSnapshot((snap) => { S.messages = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); renderAll(); }, () => {});
     db.doc("hq/report").onSnapshot((d) => { S.report = d.exists ? d.data() : null; renderAll(); }, () => {});
   })();
   claude.use("sample").then((s) => { sample = s; }).catch(() => {});
+  claude.use("assets").then((a) => { assets = a; renderArt(); }).catch(() => {});
 })();
 </script>
