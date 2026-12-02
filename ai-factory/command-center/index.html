@@ -119,6 +119,16 @@ tr:last-child td { border-bottom: 0; }
 .msg.agent { background: var(--panel-2); justify-self: start; }
 .msg .who { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; font-family: var(--font-mono); }
 .thread { display: grid; gap: 8px; }
+/* Pipeline board: one column per stage, scrolls sideways on phones */
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+.col { scroll-snap-align: start; background: var(--panel-2); border-radius: var(--radius); padding: 10px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.col-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.col-head strong { font-family: var(--font-display); font-size: 15px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 6px; font-size: 14px; }
+.tile p { margin: 0; overflow-wrap: anywhere; }
+.tile .meta { font-size: 12px; color: var(--muted); }
+.tile img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; background: var(--panel-2); border-radius: 6px; }
+.tile .row button { padding: 5px 10px; font-size: 13px; }
 /* Map: a top-down floor plan, one room per wing, one desk per team member */
 .map { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
 .room { position: relative; border: 3px solid var(--wall); border-radius: 6px; padding: 30px 12px 12px; min-width: 0;
@@ -160,6 +170,7 @@ tr:last-child td { border-bottom: 0; }
     <span class="status-line" id="sync">Connecting…</span>
     <nav class="tabs" aria-label="Views">
       <a href="#map" data-view="map">Map</a>
+      <a href="#pipeline" data-view="pipeline">Pipeline <span class="count" id="n-pipe">0</span></a>
       <a href="#overview" data-view="overview">Overview</a>
       <a href="#team" data-view="team">Team</a>
       <a href="#approvals" data-view="approvals">Approvals <span class="count" id="n-approvals">0</span></a>
@@ -179,6 +190,12 @@ tr:last-child td { border-bottom: 0; }
       <div class="legend"><span><i class="lamp working"></i>working</span><span><i class="lamp waiting"></i>waiting</span><span><i class="lamp blocked"></i>stuck</span><span><i class="lamp"></i>off shift</span></div>
     </div>
     <div class="map" id="map"></div>
+  </section>
+
+  <section class="view" id="view-pipeline" hidden>
+    <div class="row" style="justify-content:space-between"><h2>Pipeline</h2><span class="small muted">Every idea, from first thought to live. Approve ideas here before any pictures get made.</span></div>
+    <div class="chips" id="pipe-chips"></div>
+    <div class="board" id="board"></div>
   </section>
 
   <section class="view" id="view-overview" hidden>
@@ -273,10 +290,10 @@ tr:last-child td { border-bottom: 0; }
 
 <script>
 (() => {
-  const VIEWS = ["map", "overview", "team", "approvals", "art", "products", "ideas"];
+  const VIEWS = ["map", "pipeline", "overview", "team", "approvals", "art", "products", "ideas"];
   const IDEA_STATUSES = ["new", "researching", "designing", "live", "parked", "rejected"];
   const S = { wings: [], agents: [], products: [], ideas: [], activity: [], messages: [], briefs: [], report: null };
-  let db = null, sample = null, assets = null, openAgentId = null, ideaFilter = "all", channelFilter = "All", sortKey = "orders", sortDir = -1;
+  let db = null, sample = null, assets = null, pipeFilter = "All", openAgentId = null, ideaFilter = "all", channelFilter = "All", sortKey = "orders", sortDir = -1;
 
   // ---- tiny DOM helper: every value goes in as text, never as markup ----
   function h(tag, attrs, ...kids) {
@@ -378,7 +395,7 @@ tr:last-child td { border-bottom: 0; }
       h("span", { class: "who" }, (m.from === "owner" ? "You" : str(a ? a.name : "Team")) + " · " + when(m.at) + (m.kind === "note" ? (m.status === "done" ? " · handled" : " · waiting for next shift") : m.source === "chat" ? " · from chat" : "")), str(m.text));
   }
 
-  function renderAll() { renderMap(); renderBossChat(); renderOverview(); renderTeam(); renderApprovals(); renderProducts(); renderIdeas(); renderArt(); if (openAgentId) renderDrawer(); }
+  function renderAll() { renderMap(); renderBossChat(); renderOverview(); renderTeam(); renderApprovals(); renderProducts(); renderIdeas(); renderArt(); renderPipeline(); if (openAgentId) renderDrawer(); }
 
   function renderOverview() {
     const live = S.products.filter((p) => p.status === "live");
@@ -475,6 +492,52 @@ tr:last-child td { border-bottom: 0; }
     }) : [h("div", { class: "empty" }, "No ideas here yet. Anything you type above is saved for good, and the team picks from it every shift.")]));
   }
 
+  // ---- pipeline: ideas -> your OK -> being made -> ready for review -> live ----
+  const TEAM_SOURCES = (i) => !["owner", "chat"].includes(str(i.source));
+  function lineOf(i) { const c = str(i.category); return /coloring|book/i.test(c) || i.line === "Books" ? "Books" : "Shirts"; }
+  function renderPipeline() {
+    const items = [];
+    for (const i of S.ideas) {
+      if (i.status === "rejected" || i.status === "parked") continue;
+      let stage = null;
+      if (i.status === "new" && TEAM_SOURCES(i)) stage = "ok";
+      else if (i.status === "new") stage = "idea";
+      else if (i.status === "researching" || i.status === "designing") stage = "making";
+      else if (i.status === "live") stage = "live";
+      if (stage) items.push({ kind: "idea", stage, line: lineOf(i), d: i });
+    }
+    for (const p of S.products) {
+      const stage = p.status === "awaiting" ? "review" : p.status === "approved" ? "review" : p.status === "live" ? "live" : null;
+      if (stage) items.push({ kind: "product", stage, line: /book|amazon/i.test(str(p.channel)) ? "Books" : "Shirts", d: p });
+    }
+    const lines = ["All", "Shirts", "Books"];
+    $("pipe-chips").replaceChildren(...lines.map((l) => h("button", { "aria-pressed": String(l === pipeFilter), onclick: () => { pipeFilter = l; renderPipeline(); } }, l)));
+    const shown = items.filter((x) => pipeFilter === "All" || x.line === pipeFilter);
+    const COLS = [["idea", "Your ideas", "Raw ideas from you. The team turns them into concepts."], ["ok", "Needs your OK", "Concepts from the team. Approve before any pictures get made."],
+      ["making", "Being made", "Approved. Art and listings in progress."], ["review", "Ready for review", "Finished designs waiting for your yes, or approved and going live."], ["live", "Live", "On sale."]];
+    const okCount = shown.filter((x) => x.stage === "ok").length;
+    $("n-pipe").textContent = okCount; $("n-pipe").classList.toggle("hot", okCount > 0);
+    $("board").replaceChildren(...COLS.map(([key, label, hint]) => {
+      const col = shown.filter((x) => x.stage === key);
+      return h("div", { class: "col" }, h("div", { class: "col-head" }, h("strong", {}, label), h("span", { class: "count" }, col.length)),
+        col.length ? col.map(tile) : h("p", { class: "small muted", style: "margin:0" }, hint));
+    }));
+  }
+  function tile(x) {
+    const d = x.d;
+    if (x.kind === "product") {
+      const url = safeUrl(d.imageUrl);
+      return h("div", { class: "tile" }, url ? h("img", { src: url, alt: str(d.title), loading: "lazy" }) : null,
+        h("strong", {}, str(d.title)), h("span", { class: "meta" }, [x.line, str(d.channel), d.status === "approved" ? "approved, going live" : str(d.status)].filter(Boolean).join(" · ")),
+        d.status === "awaiting" ? h("a", { href: "#approvals" }, "Review in Approvals") : null);
+    }
+    const act = x.stage === "ok" ? h("div", { class: "row" },
+      h("button", { class: "primary", onclick: (e) => setIdeaStatus(d, "designing", e.currentTarget) }, "Approve"),
+      h("button", { onclick: (e) => setIdeaStatus(d, "rejected", e.currentTarget) }, "Skip")) : null;
+    return h("div", { class: "tile" }, d.title ? h("strong", {}, str(d.title)) : null, h("p", {}, str(d.text)),
+      h("span", { class: "meta" }, [x.line, str(d.category), d.note ? str(d.note) : ""].filter(Boolean).join(" · ")), act);
+  }
+
   // ---- art desk: prompts out, ChatGPT pictures in ----
   function renderArt() {
     const list = [...S.briefs].sort((a, b) => (a.status === "needs art" ? 0 : 1) - (b.status === "needs art" ? 0 : 1) || str(b.createdAt).localeCompare(str(a.createdAt)));
@@ -569,9 +632,13 @@ If the owner asks for work that needs a shift (making designs, research with web
       await logActivity("You", (status === "approved" ? "approved " : "rejected ") + "“" + str(p.title) + "”" + (reason ? " (" + reason + ")" : ""));
     } catch (_) { btn.disabled = false; $("banner").textContent = "Couldn't save that decision. Check your connection and try again."; $("banner").hidden = false; }
   }
-  async function setIdeaStatus(i, status) {
+  async function setIdeaStatus(i, status, btn) {
     if (!db || status === i.status) return;
-    try { await db.collection("ideas").doc(i.id).update({ status, updatedAt: new Date().toISOString() }); } catch (_) {}
+    if (btn) btn.disabled = true;
+    try {
+      await db.collection("ideas").doc(i.id).update({ status, updatedAt: new Date().toISOString() });
+      if (btn) await logActivity("You", (status === "designing" ? "approved the idea “" : status === "rejected" ? "skipped the idea “" : "moved “") + str(i.title || i.text).slice(0, 80) + "”");
+    } catch (_) { if (btn) btn.disabled = false; }
   }
   $("idea-add").addEventListener("click", async () => {
     const text = $("idea-text").value.trim(); if (!text || !db) return;
