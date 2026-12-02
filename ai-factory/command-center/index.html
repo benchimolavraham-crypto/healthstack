@@ -1,0 +1,445 @@
+<title>Factory HQ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky top bar with view tabs; each view is a single column on phones, two on wide screens. */
+:root {
+  --bg: #f3f5f1; --panel: #ffffff; --panel-2: #eaeee6; --fg: #17211b; --muted: #5d6b61;
+  --line: #d6ddd2; --accent: #2e7a4b; --accent-fg: #ffffff; --accent-soft: #dcefe2;
+  --warn: #a8650b; --warn-soft: #fbedd6; --bad: #b3362b; --bad-soft: #f8dfdc; --info: #2f5f9e; --info-soft: #dfe8f6;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #101511; --panel: #171e19; --panel-2: #1e2720; --fg: #e6ede7; --muted: #95a399;
+  --line: #2b362e; --accent: #5cc285; --accent-fg: #0c140f; --accent-soft: #1d3527;
+  --warn: #e3a64a; --warn-soft: #3a2c16; --bad: #ec7b70; --bad-soft: #3d1f1c; --info: #86aee8; --info-soft: #1c2a3e;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #101511; --panel: #171e19; --panel-2: #1e2720; --fg: #e6ede7; --muted: #95a399;
+  --line: #2b362e; --accent: #5cc285; --accent-fg: #0c140f; --accent-soft: #1d3527;
+  --warn: #e3a64a; --warn-soft: #3a2c16; --bad: #ec7b70; --bad-soft: #3d1f1c; --info: #86aee8; --info-soft: #1c2a3e;
+  color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding-block: 10px 0; }
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand h1 { font-family: var(--font-display); font-weight: 700; font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+.brand .sub { color: var(--muted); font-size: 13px; }
+.status-line { margin-left: auto; font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+nav.tabs { width: 100%; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+nav.tabs a { padding: 10px 12px; color: var(--muted); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+nav.tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+nav.tabs a:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.count { font-family: var(--font-mono); font-size: 11px; background: var(--panel-2); color: var(--fg); border-radius: 999px; padding: 1px 7px; }
+.count.hot { background: var(--warn-soft); color: var(--warn); }
+main { padding-block: 20px 60px; }
+section.view { display: grid; gap: 20px; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 20px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 760px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.kpi { background: var(--panel); padding: 14px 16px; display: grid; gap: 2px; }
+.kpi .v { font-family: var(--font-mono); font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--muted); font-size: 12px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; background: var(--panel-2); color: var(--muted); white-space: nowrap; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.working, .pill.live, .pill.approved, .pill.done { background: var(--accent-soft); color: var(--accent); }
+.pill.waiting, .pill.awaiting, .pill.researching, .pill.designing { background: var(--warn-soft); color: var(--warn); }
+.pill.blocked, .pill.rejected, .pill.killed { background: var(--bad-soft); color: var(--bad); }
+.pill.new, .pill.planned { background: var(--info-soft); color: var(--info); }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 7px 12px; font-weight: 500; }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .55; cursor: default; }
+textarea, input[type=text], select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; box-sizing: border-box; }
+textarea { min-height: 72px; resize: vertical; }
+.empty { border: 1px dashed var(--line); border-radius: var(--radius); padding: 18px; color: var(--muted); font-size: 14px; }
+/* Org chart */
+.boss { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: start; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 16px; }
+.wings { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px; }
+.wing { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; gap: 10px; align-content: start; }
+.wing-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.wing-head strong { font-family: var(--font-display); font-size: 17px; }
+.agent { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; text-align: left; width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.agent:hover { border-color: var(--accent); }
+.agent .name { font-weight: 600; }
+.agent .meta { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.model { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+/* Lists */
+.feed { display: grid; gap: 0; }
+.feed .item { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.feed .item:first-child { border-top: 0; }
+.feed time { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); padding-top: 2px; }
+.idea { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.idea:first-child { border-top: 0; }
+.idea p { margin: 0; overflow-wrap: anywhere; }
+.idea .tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+.idea select { width: auto; padding: 4px 8px; font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { padding: 4px 10px; font-size: 13px; border-radius: 999px; }
+.chips button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; background: var(--panel-2); cursor: pointer; }
+td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: grid; }
+.card .art { aspect-ratio: 4 / 5; background: var(--panel-2); display: grid; place-items: center; color: var(--muted); max-width: 100%; }
+.card .art img { width: 100%; height: 100%; object-fit: contain; }
+.card .body { padding: 12px; display: grid; gap: 8px; }
+.report { white-space: pre-wrap; font-size: 15px; margin: 0; }
+.banner { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+/* Drawer */
+.scrim { position: fixed; inset: 0; background: rgb(0 0 0 / .35); z-index: 20; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100%); background: var(--panel); z-index: 21; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; border-left: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: env(safe-area-inset-right, 0px); box-sizing: border-box; }
+.drawer header { padding: 16px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
+.drawer .scroll { overflow-y: auto; padding: 16px; display: grid; gap: 16px; align-content: start; }
+.drawer footer { padding: 12px 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.msg { padding: 10px 12px; border-radius: 10px; max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.msg.owner { background: var(--accent-soft); justify-self: end; }
+.msg.agent { background: var(--panel-2); justify-self: start; }
+.msg .who { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; font-family: var(--font-mono); }
+.thread { display: grid; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) { .agent, button { transition: border-color .15s, background .15s; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><h1>Factory HQ</h1><span class="sub">AI print-on-demand team</span></div>
+    <span class="status-line" id="sync">Connecting…</span>
+    <nav class="tabs" aria-label="Views">
+      <a href="#overview" data-view="overview">Overview</a>
+      <a href="#team" data-view="team">Team</a>
+      <a href="#approvals" data-view="approvals">Approvals <span class="count" id="n-approvals">0</span></a>
+      <a href="#products" data-view="products">Products <span class="count" id="n-products">0</span></a>
+      <a href="#ideas" data-view="ideas">Ideas <span class="count" id="n-ideas">0</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="banner" id="banner" hidden></div>
+
+  <section class="view" id="view-overview">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between"><h3>Boss's latest report</h3><span class="small muted mono" id="report-at"></span></div>
+        <p class="report" id="report">No report yet. The Boss writes one after every shift.</p>
+      </div>
+      <div class="panel">
+        <h3>Right now</h3>
+        <div id="now"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Activity</h3>
+      <div class="feed" id="feed"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-team" hidden>
+    <div id="boss"></div>
+    <div class="wings" id="wings"></div>
+    <p class="small muted">Tap anyone to see what they're doing, leave them a note for their next shift, or ask them a question now.</p>
+  </section>
+
+  <section class="view" id="view-approvals" hidden>
+    <div class="row" style="justify-content:space-between"><h2>Waiting for your OK</h2><span class="small muted">Nothing goes public until you approve it.</span></div>
+    <div class="cards" id="approvals"></div>
+  </section>
+
+  <section class="view" id="view-products" hidden>
+    <div class="row" style="justify-content:space-between"><h2>Every product</h2><div class="chips" id="channel-chips"></div></div>
+    <div class="table-wrap"><table id="products-table"><thead></thead><tbody></tbody></table></div>
+    <div class="empty" id="products-empty" hidden>No products yet. Designs show up here once the team makes them, with views, favorites and sales once they're live.</div>
+  </section>
+
+  <section class="view" id="view-ideas" hidden>
+    <div class="panel">
+      <h3>Drop an idea</h3>
+      <textarea id="idea-text" placeholder="e.g. Two retired supervillains in a basement arguing about the thermostat"></textarea>
+      <div class="row">
+        <select id="idea-cat" style="width:auto">
+          <option>Movies &amp; hype</option><option>Unhinged</option><option>Niche / IYKYK</option>
+          <option>Jobs &amp; hobbies</option><option>Gifts</option><option>Coloring books</option><option>New channel</option><option>Other</option>
+        </select>
+        <button class="primary" id="idea-add">Save idea</button>
+        <span class="small muted" id="idea-msg"></span>
+      </div>
+    </div>
+    <div class="chips" id="idea-chips"></div>
+    <div class="panel"><div id="ideas"></div></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Team member">
+  <header>
+    <div class="row" style="justify-content:space-between"><h2 id="d-name"></h2><button id="d-close" aria-label="Close">Close</button></div>
+    <div class="row small"><span id="d-status"></span><span class="model" id="d-model"></span></div>
+    <div class="small muted" id="d-role"></div>
+  </header>
+  <div class="scroll">
+    <div class="panel"><h3>Working on</h3><div id="d-task" class="small"></div><h3>Last report</h3><div id="d-report" class="small"></div></div>
+    <div><h3 style="margin-bottom:8px">Conversation</h3><div class="thread" id="d-thread"></div></div>
+  </div>
+  <footer>
+    <textarea id="d-input" placeholder="Ask a question or give an instruction"></textarea>
+    <div class="row">
+      <button class="primary" id="d-ask">Ask now</button>
+      <button id="d-leave">Leave for next shift</button>
+      <span class="small muted" id="d-msg"></span>
+    </div>
+  </footer>
+</aside>
+
+<script>
+(() => {
+  const VIEWS = ["overview", "team", "approvals", "products", "ideas"];
+  const IDEA_STATUSES = ["new", "researching", "designing", "live", "parked", "rejected"];
+  const S = { wings: [], agents: [], products: [], ideas: [], activity: [], messages: [], report: null };
+  let db = null, sample = null, openAgentId = null, ideaFilter = "all", channelFilter = "All", sortKey = "orders", sortDir = -1;
+
+  // ---- tiny DOM helper: every value goes in as text, never as markup ----
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : String(v));
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  const str = (v) => (v == null ? "" : String(v));
+  const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+  const slugish = (v) => str(v).toLowerCase().replace(/[^a-z]/g, "");
+  function when(iso) {
+    const t = Date.parse(iso); if (!t) return "";
+    const d = (Date.now() - t) / 1000;
+    if (d < 60) return "just now"; if (d < 3600) return Math.floor(d / 60) + "m ago";
+    if (d < 86400) return Math.floor(d / 3600) + "h ago"; if (d < 86400 * 7) return Math.floor(d / 86400) + "d ago";
+    return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+  const pill = (status) => h("span", { class: "pill " + slugish(status) }, str(status) || "unknown");
+  const safeUrl = (u) => (/^https:\/\//.test(str(u)) || /^\/_blob\//.test(str(u)) ? str(u) : null);
+
+  // ---- routing ----
+  function show() {
+    const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+    for (const name of VIEWS) $("view-" + name).hidden = name !== v;
+    document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  }
+  addEventListener("hashchange", show);
+  show();
+
+  // ---- render ----
+  function renderAll() { renderOverview(); renderTeam(); renderApprovals(); renderProducts(); renderIdeas(); if (openAgentId) renderDrawer(); }
+
+  function renderOverview() {
+    const live = S.products.filter((p) => p.status === "live");
+    const orders = S.products.reduce((s, p) => s + num(p.orders), 0);
+    const revenue = S.products.reduce((s, p) => s + num(p.revenue), 0);
+    const profit = S.products.reduce((s, p) => s + num(p.profit), 0);
+    const waiting = S.products.filter((p) => p.status === "awaiting").length;
+    const pipeline = S.ideas.filter((i) => ["new", "researching", "designing"].includes(i.status)).length;
+    const k = [["Live products", live.length], ["Orders", orders], ["Revenue", money(revenue)], ["Profit", money(profit)], ["Waiting for you", waiting], ["Ideas in the works", pipeline]];
+    $("kpis").replaceChildren(...k.map(([l, v]) => h("div", { class: "kpi" }, h("span", { class: "v" }, v), h("span", { class: "l" }, l))));
+    if (S.report && S.report.text) { $("report").textContent = str(S.report.text); $("report-at").textContent = when(S.report.at); }
+    const busy = S.agents.filter((a) => a.status === "working" || a.status === "blocked");
+    $("now").replaceChildren(busy.length
+      ? h("div", { class: "feed" }, busy.map((a) => h("div", { class: "item" }, pill(a.status), h("div", {}, h("strong", {}, str(a.name)), " · ", str(a.currentTask)))))
+      : h("p", { class: "small muted", style: "margin:0" }, "Nobody is on shift. The team works in scheduled shifts; their notes and your messages wait here between shifts."));
+    $("feed").replaceChildren(...(S.activity.length
+      ? S.activity.slice(0, 25).map((a) => h("div", { class: "item" }, h("time", {}, when(a.at)), h("div", {}, h("strong", {}, str(a.who)), " ", str(a.text))))
+      : [h("div", { class: "empty" }, "Nothing has happened yet. Shift reports, approvals and sales will land here.")]));
+    $("n-approvals").textContent = waiting; $("n-approvals").classList.toggle("hot", waiting > 0);
+    $("n-products").textContent = S.products.length;
+    $("n-ideas").textContent = S.ideas.filter((i) => i.status !== "rejected").length;
+  }
+
+  function agentButton(a) {
+    return h("button", { class: "agent", onclick: () => openAgent(a.id) },
+      h("span", { class: "name" }, str(a.name)), pill(a.status),
+      h("span", { class: "meta" }, str(a.role), a.model ? h("span", { class: "model" }, " · " + str(a.model)) : null),
+      a.currentTask ? h("span", { class: "meta" }, "→ " + str(a.currentTask)) : null);
+  }
+  function renderTeam() {
+    const boss = S.agents.find((a) => a.wing === "boss");
+    $("boss").replaceChildren(boss
+      ? h("div", { class: "boss" }, h("div", {}, h("h2", {}, str(boss.name)), h("div", { class: "small muted" }, str(boss.role)), h("div", { class: "model" }, str(boss.model))),
+          h("div", { class: "row" }, pill(boss.status), h("button", { onclick: () => openAgent(boss.id) }, "Talk to the Boss")))
+      : h("div", { class: "empty" }, "The team hasn't been set up yet."));
+    const wings = [...S.wings].sort((a, b) => num(a.order) - num(b.order));
+    $("wings").replaceChildren(...wings.map((w) => {
+      const members = S.agents.filter((a) => a.wing === w.id).sort((a, b) => num(a.order) - num(b.order));
+      return h("div", { class: "wing" },
+        h("div", { class: "wing-head" }, h("strong", {}, str(w.name)), pill(w.status)),
+        h("div", { class: "small muted" }, str(w.description)),
+        members.length ? members.map(agentButton) : h("div", { class: "empty" }, "No one assigned yet."));
+    }));
+  }
+
+  function renderApprovals() {
+    const list = S.products.filter((p) => p.status === "awaiting");
+    $("approvals").replaceChildren(...(list.length ? list.map((p) => {
+      const url = safeUrl(p.imageUrl);
+      const reason = h("input", { type: "text", id: "reject-" + p.id, placeholder: "Why not? (helps the team learn)" });
+      return h("div", { class: "card" },
+        h("div", { class: "art" }, url ? h("img", { src: url, alt: str(p.title) }) : "No preview"),
+        h("div", { class: "body" },
+          h("strong", {}, str(p.title)),
+          h("div", { class: "small muted" }, [str(p.channel), str(p.price ? money(num(p.price)) : "")].filter(Boolean).join(" · ")),
+          p.bossNote ? h("div", { class: "small" }, "Boss: " + str(p.bossNote)) : null,
+          reason,
+          h("div", { class: "row" },
+            h("button", { class: "primary", onclick: (e) => decide(p, "approved", "", e.currentTarget) }, "Approve"),
+            h("button", { class: "danger", onclick: (e) => decide(p, "rejected", reason.value, e.currentTarget) }, "Reject"))));
+    }) : [h("div", { class: "empty" }, "Nothing waiting. New designs land here after the Boss reviews them.")]));
+  }
+
+  const COLS = [["title", "Product"], ["channel", "Channel"], ["status", "Status"], ["price", "Price", 1], ["views", "Views", 1], ["favorites", "Favs", 1], ["orders", "Orders", 1], ["revenue", "Revenue", 1], ["profit", "Profit", 1], ["listedAt", "Listed"]];
+  function renderProducts() {
+    const channels = ["All", ...new Set(S.products.map((p) => str(p.channel)).filter(Boolean))];
+    if (!channels.includes(channelFilter)) channelFilter = "All";
+    $("channel-chips").replaceChildren(...channels.map((c) => h("button", { "aria-pressed": String(c === channelFilter), onclick: () => { channelFilter = c; renderProducts(); } }, c)));
+    const rows = S.products.filter((p) => channelFilter === "All" || p.channel === channelFilter).sort((a, b) => {
+      const x = a[sortKey], y = b[sortKey];
+      return (typeof x === "number" || typeof y === "number" ? num(x) - num(y) : str(x).localeCompare(str(y))) * sortDir;
+    });
+    const t = $("products-table");
+    t.tHead.replaceChildren(h("tr", {}, COLS.map(([k, l, n]) => h("th", { class: n ? "num" : null, scope: "col", onclick: () => { sortDir = sortKey === k ? -sortDir : -1; sortKey = k; renderProducts(); } }, l + (sortKey === k ? (sortDir < 0 ? " ↓" : " ↑") : "")))));
+    t.tBodies[0].replaceChildren(...rows.map((p) => h("tr", {},
+      h("td", {}, str(p.title)), h("td", {}, str(p.channel)), h("td", {}, pill(p.status)),
+      h("td", { class: "num" }, p.price ? money(num(p.price)) : "—"), h("td", { class: "num" }, num(p.views)), h("td", { class: "num" }, num(p.favorites)),
+      h("td", { class: "num" }, num(p.orders)), h("td", { class: "num" }, money(num(p.revenue))), h("td", { class: "num" }, money(num(p.profit))),
+      h("td", { class: "mono small" }, p.listedAt ? new Date(p.listedAt).toLocaleDateString() : "—"))));
+    $("products-table").parentElement.hidden = rows.length === 0;
+    $("products-empty").hidden = rows.length > 0;
+  }
+
+  function renderIdeas() {
+    const counts = Object.fromEntries(IDEA_STATUSES.map((s) => [s, S.ideas.filter((i) => i.status === s).length]));
+    $("idea-chips").replaceChildren(...["all", ...IDEA_STATUSES].map((s) => h("button", { "aria-pressed": String(s === ideaFilter), onclick: () => { ideaFilter = s; renderIdeas(); } }, s === "all" ? "All " + S.ideas.length : s + " " + counts[s])));
+    const list = S.ideas.filter((i) => ideaFilter === "all" || i.status === ideaFilter).sort((a, b) => str(b.createdAt).localeCompare(str(a.createdAt)));
+    $("ideas").replaceChildren(...(list.length ? list.map((i) => {
+      const sel = h("select", { "aria-label": "Status", onchange: (e) => setIdeaStatus(i, e.target.value) }, IDEA_STATUSES.map((s) => h("option", { value: s, selected: s === i.status }, s)));
+      return h("div", { class: "idea" },
+        h("p", {}, str(i.text)), sel,
+        h("div", { class: "tags" }, pill(i.status), str(i.category), " · ", (i.source === "owner" ? "you" : str(i.source) || "team"), " · ", when(i.createdAt),
+          i.note ? h("span", {}, " · " + str(i.note)) : null));
+    }) : [h("div", { class: "empty" }, "No ideas here yet. Anything you type above is saved for good, and the team picks from it every shift.")]));
+  }
+
+  // ---- drawer: talk to a team member ----
+  function openAgent(id) { openAgentId = id; $("drawer").hidden = false; $("scrim").hidden = false; $("d-msg").textContent = ""; renderDrawer(); $("d-input").focus(); }
+  function closeAgent() { openAgentId = null; $("drawer").hidden = true; $("scrim").hidden = true; }
+  $("d-close").addEventListener("click", closeAgent); $("scrim").addEventListener("click", closeAgent);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && openAgentId) closeAgent(); });
+  function renderDrawer() {
+    const a = S.agents.find((x) => x.id === openAgentId); if (!a) return;
+    $("d-name").textContent = str(a.name); $("d-status").replaceChildren(pill(a.status)); $("d-model").textContent = str(a.model); $("d-role").textContent = str(a.role);
+    $("d-task").textContent = str(a.currentTask) || "Nothing right now.";
+    $("d-report").textContent = a.lastReport ? str(a.lastReport) + (a.updatedAt ? "  (" + when(a.updatedAt) + ")" : "") : "No shift report yet.";
+    const msgs = S.messages.filter((m) => m.agentId === a.id).sort((x, y) => str(x.at).localeCompare(str(y.at)));
+    $("d-thread").replaceChildren(...(msgs.length ? msgs.map((m) => h("div", { class: "msg " + (m.from === "owner" ? "owner" : "agent") },
+      h("span", { class: "who" }, (m.from === "owner" ? "You" : str(a.name)) + " · " + when(m.at) + (m.kind === "note" ? (m.status === "done" ? " · handled" : " · waiting for next shift") : "")), str(m.text)))
+      : [h("p", { class: "small muted", style: "margin:0" }, "No messages yet.")]));
+  }
+  function context(a) {
+    const log = S.activity.filter((x) => x.who === a.name).slice(0, 10).map((x) => `- ${x.at}: ${x.text}`).join("\n") || "(no activity yet)";
+    const prods = S.products.slice(0, 40).map((p) => `- ${p.title} [${p.channel}, ${p.status}] orders ${num(p.orders)}, revenue ${num(p.revenue)}, profit ${num(p.profit)}`).join("\n") || "(no products yet)";
+    const ideas = S.ideas.slice(0, 40).map((i) => `- (${i.status}, ${i.category}) ${i.text}`).join("\n") || "(no ideas yet)";
+    const thread = S.messages.filter((m) => m.agentId === a.id).sort((x, y) => str(x.at).localeCompare(str(y.at))).slice(-10).map((m) => `${m.from === "owner" ? "Owner" : a.name}: ${m.text}`).join("\n");
+    return `You are ${a.name}, ${a.role}, on a small AI team that runs a print-on-demand shop (shirts first, sold on Etsy through Printify). The owner is a busy NYC commercial real estate broker who wants plain English, short and direct, with a straight opinion.
+Rules you always follow: original designs only (never trademarked characters, brands or real people; pitch an original version of the joke instead); nothing goes public or costs money without the owner's approval; never invent numbers.
+Your current task: ${a.currentTask || "none"}. Your last report: ${a.lastReport || "none yet"}.
+Your recent activity:\n${log}\nProducts:\n${prods}\nIdeas inbox:\n${ideas}\nRecent conversation:\n${thread || "(none)"}
+If the owner asks for work that needs a shift (making designs, research with web searches, publishing), say what you'll do and that it happens next shift. Answer in under 120 words.`;
+  }
+  async function sendMsg(mode) {
+    const a = S.agents.find((x) => x.id === openAgentId); const text = $("d-input").value.trim();
+    if (!a || !text || !db) return;
+    const at = new Date().toISOString();
+    $("d-ask").disabled = $("d-leave").disabled = true; $("d-msg").textContent = "";
+    try {
+      await db.collection("messages").add({ agentId: a.id, from: "owner", text, at, kind: mode === "ask" ? "ask" : "note", status: mode === "ask" ? "done" : "pending" });
+      $("d-input").value = "";
+      if (mode === "note") { $("d-msg").textContent = "Saved. " + a.name + " reads it next shift."; return; }
+      if (!sample) { $("d-msg").textContent = "Instant answers aren't available in this view. Your message is saved for the next shift."; return; }
+      $("d-msg").textContent = a.name + " is thinking…";
+      const res = await sample([{ role: "user", content: context(a) + "\n\nOwner's message: " + text }], { modelTier: a.wing === "boss" ? "complex" : "default", cache: false });
+      await db.collection("messages").add({ agentId: a.id, from: "agent", text: str(res.text).trim(), at: new Date().toISOString(), kind: "instant" });
+      $("d-msg").textContent = "";
+    } catch (e) {
+      const c = e && e.code;
+      $("d-msg").textContent = c === "not_granted" ? "Instant answers are turned off for this page. Use “Leave for next shift.”" : c === "rate_limited" ? "Too many questions at once. Try again in a minute." : "That didn't go through. Try again.";
+    } finally { $("d-ask").disabled = $("d-leave").disabled = false; }
+  }
+  $("d-ask").addEventListener("click", () => sendMsg("ask"));
+  $("d-leave").addEventListener("click", () => sendMsg("note"));
+
+  // ---- owner actions ----
+  async function logActivity(who, text) { try { await db.collection("activity").add({ who, text, at: new Date().toISOString() }); } catch (_) {} }
+  async function decide(p, status, reason, btn) {
+    if (!db) return; btn.disabled = true;
+    try {
+      await db.collection("products").doc(p.id).update({ status, decidedAt: new Date().toISOString(), rejectReason: status === "rejected" ? reason || "" : null });
+      await logActivity("You", (status === "approved" ? "approved " : "rejected ") + "“" + str(p.title) + "”" + (reason ? " (" + reason + ")" : ""));
+    } catch (_) { btn.disabled = false; $("banner").textContent = "Couldn't save that decision. Check your connection and try again."; $("banner").hidden = false; }
+  }
+  async function setIdeaStatus(i, status) {
+    if (!db || status === i.status) return;
+    try { await db.collection("ideas").doc(i.id).update({ status, updatedAt: new Date().toISOString() }); } catch (_) {}
+  }
+  $("idea-add").addEventListener("click", async () => {
+    const text = $("idea-text").value.trim(); if (!text || !db) return;
+    $("idea-add").disabled = true;
+    try {
+      await db.collection("ideas").add({ text, category: $("idea-cat").value, status: "new", source: "owner", createdAt: new Date().toISOString() });
+      $("idea-text").value = ""; $("idea-msg").textContent = "Saved. It stays here until you change it.";
+    } catch (_) { $("idea-msg").textContent = "Didn't save. Try again."; }
+    finally { $("idea-add").disabled = false; }
+  });
+
+  renderAll();
+
+  // ---- data ----
+  (async () => {
+    db = await claude.use("db");
+    if (!db) { $("sync").textContent = "Offline"; $("banner").textContent = "Open this page signed in on claude.ai to load the team's data."; $("banner").hidden = false; return; }
+    const timer = setTimeout(() => { $("sync").textContent = "Can't reach data yet"; }, 10000);
+    let confirmed = false;
+    const sub = (path, key, sortFn) => db.collection(path).onSnapshot((snap) => {
+      S[key] = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+      if (sortFn) S[key].sort(sortFn);
+      if (!snap.metadata.fromCache && !confirmed) { confirmed = true; clearTimeout(timer); }
+      $("sync").textContent = "Live · " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      renderAll();
+    }, () => { clearTimeout(timer); $("sync").textContent = "Data unavailable"; });
+    sub("wings", "wings"); sub("agents", "agents"); sub("products", "products"); sub("ideas", "ideas");
+    db.collection("activity").orderBy("at", "desc").limit(60).onSnapshot((snap) => { S.activity = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); renderAll(); }, () => {});
+    db.collection("messages").orderBy("at", "desc").limit(300).onSnapshot((snap) => { S.messages = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); renderAll(); }, () => {});
+    db.doc("hq/report").onSnapshot((d) => { S.report = d.exists ? d.data() : null; renderAll(); }, () => {});
+  })();
+  claude.use("sample").then((s) => { sample = s; }).catch(() => {});
+})();
+</script>
