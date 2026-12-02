@@ -12,16 +12,19 @@
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --radius: 10px;
+  --floor-a: #e4e9df; --floor-b: #dbe2d5; --wall: #5d6b61; --desk: #b9875a; --desk-top: #cf9e6f; --screen: #2a3a31; --screen-on: #7fe0a4;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #101511; --panel: #171e19; --panel-2: #1e2720; --fg: #e6ede7; --muted: #95a399;
   --line: #2b362e; --accent: #5cc285; --accent-fg: #0c140f; --accent-soft: #1d3527;
   --warn: #e3a64a; --warn-soft: #3a2c16; --bad: #ec7b70; --bad-soft: #3d1f1c; --info: #86aee8; --info-soft: #1c2a3e;
+  --floor-a: #1c2520; --floor-b: #19211c; --wall: #4a5a4f; --desk: #6e5238; --desk-top: #87664a; --screen: #0d1410; --screen-on: #5cc285;
   color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #101511; --panel: #171e19; --panel-2: #1e2720; --fg: #e6ede7; --muted: #95a399;
   --line: #2b362e; --accent: #5cc285; --accent-fg: #0c140f; --accent-soft: #1d3527;
   --warn: #e3a64a; --warn-soft: #3a2c16; --bad: #ec7b70; --bad-soft: #3d1f1c; --info: #86aee8; --info-soft: #1c2a3e;
+  --floor-a: #1c2520; --floor-b: #19211c; --wall: #4a5a4f; --desk: #6e5238; --desk-top: #87664a; --screen: #0d1410; --screen-on: #5cc285;
   color-scheme: dark; }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); }
@@ -114,6 +117,38 @@ tr:last-child td { border-bottom: 0; }
 .msg.agent { background: var(--panel-2); justify-self: start; }
 .msg .who { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; font-family: var(--font-mono); }
 .thread { display: grid; gap: 8px; }
+/* Map: a top-down floor plan, one room per wing, one desk per team member */
+.map { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.room { position: relative; border: 3px solid var(--wall); border-radius: 6px; padding: 30px 12px 12px; min-width: 0;
+  background-color: var(--floor-a); background-image: repeating-conic-gradient(var(--floor-a) 0 25%, var(--floor-b) 0 50%); background-size: 28px 28px; }
+.room.office { grid-column: 1 / -1; }
+.room.planned { opacity: .7; }
+.room.planned::after { content: "Under construction"; position: absolute; right: 10px; top: 6px; font-size: 11px; font-family: var(--font-mono); padding: 1px 8px; color: var(--fg);
+  background: repeating-linear-gradient(-45deg, var(--warn-soft) 0 8px, var(--panel) 8px 16px); border: 1px solid var(--warn); border-radius: 4px; }
+.plaque { position: absolute; left: 10px; top: -1px; transform: translateY(-50%); background: var(--wall); color: var(--bg); font-family: var(--font-mono); font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 4px; white-space: nowrap; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; }
+.desks { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px 10px; }
+.station { position: relative; display: grid; justify-items: center; gap: 4px; padding: 6px 4px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--fg); }
+.station:hover { border-color: var(--accent); background: color-mix(in srgb, var(--panel) 55%, transparent); }
+.sprite { width: 40px; height: 47px; image-rendering: pixelated; }
+.station.working .sprite { animation: bob 1.1s steps(2) infinite; }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+.desk { width: 64px; height: 14px; background: var(--desk); border-top: 4px solid var(--desk-top); border-radius: 2px; position: relative; margin-top: -10px; }
+.desk::before { content: ""; position: absolute; left: 22px; top: -14px; width: 20px; height: 12px; background: var(--screen); border: 2px solid var(--wall); border-radius: 2px; }
+.station.working .desk::before { background: var(--screen-on); }
+.nameplate { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2; }
+.lamp { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; margin-right: 4px; vertical-align: middle; }
+.lamp.working { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.lamp.waiting { background: var(--warn); } .lamp.blocked { background: var(--bad); }
+.bubble { position: absolute; bottom: calc(100% - 4px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 150px; background: var(--panel); border: 2px solid var(--wall); border-radius: 6px; padding: 3px 7px; font-size: 11px; line-height: 1.3; z-index: 1; overflow-wrap: anywhere; }
+.bubble::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -4px; border: 4px solid transparent; border-top-color: var(--wall); }
+.station.blocked .bubble { border-color: var(--bad); color: var(--bad); }
+.office .desks { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.office-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+@media (max-width: 560px) { .office-row { grid-template-columns: minmax(0, 1fr); } }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+.fab { position: fixed; right: max(16px, calc(env(safe-area-inset-right, 0px) + 16px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); z-index: 15; box-shadow: 0 4px 14px rgb(0 0 0 / .18); border-radius: 999px; padding: 10px 16px; display: flex; gap: 8px; align-items: center; }
+.boss-chat .thread { max-height: 260px; overflow-y: auto; }
+@media (prefers-reduced-motion: reduce) { .station.working .sprite { animation: none; } }
 @media (prefers-reduced-motion: no-preference) { .agent, button { transition: border-color .15s, background .15s; } }
 </style>
 
@@ -122,6 +157,7 @@ tr:last-child td { border-bottom: 0; }
     <div class="brand"><h1>Factory HQ</h1><span class="sub">AI print-on-demand team</span></div>
     <span class="status-line" id="sync">Connecting…</span>
     <nav class="tabs" aria-label="Views">
+      <a href="#map" data-view="map">Map</a>
       <a href="#overview" data-view="overview">Overview</a>
       <a href="#team" data-view="team">Team</a>
       <a href="#approvals" data-view="approvals">Approvals <span class="count" id="n-approvals">0</span></a>
@@ -134,7 +170,25 @@ tr:last-child td { border-bottom: 0; }
 <main class="wrap">
   <div class="banner" id="banner" hidden></div>
 
-  <section class="view" id="view-overview">
+  <section class="view" id="view-map">
+    <div class="row" style="justify-content:space-between">
+      <h2>The floor</h2>
+      <div class="legend"><span><i class="lamp working"></i>working</span><span><i class="lamp waiting"></i>waiting</span><span><i class="lamp blocked"></i>stuck</span><span><i class="lamp"></i>off shift</span></div>
+    </div>
+    <div class="map" id="map"></div>
+  </section>
+
+  <section class="view" id="view-overview" hidden>
+    <div class="panel boss-chat">
+      <div class="row" style="justify-content:space-between"><h3>Talk to the Boss</h3><span class="small muted">Ask now for an instant answer, or leave a note for the next shift.</span></div>
+      <div class="thread" id="boss-thread"></div>
+      <textarea id="boss-input" placeholder="e.g. Focus this week on Doomsday villain-era shirts"></textarea>
+      <div class="row">
+        <button class="primary" id="boss-ask">Ask now</button>
+        <button id="boss-leave">Leave for next shift</button>
+        <span class="small muted" id="boss-msg"></span>
+      </div>
+    </div>
     <div class="kpis" id="kpis"></div>
     <div class="grid-2">
       <div class="panel">
@@ -187,6 +241,7 @@ tr:last-child td { border-bottom: 0; }
   </section>
 </main>
 
+<button class="primary fab" id="fab">Message the Boss</button>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-label="Team member">
   <header>
@@ -210,7 +265,7 @@ tr:last-child td { border-bottom: 0; }
 
 <script>
 (() => {
-  const VIEWS = ["overview", "team", "approvals", "products", "ideas"];
+  const VIEWS = ["map", "overview", "team", "approvals", "products", "ideas"];
   const IDEA_STATUSES = ["new", "researching", "designing", "live", "parked", "rejected"];
   const S = { wings: [], agents: [], products: [], ideas: [], activity: [], messages: [], report: null };
   let db = null, sample = null, openAgentId = null, ideaFilter = "all", channelFilter = "All", sortKey = "orders", sortDir = -1;
@@ -244,7 +299,7 @@ tr:last-child td { border-bottom: 0; }
 
   // ---- routing ----
   function show() {
-    const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+    const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "map";
     for (const name of VIEWS) $("view-" + name).hidden = name !== v;
     document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   }
@@ -252,7 +307,70 @@ tr:last-child td { border-bottom: 0; }
   show();
 
   // ---- render ----
-  function renderAll() { renderOverview(); renderTeam(); renderApprovals(); renderProducts(); renderIdeas(); if (openAgentId) renderDrawer(); }
+  // ---- map: pixel people at desks, one room per wing ----
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function hash(s) { let x = 0; for (const c of str(s)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; }
+  const SKIN = ["#f1c7a3", "#d9a37a", "#b87a4b", "#8d5a34", "#5e3b22"];
+  const HAIR = ["#2b1d14", "#6b3e1f", "#c9a24a", "#9c2f20", "#3a3a3a", "#e8e2d4"];
+  const SHIRT = ["#3d7bd9", "#d9663d", "#8a54c9", "#2e9a8c", "#c9a227", "#d94d7a", "#5b7c3a"];
+  function sprite(a) {
+    const n = hash(a.name), robot = /script/i.test(str(a.model)), boss = a.wing === "boss";
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 12 14"); svg.setAttribute("class", "sprite"); svg.setAttribute("shape-rendering", "crispEdges"); svg.setAttribute("aria-hidden", "true");
+    const px = (x, y, w, hh, fill) => { const r = document.createElementNS(SVGNS, "rect"); r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", w); r.setAttribute("height", hh); r.setAttribute("fill", fill); svg.append(r); };
+    if (robot) {
+      px(5, 0, 2, 1, "#9aa5a0"); px(3, 1, 6, 6, "#9aa5a0"); px(4, 3, 1, 1, "#7fe0a4"); px(7, 3, 1, 1, "#7fe0a4"); px(4, 5, 4, 1, "#5d6b61");
+      px(2, 8, 8, 5, "#7c8782"); px(1, 9, 1, 3, "#9aa5a0"); px(10, 9, 1, 3, "#9aa5a0"); return svg;
+    }
+    const skin = SKIN[n % SKIN.length], hair = HAIR[(n >> 3) % HAIR.length], shirt = boss ? "#1f2a24" : SHIRT[(n >> 6) % SHIRT.length];
+    px(3, 1, 6, 2, hair); px(2, 2, 1, 3, hair); px(9, 2, 1, 3, hair);
+    px(3, 3, 6, 4, skin); px(5, 7, 2, 1, skin);
+    if (boss) { px(3, 4, 6, 1, "#111"); } else { px(4, 4, 1, 1, "#1a1a1a"); px(7, 4, 1, 1, "#1a1a1a"); }
+    px(5, 6, 2, 1, "#b0574a");
+    px(2, 8, 8, 5, shirt); px(1, 9, 1, 3, skin); px(10, 9, 1, 3, skin);
+    if (boss) { px(5, 8, 2, 4, "#c9302c"); px(2, 0, 8, 1, "#d4a32a"); }
+    return svg;
+  }
+  function station(a) {
+    const st = slugish(a.status) || "idle";
+    const say = st === "working" ? str(a.currentTask) : st === "blocked" ? "Stuck: " + str(a.currentTask || "needs you") : st === "waiting" ? "Waiting on you" : "";
+    return h("button", { class: "station " + st, onclick: () => openAgent(a.id), "aria-label": str(a.name) + ", " + (str(a.status) || "off shift") },
+      say ? h("span", { class: "bubble" }, say.length > 70 ? say.slice(0, 68) + "…" : say) : null,
+      sprite(a), h("span", { class: "desk" }),
+      h("span", { class: "nameplate" }, h("i", { class: "lamp " + st }), str(a.name)),
+      h("span", { class: "model" }, str(a.model).replace(/^Claude /, "")));
+  }
+  function renderMap() {
+    const boss = S.agents.find((a) => a.wing === "boss");
+    const rooms = [];
+    if (boss) {
+      const pending = S.messages.filter((m) => m.agentId === "boss" && m.from === "owner" && m.status === "pending").length;
+      rooms.push(h("div", { class: "room office" }, h("span", { class: "plaque" }, "Boss's office"),
+        h("div", { class: "office-row" }, h("div", { class: "desks" }, station(boss)),
+          h("div", { class: "small" }, h("div", {}, h("strong", {}, "Working on: "), str(boss.currentTask) || "nothing right now"),
+            h("div", { class: "muted" }, pending ? pending + " note" + (pending > 1 ? "s" : "") + " from you waiting for the next shift" : "No notes waiting"),
+            h("div", { style: "margin-top:8px" }, h("button", { class: "primary", onclick: () => openAgent(boss.id) }, "Talk to the Boss"))))));
+    }
+    for (const w of [...S.wings].sort((a, b) => num(a.order) - num(b.order))) {
+      const members = S.agents.filter((a) => a.wing === w.id).sort((a, b) => num(a.order) - num(b.order));
+      rooms.push(h("div", { class: "room" + (w.status === "planned" ? " planned" : "") }, h("span", { class: "plaque" }, str(w.name)),
+        members.length ? h("div", { class: "desks" }, members.map(station)) : h("div", { class: "small muted" }, "Empty room")));
+    }
+    $("map").replaceChildren(...(rooms.length ? rooms : [h("div", { class: "empty" }, "The floor is empty. The team shows up here once it's set up.")]));
+  }
+
+  function renderBossChat() {
+    const msgs = S.messages.filter((m) => m.agentId === "boss").sort((x, y) => str(x.at).localeCompare(str(y.at))).slice(-8);
+    $("boss-thread").replaceChildren(...(msgs.length ? msgs.map(msgEl) : [h("p", { class: "small muted", style: "margin:0" }, "No messages yet. Say anything: an idea, a priority, a question.")]));
+    $("boss-thread").scrollTop = $("boss-thread").scrollHeight;
+  }
+  function msgEl(m) {
+    const a = S.agents.find((x) => x.id === m.agentId);
+    return h("div", { class: "msg " + (m.from === "owner" ? "owner" : "agent") },
+      h("span", { class: "who" }, (m.from === "owner" ? "You" : str(a ? a.name : "Team")) + " · " + when(m.at) + (m.kind === "note" ? (m.status === "done" ? " · handled" : " · waiting for next shift") : m.source === "chat" ? " · from chat" : "")), str(m.text));
+  }
+
+  function renderAll() { renderMap(); renderBossChat(); renderOverview(); renderTeam(); renderApprovals(); renderProducts(); renderIdeas(); if (openAgentId) renderDrawer(); }
 
   function renderOverview() {
     const live = S.products.filter((p) => p.status === "live");
@@ -360,9 +478,7 @@ tr:last-child td { border-bottom: 0; }
     $("d-task").textContent = str(a.currentTask) || "Nothing right now.";
     $("d-report").textContent = a.lastReport ? str(a.lastReport) + (a.updatedAt ? "  (" + when(a.updatedAt) + ")" : "") : "No shift report yet.";
     const msgs = S.messages.filter((m) => m.agentId === a.id).sort((x, y) => str(x.at).localeCompare(str(y.at)));
-    $("d-thread").replaceChildren(...(msgs.length ? msgs.map((m) => h("div", { class: "msg " + (m.from === "owner" ? "owner" : "agent") },
-      h("span", { class: "who" }, (m.from === "owner" ? "You" : str(a.name)) + " · " + when(m.at) + (m.kind === "note" ? (m.status === "done" ? " · handled" : " · waiting for next shift") : "")), str(m.text)))
-      : [h("p", { class: "small muted", style: "margin:0" }, "No messages yet.")]));
+    $("d-thread").replaceChildren(...(msgs.length ? msgs.map(msgEl) : [h("p", { class: "small muted", style: "margin:0" }, "No messages yet.")]));
   }
   function context(a) {
     const log = S.activity.filter((x) => x.who === a.name).slice(0, 10).map((x) => `- ${x.at}: ${x.text}`).join("\n") || "(no activity yet)";
@@ -375,27 +491,33 @@ Your current task: ${a.currentTask || "none"}. Your last report: ${a.lastReport 
 Your recent activity:\n${log}\nProducts:\n${prods}\nIdeas inbox:\n${ideas}\nRecent conversation:\n${thread || "(none)"}
 If the owner asks for work that needs a shift (making designs, research with web searches, publishing), say what you'll do and that it happens next shift. Answer in under 120 words.`;
   }
-  async function sendMsg(mode) {
-    const a = S.agents.find((x) => x.id === openAgentId); const text = $("d-input").value.trim();
+  async function sendMsg(agentId, mode, ui) {
+    const a = S.agents.find((x) => x.id === agentId); const text = ui.input.value.trim();
     if (!a || !text || !db) return;
     const at = new Date().toISOString();
-    $("d-ask").disabled = $("d-leave").disabled = true; $("d-msg").textContent = "";
+    ui.ask.disabled = ui.leave.disabled = true; ui.msg.textContent = "";
     try {
-      await db.collection("messages").add({ agentId: a.id, from: "owner", text, at, kind: mode === "ask" ? "ask" : "note", status: mode === "ask" ? "done" : "pending" });
-      $("d-input").value = "";
-      if (mode === "note") { $("d-msg").textContent = "Saved. " + a.name + " reads it next shift."; return; }
-      if (!sample) { $("d-msg").textContent = "Instant answers aren't available in this view. Your message is saved for the next shift."; return; }
-      $("d-msg").textContent = a.name + " is thinking…";
+      // a note waits for the next shift; a question asked now is answered right away
+      await db.collection("messages").add({ agentId: a.id, from: "owner", text, at, kind: mode === "ask" ? "ask" : "note", status: "pending" });
+      ui.input.value = "";
+      if (mode === "note") { ui.msg.textContent = "Saved. " + a.name + " reads it next shift."; return; }
+      if (!sample) { ui.msg.textContent = "Instant answers aren't available in this view. Your message is saved for the next shift."; return; }
+      ui.msg.textContent = a.name + " is thinking…";
       const res = await sample([{ role: "user", content: context(a) + "\n\nOwner's message: " + text }], { modelTier: a.wing === "boss" ? "complex" : "default", cache: false });
       await db.collection("messages").add({ agentId: a.id, from: "agent", text: str(res.text).trim(), at: new Date().toISOString(), kind: "instant" });
-      $("d-msg").textContent = "";
+      ui.msg.textContent = "Answered. Anything that needs real work still happens on the next shift.";
     } catch (e) {
       const c = e && e.code;
-      $("d-msg").textContent = c === "not_granted" ? "Instant answers are turned off for this page. Use “Leave for next shift.”" : c === "rate_limited" ? "Too many questions at once. Try again in a minute." : "That didn't go through. Try again.";
-    } finally { $("d-ask").disabled = $("d-leave").disabled = false; }
+      ui.msg.textContent = c === "not_granted" ? "Instant answers are turned off for this page. Your message is saved for the next shift." : c === "rate_limited" ? "Too many questions at once. Try again in a minute." : "That didn't go through. Try again.";
+    } finally { ui.ask.disabled = ui.leave.disabled = false; }
   }
-  $("d-ask").addEventListener("click", () => sendMsg("ask"));
-  $("d-leave").addEventListener("click", () => sendMsg("note"));
+  const drawerUI = { input: $("d-input"), ask: $("d-ask"), leave: $("d-leave"), msg: $("d-msg") };
+  const bossUI = { input: $("boss-input"), ask: $("boss-ask"), leave: $("boss-leave"), msg: $("boss-msg") };
+  $("d-ask").addEventListener("click", () => sendMsg(openAgentId, "ask", drawerUI));
+  $("d-leave").addEventListener("click", () => sendMsg(openAgentId, "note", drawerUI));
+  $("boss-ask").addEventListener("click", () => sendMsg("boss", "ask", bossUI));
+  $("boss-leave").addEventListener("click", () => sendMsg("boss", "note", bossUI));
+  $("fab").addEventListener("click", () => openAgent("boss"));
 
   // ---- owner actions ----
   async function logActivity(who, text) { try { await db.collection("activity").add({ who, text, at: new Date().toISOString() }); } catch (_) {} }
