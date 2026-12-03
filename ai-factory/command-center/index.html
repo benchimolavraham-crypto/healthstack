@@ -150,7 +150,7 @@ nav.bar .badge:empty, nav.bar .badge[data-n="0"] { display: none; }
       <div class="who-head" id="boss-head"></div>
       <div class="thread boss-thread" id="boss-thread"></div>
       <div class="input-wrap" id="boss-input-wrap"><textarea id="boss-input" placeholder="Tell the Boss anything: an idea, a priority, a question"></textarea></div>
-      <div class="btns"><button class="primary" id="boss-ask">Ask now</button><button id="boss-leave">Save for later</button></div>
+      <div class="btns"><button class="primary" id="boss-ask">Ask now</button><button id="boss-leave">Send to team</button></div>
       <span class="tiny muted" id="boss-msg"></span>
     </div>
     <div id="alerts" class="view" style="gap:10px"></div>
@@ -226,7 +226,7 @@ nav.bar .badge:empty, nav.bar .badge[data-n="0"] { display: none; }
   </div>
   <footer>
     <div class="input-wrap" id="s-input-wrap"><textarea id="s-input" placeholder="Ask a question or give an instruction"></textarea></div>
-    <div class="btns"><button class="primary" id="s-ask">Ask now</button><button id="s-leave">Save for later</button></div>
+    <div class="btns"><button class="primary" id="s-ask">Ask now</button><button id="s-leave">Send to team</button></div>
     <span class="tiny muted" id="s-msg"></span>
   </footer>
 </aside>
@@ -235,7 +235,7 @@ nav.bar .badge:empty, nav.bar .badge[data-n="0"] { display: none; }
 (() => {
   const VIEWS = ["home", "pipeline", "review", "products", "team", "art"];
   const S = { wings: [], agents: [], products: [], ideas: [], activity: [], messages: [], briefs: [], report: null };
-  let db = null, sample = null, assets = null, dict = null, micTarget = null, micBtn = null;
+  let db = null, sample = null, assets = null, comments = null, dict = null, micTarget = null, micBtn = null;
   let openAgentId = null, stage = "ok", lineFilter = "All", chanFilter = "All", teamMode = "map";
 
   // ---- helpers: values always go in as text ----
@@ -260,6 +260,16 @@ nav.bar .badge:empty, nav.bar .badge[data-n="0"] { display: none; }
     const d = (Date.now() - t) / 1000;
     if (d < 60) return "now"; if (d < 3600) return Math.floor(d / 60) + "m"; if (d < 86400) return Math.floor(d / 3600) + "h";
     if (d < 86400 * 7) return Math.floor(d / 86400) + "d"; return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+  // Send a note straight to Claude's chat (wakes the session) as a comment on the button the owner tapped.
+  async function pushToClaude(el, text) {
+    if (!comments) return false;
+    try {
+      if ((await comments.canSendToClaude()) !== "available") return false;
+      const anchor = await comments.anchorFor(el);
+      await comments.sendToClaude({ anchor, text: text.slice(0, 3800) });
+      return true;
+    } catch (_) { return false; }
   }
   async function logActivity(who, text) { try { await db.collection("activity").add({ who, text, at: new Date().toISOString() }); } catch (_) {} }
   function flash(msg) { $("banner").textContent = msg; $("banner").hidden = false; setTimeout(() => { $("banner").hidden = true; }, 4000); }
@@ -312,7 +322,7 @@ nav.bar .badge:empty, nav.bar .badge[data-n="0"] { display: none; }
     const boss = S.agents.find((a) => a.wing === "boss");
     $("boss-head").replaceChildren(...(boss ? whoHead(boss, str(boss.currentTask) || "Off shift") : [h("strong", {}, "The Boss")]));
     const msgs = S.messages.filter((m) => m.agentId === "boss").sort((x, y) => str(x.at).localeCompare(str(y.at))).slice(-6);
-    $("boss-thread").replaceChildren(...(msgs.length ? msgs.map(msgEl) : [h("p", { class: "small muted" }, "Say anything. “Ask now” answers right away; “Save for next shift” becomes a task.")]));
+    $("boss-thread").replaceChildren(...(msgs.length ? msgs.map(msgEl) : [h("p", { class: "small muted" }, "Say anything. “Ask now” answers right away; “Send to team” goes straight to Claude.")]));
     $("boss-thread").scrollTop = 1e6;
     const waiting = S.products.filter((p) => p.status === "awaiting").length;
     const okIdeas = pipeItems().filter((x) => x.stage === "ok").length;
@@ -389,6 +399,7 @@ nav.bar .badge:empty, nav.bar .badge[data-n="0"] { display: none; }
   async function setIdea(i, status, btn, feedback) {
     if (!db) return; if (btn) btn.disabled = true;
     try {
+      if (status === "rework" && btn) await pushToClaude(btn, "[Improve idea from HQ] " + str(i.title || i.text).slice(0, 120) + ": " + feedback);
       await db.collection("ideas").doc(i.id).update({ status, updatedAt: new Date().toISOString(), feedback: feedback || null });
       await logActivity("You", ({ designing: "approved “", rejected: "skipped “", rework: "asked to improve “" })[status] + str(i.title || i.text).slice(0, 80) + "”" + (feedback ? " (" + feedback + ")" : ""));
     } catch (_) { if (btn) btn.disabled = false; flash("Couldn't save that. Try again."); }
@@ -398,6 +409,7 @@ nav.bar .badge:empty, nav.bar .badge[data-n="0"] { display: none; }
     $("idea-add").disabled = true;
     try {
       const cat = $("idea-cat").value;
+      await pushToClaude($("idea-add"), "[New idea from HQ] " + text + " (" + cat + ")");
       await db.collection("ideas").add({ text, category: cat, line: /book/i.test(cat) ? "Books" : "Shirts", status: "new", source: "owner", createdAt: new Date().toISOString() });
       $("idea-text").value = ""; $("idea-msg").textContent = "Saved. The team turns it into a concept.";
     } catch (_) { $("idea-msg").textContent = "Didn't save. Try again."; } finally { $("idea-add").disabled = false; }
@@ -424,6 +436,7 @@ nav.bar .badge:empty, nav.bar .badge[data-n="0"] { display: none; }
   async function decide(p, status, reason, btn) {
     if (!db) return; btn.disabled = true;
     try {
+      if (status === "rework" || (status === "rejected" && reason)) await pushToClaude(btn, "[" + (status === "rework" ? "Improve" : "Rejected") + " from HQ] " + str(p.title) + ": " + reason);
       await db.collection("products").doc(p.id).update({ status, decidedAt: new Date().toISOString(), rejectReason: status === "rejected" ? reason || "" : null, feedback: status === "rework" ? reason : null });
       await logActivity("You", ({ approved: "approved “", rejected: "rejected “", rework: "sent back to improve “" })[status] + str(p.title) + "”" + (reason ? " (" + reason + ")" : ""));
     } catch (_) { btn.disabled = false; flash("Couldn't save that decision. Try again."); }
@@ -527,9 +540,10 @@ If the request needs real work (pictures, research, publishing), say what you'll
     if (!a || !text || !db) return;
     ui.ask.disabled = ui.leave.disabled = true; ui.msg.textContent = "";
     try {
-      await db.collection("messages").add({ agentId: a.id, from: "owner", text, at: new Date().toISOString(), kind: mode === "ask" ? "ask" : "note", status: "pending" });
+      const pushed = mode === "note" ? await pushToClaude(ui.leave, "[From HQ, for " + a.name + "] " + text) : false;
+      await db.collection("messages").add({ agentId: a.id, from: "owner", text, at: new Date().toISOString(), kind: mode === "ask" ? "ask" : "note", status: "pending", pushed });
       ui.input.value = "";
-      if (mode === "note") { ui.msg.textContent = "Saved. " + a.name + " picks it up next shift."; return; }
+      if (mode === "note") { ui.msg.textContent = pushed ? "Sent. Claude has it now and answers in the chat." : "Saved. Claude picks it up next time."; return; }
       if (!sample) { ui.msg.textContent = "Instant answers aren't available here. Saved for the next shift."; return; }
       ui.msg.textContent = a.name + " is thinking…";
       const res = await sample([{ role: "user", content: context(a) + "\n\nOwner: " + text }], { modelTier: a.wing === "boss" ? "complex" : "default", cache: false });
@@ -565,6 +579,7 @@ If the request needs real work (pictures, research, publishing), say what you'll
   })();
   claude.use("sample").then((s) => { sample = s; }).catch(() => {});
   claude.use("assets").then((a) => { assets = a; renderArt(); }).catch(() => {});
+  claude.use("comments").then((c) => { comments = c; }).catch(() => {});
   claude.use("dictation").then((d) => {
     if (!d) return; dict = d;
     document.querySelectorAll(".mic").forEach((m) => { m.hidden = false; });
