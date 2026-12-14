@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "ios/**"
+      - "!ios/Stillwave/tools/**"
       - ".github/workflows/ios-build.yml"
   workflow_dispatch:
 
