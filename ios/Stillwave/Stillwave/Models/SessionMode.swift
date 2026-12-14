@@ -200,9 +200,23 @@ enum SessionMode: String, CaseIterable, Identifiable, Codable {
         self == .sleep ? RhythmStyle.allCases.filter { $0 != .shamanic } : RhythmStyle.allCases
     }
 
-    /// Binaural beats glide from alpha (10 Hz) to the target over the first part of a
-    /// session ("dynamic" beats, as in the 2024 sleep study) instead of starting there.
+    /// Binaural beats start at alpha (10 Hz) and glide to the target over the first part of
+    /// a session ("dynamic" beats, as in the 2024 sleep study) instead of starting there.
     static let glideStartHz: Double = 10
+
+    /// How the beat moves once it arrives (see SCIENCE.md §14):
+    /// `wave` is the slow up-and-down swing as a fraction of the target, `wavePeriod` its
+    /// length in seconds, `drift` where the target has sunk to by the end (1 = no drift),
+    /// and `returnsToAlpha` whether the last minutes rise back to 10 Hz to come out alert.
+    var beatJourney: (wave: Double, wavePeriod: Double, drift: Double, returnsToAlpha: Bool) {
+        switch self {
+        case .sleep: return (0, 300, 0.8, false)            // keep sinking, never come back up
+        case .deepRelaxation: return (0.15, 300, 0.9, true)
+        case .meditate: return (0.2, 240, 1, true)          // drift between alpha-theta and deeper theta
+        case .stressRelief: return (0.15, 240, 1, true)
+        case .focus: return (0.1, 300, 1, false)            // stay in beta
+        }
+    }
 
     /// The trance drum is too activating for falling asleep.
     var musicStyles: [MusicStyle] {

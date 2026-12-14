@@ -21,8 +21,9 @@ struct SessionConfiguration: Codable, Equatable {
     var rhythmLevel: Double
     var chant: ChantStyle
     var chantLevel: Double
-    /// Glide the binaural beat in from 10 Hz instead of starting at the target.
-    var beatGlide: Bool
+    /// Move the binaural beat through the session (glide in, slow waves, come back up)
+    /// instead of holding one frequency.
+    var beatJourney: Bool
     /// Set for one session when a free user spends a credit: any length, any voice.
     /// Never restored from disk.
     var premiumUnlocked: Bool?
@@ -32,7 +33,7 @@ struct SessionConfiguration: Codable, Equatable {
             mode: mode,
             guided: true,
             minutes: mode.defaultMinutes,
-            binauralEnabled: mode != .meditate,
+            binauralEnabled: true,
             beatHz: mode.defaultBeatHz,
             carrierHz: mode.defaultCarrierHz,
             toneLevel: 0.35,
@@ -49,7 +50,7 @@ struct SessionConfiguration: Codable, Equatable {
             rhythmLevel: mode.defaultRhythmLevel,
             chant: mode.defaultChant,
             chantLevel: mode.defaultChantLevel,
-            beatGlide: true
+            beatJourney: true
         )
     }
 
@@ -58,15 +59,36 @@ struct SessionConfiguration: Codable, Equatable {
     /// The fade never takes more than half the session.
     var fadeDuration: TimeInterval { min(max(0, fadeMinutes) * 60, duration * 0.5) }
 
-    /// How long the binaural glide takes: a third of the session, at most 10 minutes.
+    /// How long the binaural glide in takes: a third of the session, at most 10 minutes.
     var glideDuration: TimeInterval { min(600, duration / 3) }
 
-    /// The binaural beat at time `t`: a smooth glide from 10 Hz to the target, then steady.
+    /// The binaural beat at time `t`. With the journey on: a smooth glide from 10 Hz down
+    /// (or up) to the target, then slow waves around it (and, for Sleep, a slow drift lower),
+    /// then for most modes a rise back to 10 Hz over the last minutes. Without it: steady.
     func beat(at t: TimeInterval) -> Double {
-        guard beatGlide, glideDuration > 0 else { return beatHz }
-        let x = min(1, max(0, t / glideDuration))
-        let eased = 0.5 - 0.5 * cos(.pi * x)
-        return SessionMode.glideStartHz + (beatHz - SessionMode.glideStartHz) * eased
+        guard beatJourney else { return beatHz }
+        let journey = mode.beatJourney
+        let start = SessionMode.glideStartHz
+        let glide = glideDuration
+        let comeBack = journey.returnsToAlpha ? min(300, duration * 0.12) : 0
+
+        func ease(_ x: Double) -> Double { 0.5 - 0.5 * cos(.pi * min(1, max(0, x))) }
+
+        if t < glide { return start + (beatHz - start) * ease(t / glide) }
+
+        // The middle: drift and slow waves around the target.
+        let core = max(1, duration - glide)
+        let into = t - glide
+        let target = beatHz * (1 - (1 - journey.drift) * min(1, into / core))
+        let waveIn = min(1, into / 60)                      // let the wave start softly
+        let wave = target * journey.wave * waveIn * sin(2 * .pi * into / journey.wavePeriod)
+        var hz = target + wave
+
+        // The end: rise back to alpha so you come out clear-headed.
+        if comeBack > 0 && t > duration - comeBack {
+            hz += (start - hz) * ease((t - (duration - comeBack)) / comeBack)
+        }
+        return min(40, max(1, hz))
     }
 
     // MARK: Persistence (last-used settings per mode)

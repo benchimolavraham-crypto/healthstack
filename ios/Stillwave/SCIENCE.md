@@ -273,8 +273,20 @@ Gamma 40 Hz), and each shows a one-line, honest note on its evidence. Meta-analy
 a small-to-moderate effect of binaural beats on anxiety (Garcia-Argibay et al. 2019), but
 reviews do not support the idea that they "entrain" brainwaves (Ingendoh et al. 2023).
 A 2024 study found delta beats that *descend* over time helped people fall asleep faster
-than a sham tone, so by default the beat **glides** from a relaxed 10 Hz to the chosen
-value over the first third of the session (at most 10 minutes). Carriers stay low
+than a sham tone, so by default the beat follows a **journey**:
+
+* It glides from a relaxed 10 Hz to the chosen value over the first third of the session
+  (at most 10 minutes).
+* It then rises and falls slowly around that value (±10–20%, one wave every 4–5 minutes).
+  The brain habituates to unchanging sounds; a slow change keeps the beat noticeable
+  without becoming busy.
+* For Meditate, Deep relaxation and Stress relief it rises back to 10 Hz over the last
+  minutes (at most 5), so people finish clear-headed rather than groggy.
+* Sleep instead keeps drifting slightly lower and never comes back up; Focus sways around
+  beta and stays there.
+
+No study has compared these exact curves; they combine the descending-beat result with
+habituation and a gentle exit. The journey can be turned off for a steady tone. Carriers stay low
 (170–240 Hz): beats are hard to hear above about 1,000 Hz (Licklider et al. 1950) and low
 tones are more comfortable. "Solfeggio" frequencies such as 432 or 528 Hz have no
 scientific support and are not offered.

@@ -254,10 +254,10 @@ struct SessionSetupView: View {
                               valueText: String(format: "%.1f Hz · %@", config.beatHz, BeatBand.name(for: config.beatHz)))
                 Text(BeatBand.note(for: config.beatHz))
                     .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
-                Toggle(isOn: $config.beatGlide) {
+                Toggle(isOn: $config.beatJourney) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Glide in").font(Theme.body(15)).foregroundStyle(Theme.primaryText)
-                        Text("Starts at a relaxed 10 Hz and moves slowly to your setting over the first third of the session (up to 10 min).")
+                        Text("Beat journey").font(Theme.body(15)).foregroundStyle(Theme.primaryText)
+                        Text(journeyText)
                             .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
                     }
                 }
@@ -277,6 +277,17 @@ struct SessionSetupView: View {
                 LabeledSlider(title: "Noise level", value: $config.noiseLevel,
                               valueText: "\(Int(config.noiseLevel * 100))%")
             }
+        }
+    }
+
+    private var journeyText: String {
+        switch mode {
+        case .sleep:
+            return "Starts at a relaxed 10 Hz, sinks to your setting over the first third, then keeps drifting a little lower as you fall asleep."
+        case .focus:
+            return "Starts at 10 Hz, rises to your setting, then sways gently around it so your brain doesn't tune it out."
+        default:
+            return "Starts at 10 Hz, sinks to your setting, then rises and falls slowly around it, and comes back up to 10 Hz at the end so you finish clear-headed."
         }
     }
 

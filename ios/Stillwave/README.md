@@ -29,7 +29,7 @@ supports (see [SCIENCE.md](SCIENCE.md)) and **it never strobes**.
   overtone whistle) sung on each out-breath. Each mode has research-based defaults; see
   SCIENCE.md §14.
 * **Adjustable duration** (1–180 min), breathing pace, sound mix and fade-out length.
-* **Generated audio:** binaural beats (carrier 120–400 Hz, beat 1–40 Hz, with band presets and a glide-in from 10 Hz) and white, pink
+* **Generated audio:** binaural beats (carrier 120–400 Hz, beat 1–40 Hz, with band presets and a per-mode "beat journey") and white, pink
   and brown noise, mixed in real time. The bed ducks under the voice, and a soft synthesised
   bell can open and close sessions.
 * **Gentle light (optional):** a breathing screen glow, or the rear flashlight as a

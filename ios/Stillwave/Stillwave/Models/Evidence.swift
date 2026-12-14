@@ -117,7 +117,7 @@ enum EvidenceLibrary {
             title: "Beat, chant and frequency choices",
             level: .mixed,
             summary: "Faster music raises breathing and heart rate; slow music and pauses lower them. Lyrics and speech distract from thinking, while wordless music has little effect. Binaural beats show a small-to-moderate average effect on anxiety, but don't reliably 'tune' brainwaves; beats that slowly change may help more than fixed ones.",
-            inApp: "Each mode picks a fitting beat (a slowing heartbeat for Sleep, the ~4/s drum for Meditate, a slow groove for Stress relief and Focus) and a wordless chant sung on the out-breath (none for Focus). Binaural beats glide in from 10 Hz. Carriers stay low for comfort. Solfeggio tones aren't offered: there's no evidence for them.",
+            inApp: "Each mode picks a fitting beat (a slowing heartbeat for Sleep, the ~4/s drum for Meditate, a slow groove for Stress relief and Focus) and a wordless chant sung on the out-breath (none for Focus). Binaural beats move through each session: they glide in from 10 Hz, rise and fall slowly, and (except for Sleep) come back up at the end. Carriers stay low for comfort. Solfeggio tones aren't offered: there's no evidence for them.",
             references: [
                 "Bernardi L., Porta C., Sleight P. (2006). Cardiovascular, cerebrovascular, and respiratory changes induced by different types of music in musicians and non-musicians: the importance of silence. Heart 92(4):445–452.",
                 "Garcia-Argibay M., Santed M.A., Reales J.M. (2019). Efficacy of binaural auditory beats in cognition, anxiety, and pain perception: a meta-analysis. Psychological Research 83:357–372.",
