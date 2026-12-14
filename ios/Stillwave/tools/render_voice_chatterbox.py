@@ -237,10 +237,11 @@ def main():
         old = entry["lines"].get(line["id"])
         shipped = old and old["hash"] == fnv1a32(line["text"]) and \
             os.path.exists(os.path.join(VOICE_DIR, file_name(line) + ".m4a"))
+        failed = False
         if done and args.retry_failed:
             with open(meta) as f:
-                done = json.load(f)["ok"]
-        if args.force or not (done or shipped):
+                failed = not json.load(f)["ok"]
+        if args.force or failed or not (done or shipped):
             todo.append((mode, line))
 
     t0 = time.time()
