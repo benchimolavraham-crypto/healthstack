@@ -27,7 +27,9 @@ struct PlayerView: View {
 
                 // Foreground: one vertical layout so the caption can never overlap the clock.
                 GeometryReader { geometry in
-                    let orbSize = min(260, max(150, geometry.size.height * 0.32))
+                    // The orb takes whatever height the fixed elements leave (≈510 pt), so nothing
+                    // overflows on small screens such as the 4.7" iPhone SE.
+                    let orbSize = min(260, max(110, geometry.size.height - 510))
                     VStack(spacing: 0) {
                         topBar(session: session)
                         Spacer(minLength: 8)
@@ -187,8 +189,8 @@ struct PlayerView: View {
                 roundButton(symbol: "moon", label: "Dim screen") { withAnimation { dimmed = true } }
             }
         }
-        .padding(.top, 18)
-        .padding(.bottom, 96)
+        .padding(.top, 14)
+        .padding(.bottom, 88)
     }
 
     private func roundButton(symbol: String, label: String, action: @escaping () -> Void) -> some View {
