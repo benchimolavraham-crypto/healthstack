@@ -29,4 +29,5 @@ jobs:
       - name: Show compiler errors and warnings
         if: always()
         working-directory: ios/Stillwave
-        run: grep -E "(error|warning): " build.log | sort -u | head -200 || true
+        run: |
+          grep -E "(error|warning): " build.log | sort -u | head -200 || true
