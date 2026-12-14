@@ -149,8 +149,20 @@ NUMBERS = dict(enumerate("zero one two three four five six seven eight nine ten 
 NUMBERS = {str(k): v for k, v in NUMBERS.items()}
 
 
+def merge_compounds(ws, vocab):
+    out = []
+    for w in ws:
+        if out and out[-1] + w in vocab and out[-1] not in vocab:
+            out[-1] += w
+        else:
+            out.append(w)
+    return out
+
+
 def wer(ref, hyp):
     r, h = words(ref), words(hyp)
+    # "Goodnight" vs "good night": merge split compounds on either side before comparing.
+    h, r = merge_compounds(h, set(r)), merge_compounds(r, set(h))
     if not r:
         return 0.0
     prev = list(range(len(h) + 1))
@@ -334,6 +346,9 @@ def main():
         entry["lines"][line["id"]] = {"file": name, "duration": duration(path), "hash": fnv1a32(line["text"])}
         with open(meta) as f:
             take = json.load(f)
+        # Re-score the saved transcript, so a fix to the word check needs no re-render.
+        take["wer"] = round(wer(line["text"], take["heard"]), 3)
+        take["ok"] = take["wer"] <= MAX_WER
         ratio = entry["lines"][line["id"]]["duration"] / ref[line["id"]]["duration"]
         if not take["ok"] or not MIN_RATIO <= ratio <= MAX_RATIO:
             report.append(f"{line['id']}: wer {take['wer']}, {ratio:.2f}x Willow, heard [{take['heard']}]")
