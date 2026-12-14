@@ -6,7 +6,7 @@ Stillwave is made by [COMPANY NAME] ("we"). This policy explains what happens to
 
 ## The short version
 
-**We do not collect, receive, store, sell or share any personal data.** The App has no accounts, no analytics, no advertising, no tracking, and no network code of its own.
+**We do not collect, receive, store, sell or share any personal data.** The App has no accounts, no analytics and no tracking. Premium members see no ads. The free version shows ads from Google AdMob, and Google's ad software (not us) receives limited device information to show and measure those ads; see "Ads in the free version" below.
 
 ## What stays on your device
 
@@ -29,6 +29,14 @@ If you buy a subscription or lifetime access, Apple processes the payment and th
 If you start a free trial, the App asks once whether it may send you a notification. If you allow it, the App schedules a single reminder on your device, two days before the trial ends. It is created and delivered by your iPhone; nothing is sent to us.
 
 If you email us to ask for free Premium, we use your email address only to reply and send you a code, and we don't add it to any list.
+
+## Ads in the free version
+
+If you use the App without Premium, it shows ads: a small banner, an occasional full-screen ad between sessions (never after a Sleep session), and short videos you can choose to watch to earn credits. These ads are provided by Google AdMob. We ask Google to show only **non-personalized** ads, and the App does not ask to track you across other apps.
+
+To deliver ads, limit how often you see them, prevent fraud and measure results, Google's software in the App collects limited information such as your IP address (used to estimate your general location), device type, operating system and app version, and information about the ads shown to you and your interactions with them. Google handles this as described in its privacy policy (policies.google.com/privacy) and its page on how Google uses information from apps that use its services (policies.google.com/technologies/partner-sites). We do not receive this information in a form that identifies you. None of your practice history, health screening answers, quiz answers or Apple Health data is ever shared with Google or any advertiser.
+
+Where the law requires it (for example in the European Economic Area and the United Kingdom), the App asks for your consent before ads are shown. Upgrading to Premium removes all ads.
 
 ## Health information
 

@@ -73,7 +73,21 @@ struct SessionSetupView: View {
                                   voiceName: premiumVoice?.name,
                                   tint: mode.tint) { unlocked in
                 // Declined: a free session (free length; the free voice plays automatically).
-                if !unlocked { config.minutes = min(config.minutes, Rewards.freeMinuteLimit) }
+                if !unlocked {
+                    if var plan = config.pomodoro {
+                        // Pomodoro sets the length from its rounds, so shorten the plan itself:
+                        // one 25 / 5 round fits the free length.
+                        plan.cycles = 1
+                        if plan.totalMinutes > Rewards.freeMinuteLimit {
+                            plan.focusMinutes = PomodoroPlan.standard.focusMinutes
+                            plan.breakMinutes = PomodoroPlan.breakMinutes(forFocus: plan.focusMinutes)
+                        }
+                        config.pomodoro = plan
+                        config.minutes = plan.totalMinutes
+                    } else {
+                        config.minutes = min(config.minutes, Rewards.freeMinuteLimit)
+                    }
+                }
                 beginAfterUnlock = unlocked
             }
             .environment(model)

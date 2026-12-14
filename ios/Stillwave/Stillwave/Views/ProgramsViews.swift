@@ -66,6 +66,8 @@ struct ProgramsView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
+        // Home hides its navigation bar; pushed screens need it back for the back button.
+        .toolbar(.visible, for: .navigationBar)
     }
 }
 
@@ -165,6 +167,8 @@ struct ProgramDetailView: View {
             .ignoresSafeArea()
         )
         .navigationBarTitleDisplayMode(.inline)
+        // Home hides its navigation bar; pushed screens need it back for the back button.
+        .toolbar(.visible, for: .navigationBar)
         .confirmationDialog("Start again from day 1?", isPresented: $confirmRestart, titleVisibility: .visible) {
             Button("Start again", role: .destructive) { progress.restart(program) }
             Button("Cancel", role: .cancel) {}
