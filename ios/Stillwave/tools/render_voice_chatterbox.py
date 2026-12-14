@@ -127,10 +127,15 @@ def duration(path):
     return round(float(out.stdout.strip()), 3)
 
 
+NUMBERS = {str(i): w for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve".split())}
+
+
 def words(text):
     text = text.lower().replace("’", "'").replace("-", " ")
     text = re.sub(r"[^a-z0-9' ]+", " ", text)
-    return [w.strip("'") for w in text.split() if w.strip("'")]
+    # Whisper writes numbers as digits ("Ten..." -> "10."), so spell them out before comparing.
+    return [NUMBERS.get(w.strip("'"), w.strip("'")) for w in text.split() if w.strip("'")]
 
 
 def wer(ref, hyp):
