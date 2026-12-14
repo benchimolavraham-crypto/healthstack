@@ -1,8 +1,9 @@
 name: Send Stillwave to TestFlight
 
 # Builds a signed release of Stillwave and uploads it to App Store Connect, where it shows
-# up in the TestFlight app on your iPhone. Runs only when started by hand
-# (Actions tab › "Send Stillwave to TestFlight" › Run workflow).
+# up in the TestFlight app on your iPhone. Runs only when asked: a pushed commit whose
+# message contains [testflight], or by hand from the Actions tab once this file is on the
+# default branch (Actions › "Send Stillwave to TestFlight" › Run workflow).
 #
 # Needs these repository secrets (Settings › Secrets and variables › Actions):
 #   ASC_KEY_ID       App Store Connect API key ID
@@ -15,9 +16,11 @@ name: Send Stillwave to TestFlight
 
 on:
   workflow_dispatch:
+  push:
 
 jobs:
   testflight:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
     runs-on: macos-15
     timeout-minutes: 45
     steps:
