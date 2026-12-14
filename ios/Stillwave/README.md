@@ -4,6 +4,8 @@ Stillwave is a native SwiftUI + AVFoundation app for personal use. It's inspired
 light-and-sound meditation apps such as Lumenate, but it's built around what the evidence
 supports (see [SCIENCE.md](SCIENCE.md)) and **it never strobes**.
 
+![Stillwave screens: onboarding, practices, evidence, settings and a sleep session](screenshots.jpg)
+
 * **Completely offline.** No accounts, subscriptions, ads, analytics, network code or
   third-party dependencies. All sound is synthesised live on the device, and all guidance
   is spoken by iOS's built-in text-to-speech.

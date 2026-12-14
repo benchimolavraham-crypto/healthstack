@@ -16,49 +16,48 @@ struct PlayerView: View {
             Theme.background.ignoresSafeArea()
 
             if session.isActive {
+                // Background glow (full screen, behind everything).
                 TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: session.phase != .running)) { _ in
                     let t = session.displayElapsed()
-                    let breath = session.config.breath.state(at: t)
-                    let level = reduceMotion ? 0.5 : breath.level
-                    let fade = session.lightFade(at: t)
-                    ZStack {
-                        if session.screenGlowEnabled {
-                            AmbientGlow(color: mode.tint, level: level * fade)
-                        }
-                        VStack(spacing: 18) {
-                            Spacer()
-                            BreathingOrb(colors: mode.gradient, level: level,
-                                         intensity: session.screenGlowEnabled ? max(0.25, fade) : 0.6)
-                            Text(session.phase == .paused ? "Paused" : breath.label)
-                                .font(Theme.label(13))
-                                .tracking(2)
-                                .textCase(.uppercase)
-                                .foregroundStyle(Theme.secondaryText)
-                                .animation(.easeInOut(duration: 0.6), value: breath.label)
-                            Text(formatClock(session.remainingSeconds))
-                                .font(Theme.numeric(54))
-                                .foregroundStyle(Theme.primaryText)
-                                .accessibilityLabel("\(session.remainingSeconds / 60) minutes remaining")
-                            Spacer()
-                        }
+                    let level = reduceMotion ? 0.5 : session.config.breath.state(at: t).level
+                    if session.screenGlowEnabled {
+                        AmbientGlow(color: mode.tint, level: level * session.lightFade(at: t))
                     }
                 }
 
-                VStack {
-                    topBar(session: session)
-                    Spacer()
-                    if showCaptions, let caption = session.caption {
-                        Text(caption)
-                            .font(Theme.title(17))
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(Theme.secondaryText)
-                            .padding(.horizontal, 32)
-                            .transition(.opacity)
-                            .id(caption)
+                // Foreground: one vertical layout so the caption can never overlap the clock.
+                GeometryReader { geometry in
+                    let orbSize = min(260, max(150, geometry.size.height * 0.32))
+                    VStack(spacing: 0) {
+                        topBar(session: session)
+                        Spacer(minLength: 8)
+                        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: session.phase != .running)) { _ in
+                            let t = session.displayElapsed()
+                            let breath = session.config.breath.state(at: t)
+                            let level = reduceMotion ? 0.5 : breath.level
+                            let fade = session.lightFade(at: t)
+                            VStack(spacing: 14) {
+                                BreathingOrb(colors: mode.gradient, level: level,
+                                             intensity: session.screenGlowEnabled ? max(0.25, fade) : 0.6)
+                                    .scaleEffect(orbSize / 300)
+                                    .frame(width: orbSize, height: orbSize)
+                                Text(session.phase == .paused ? "Paused" : breath.label)
+                                    .font(Theme.label(13))
+                                    .tracking(2)
+                                    .textCase(.uppercase)
+                                    .foregroundStyle(Theme.secondaryText)
+                                    .animation(.easeInOut(duration: 0.6), value: breath.label)
+                                Text(formatClock(session.remainingSeconds))
+                                    .font(Theme.numeric(54))
+                                    .foregroundStyle(Theme.primaryText)
+                                    .accessibilityLabel("\(session.remainingSeconds / 60) minutes remaining")
+                            }
+                        }
+                        captionArea(session: session)
+                        Spacer(minLength: 8)
+                        controls(session: session)
                     }
-                    controls(session: session)
                 }
-                .animation(.easeInOut(duration: 0.8), value: session.caption)
 
                 if dimmed {
                     Color.black.opacity(0.94)
@@ -94,6 +93,26 @@ struct PlayerView: View {
                 .presentationDetents([.medium, .large])
                 .presentationBackground(.ultraThinMaterial)
         }
+    }
+
+    /// Fixed-height area under the clock, so the layout doesn't jump when guidance appears.
+    private func captionArea(session: SessionController) -> some View {
+        ZStack {
+            if showCaptions, let caption = session.caption {
+                Text(caption)
+                    .font(Theme.title(17))
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Theme.secondaryText)
+                    .lineLimit(4)
+                    .minimumScaleFactor(0.8)
+                    .transition(.opacity)
+                    .id(caption)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 88, maxHeight: 88)
+        .padding(.horizontal, 32)
+        .padding(.top, 12)
+        .animation(.easeInOut(duration: 0.8), value: session.caption)
     }
 
     private func topBar(session: SessionController) -> some View {
