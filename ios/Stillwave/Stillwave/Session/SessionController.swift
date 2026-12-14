@@ -124,6 +124,8 @@ final class SessionController {
     func start(_ newConfig: SessionConfiguration) {
         guard !isActive else { return }
         var configuration = newConfig
+        // Health screening said light isn't safe for this person: no light of any kind.
+        if SafetyScreening.lightRestricted || !SafetyScreening.isComplete { configuration.light = .off }
         if configuration.light == .flashlight && (!TorchController.isSupported || !Prefs.hasAcknowledgedPhotosensitivity) {
             configuration.light = .screen
         }

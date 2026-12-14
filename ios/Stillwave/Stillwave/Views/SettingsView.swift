@@ -26,6 +26,7 @@ struct SettingsView: View {
                 safetySection
                 sessionSection
                 dataSection
+                legalSection
                 aboutSection
             }
             .scrollContentBackground(.hidden)
@@ -119,9 +120,27 @@ struct SettingsView: View {
         }
     }
 
+    private var legalSection: some View {
+        Section {
+            NavigationLink("Retake health & safety check") { RetakeScreeningView() }
+            NavigationLink("Terms of Use") { LegalDocumentView(title: "Terms of Use", markdown: LegalText.terms) }
+            NavigationLink("Privacy Policy") { LegalDocumentView(title: "Privacy Policy", markdown: LegalText.privacy) }
+            if let date = SafetyScreening.acceptedAt {
+                LabeledContent("Terms accepted", value: date.formatted(date: .abbreviated, time: .omitted))
+            }
+        } header: {
+            Text("Health & legal")
+        } footer: {
+            Text(SafetyScreening.lightRestricted
+                 ? "Light effects are off because of your health & safety answers."
+                 : "Your answers are stored only on this iPhone.")
+        }
+    }
+
     private var aboutSection: some View {
         Section("About") {
             LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
+            NavigationLink("Credits & licences") { CreditsView() }
             Text("Stillwave is a personal relaxation tool, not a medical device.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -171,5 +190,31 @@ struct SafetyInfoView: View {
             Text(title).font(Theme.title(19)).foregroundStyle(Theme.primaryText)
             Text(text).font(Theme.body(14)).foregroundStyle(Theme.secondaryText).lineSpacing(2)
         }
+    }
+}
+
+private struct RetakeScreeningView: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        SafetyScreeningView { dismiss() }
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct CreditsView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Guide voices are synthetic. They were generated offline with Kokoro-82M by hexgrad (Apache License 2.0), using the misaki phonemizer (Apache 2.0) and espeak-ng (GPL-3.0, used only as a separate build tool, not included in the app).")
+                Text("All music, tones, noise and bells are generated in real time by Stillwave's own code. All guided scripts are original.")
+                Text("Stillwave is not affiliated with, endorsed by or connected to any other meditation or light app.")
+            }
+            .font(Theme.body(14))
+            .foregroundStyle(Theme.secondaryText)
+            .padding(20)
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .navigationTitle("Credits & licences")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
