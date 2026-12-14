@@ -133,7 +133,7 @@ NUMBERS = {str(i): w for i, w in enumerate(
 
 
 def words(text):
-    text = text.lower().replace("’", "'").replace("-", " ")
+    text = text.lower().replace("’", "'").replace("-", " ").replace("good night", "goodnight")
     text = re.sub(r"[^a-z0-9' ]+", " ", text)
     # Whisper writes numbers as digits ("Ten..." -> "10."), so spell them out before comparing.
     return [NUMBERS.get(w.strip("'"), w.strip("'")) for w in text.split() if w.strip("'")]
