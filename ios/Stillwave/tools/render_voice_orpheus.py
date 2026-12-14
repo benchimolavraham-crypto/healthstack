@@ -36,9 +36,11 @@ transformers) and compared word by word with the script. A line is re-rendered w
 seed (up to 4 more times, keeping the best take) if the word error rate is above 0.15, or its length
 is under 0.5x or over 1.8x the same line in the "willow" voice.
 
-Pacing: Tara reads faster than Willow. After all lines are rendered, each mode gets one ffmpeg
-atempo factor (never below 0.88) so its total length lands close to Willow's for that mode; this
-keeps Willow's ordering, with sleep the slowest.
+Pacing: after all lines are rendered, each mode gets one ffmpeg atempo factor, judged against the
+mode's total length in Willow. A mode that reads faster than Willow is slowed to match (never below
+0.88). A mode more than 15% longer than Willow's is sped up just enough to land at 15% (never above
+1.15). Sleep is then slowed further if needed so it stays the slowest mode in words per second.
+In practice Tara reads a little slower than Willow, so the faster modes get a gentle speed-up.
 
 Output:
     Stillwave/Resources/Voices/tara_<line id with . and - as _>.m4a
@@ -75,6 +77,8 @@ TEMPERATURE, TOP_P, REPEAT_PENALTY = 0.6, 0.9, 1.1
 
 ELLIPSIS_PAUSE = 0.55     # seconds of silence for "..."
 MIN_TEMPO = 0.88          # never slow speech more than this
+MAX_TEMPO = 1.15          # never speed speech up more than this
+MAX_LONGER = 1.15         # a mode may run up to this much longer than Willow's
 MAX_WER = 0.15
 MIN_RATIO, MAX_RATIO = 0.5, 1.8
 RETRIES = 4
@@ -323,7 +327,7 @@ def main():
                   f"{'ok' if take['ok'] else 'FAILED'}  ({(time.time() - t0) / 60:.0f} min)", flush=True)
 
     # Phase 2: one tempo per mode so each mode's length lands near Willow's.
-    modes = {}
+    modes, n_words = {}, {}
     for mode, line in lines:
         wav, meta = cache_paths(line)
         if os.path.exists(meta):
@@ -332,7 +336,19 @@ def main():
             m = modes.setdefault(mode, [0.0, 0.0])
             m[0] += raw
             m[1] += ref[line["id"]]["duration"]
-    tempo = {mode: min(1.0, max(MIN_TEMPO, raw / willow)) for mode, (raw, willow) in modes.items()}
+            n_words[mode] = n_words.get(mode, 0) + len(line["text"].split())
+    # Faster than Willow: slow down to match (never below MIN_TEMPO). More than MAX_LONGER
+    # slower than Willow: speed up just enough to land at MAX_LONGER (never above MAX_TEMPO).
+    tempo = {}
+    for mode, (raw, willow) in modes.items():
+        ratio = raw / willow
+        tempo[mode] = max(MIN_TEMPO, ratio) if ratio < 1 else min(MAX_TEMPO, max(1.0, ratio / MAX_LONGER))
+    # Sleep must stay the slowest mode (fewest words per second).
+    rate = {mode: n_words[mode] * tempo[mode] / modes[mode][0] for mode in modes}
+    if "sleep" in rate and len(rate) > 1:
+        slowest_other = min(r for m, r in rate.items() if m != "sleep")
+        if rate["sleep"] >= slowest_other:
+            tempo["sleep"] = max(MIN_TEMPO, tempo["sleep"] * slowest_other / rate["sleep"] * 0.97)
 
     # Phase 3: encode.
     report = []
