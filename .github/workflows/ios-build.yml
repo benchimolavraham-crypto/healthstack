@@ -72,16 +72,18 @@ jobs:
           mkdir -p shots
           shot() { sleep "$2"; xcrun simctl io "$UDID" screenshot "shots/$1.png"; xcrun simctl terminate "$UDID" "$BID" || true; }
           xcrun simctl launch "$UDID" "$BID"; shot 1-onboarding 6
-          xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES; shot 2-home 5
-          xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES -screenshotTab 1; shot 3-evidence 5
-          xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES -screenshotTab 2; shot 4-settings 5
-          xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES -screenshotPlayer; shot 5-player 25
+          xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES; shot 1b-safety-check 6
+          OK="-onboardingComplete YES -safetyVersion 1"
+          xcrun simctl launch "$UDID" "$BID" $OK; shot 2-home 5
+          xcrun simctl launch "$UDID" "$BID" $OK -screenshotTab 1; shot 3-evidence 5
+          xcrun simctl launch "$UDID" "$BID" $OK -screenshotTab 2; shot 4-settings 5
+          xcrun simctl launch "$UDID" "$BID" $OK -screenshotPlayer; shot 5-player 25
           # Smallest supported screen: iPhone SE (4.7"), if the runner has one.
           SE=$(xcrun simctl list devices available | grep -m1 "iPhone SE" | grep -oE "[0-9A-F-]{36}" || true)
           if [ -n "$SE" ]; then
             xcrun simctl boot "$SE"; xcrun simctl bootstatus "$SE" -b
             xcrun simctl install "$SE" build/Build/Products/Debug-iphonesimulator/Stillwave.app
-            xcrun simctl launch "$SE" "$BID" -onboardingComplete YES -screenshotPlayer
+            xcrun simctl launch "$SE" "$BID" $OK -screenshotPlayer
             sleep 25; xcrun simctl io "$SE" screenshot shots/6-player-se.png
           fi
           ls -la shots

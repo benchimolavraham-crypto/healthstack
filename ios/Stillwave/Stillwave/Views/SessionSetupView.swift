@@ -12,7 +12,9 @@ struct SessionSetupView: View {
     init(mode: SessionMode, onBegin: @escaping (SessionConfiguration) -> Void) {
         self.mode = mode
         self.onBegin = onBegin
-        _config = State(initialValue: SessionConfiguration.load(for: mode))
+        var initial = SessionConfiguration.load(for: mode)
+        if SafetyScreening.lightRestricted { initial.light = .off }
+        _config = State(initialValue: initial)
     }
 
     var body: some View {
@@ -218,6 +220,17 @@ struct SessionSetupView: View {
     private var lightCard: some View {
         Card {
             SectionLabel(text: "Ambient light")
+            if SafetyScreening.lightRestricted {
+                Label("Light effects are off because of your health & safety check. You can retake it in Settings if your situation changes.", systemImage: "lightbulb.slash")
+                    .font(Theme.body(13)).foregroundStyle(Theme.secondaryText)
+            } else {
+                lightControls
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var lightControls: some View {
             Picker("Light", selection: $config.light) {
                 ForEach(availableLightOptions) { Text($0.title).tag($0) }
             }
@@ -253,7 +266,6 @@ struct SessionSetupView: View {
                         .font(Theme.body(12)).foregroundStyle(Theme.warning)
                 }
             }
-        }
     }
 
     private var availableLightOptions: [LightOption] {

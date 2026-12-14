@@ -3,13 +3,16 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @AppStorage(Prefs.onboardingComplete) private var onboardingComplete = false
+    @AppStorage(SafetyScreening.versionKey) private var safetyVersion = 0
 
     var body: some View {
         let session = model.session
         ZStack {
             Theme.background.ignoresSafeArea()
-            if onboardingComplete {
+            if onboardingComplete && safetyVersion >= SafetyScreening.currentVersion {
                 MainTabView()
+            } else if onboardingComplete {
+                SafetyScreeningView { safetyVersion = SafetyScreening.currentVersion }
             } else {
                 OnboardingView { onboardingComplete = true }
             }
