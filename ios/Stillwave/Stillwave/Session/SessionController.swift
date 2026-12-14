@@ -72,6 +72,8 @@ final class SessionController {
     @ObservationIgnored private var bellInterval: TimeInterval = Prefs.defaultBellIntervalMinutes * 60
     @ObservationIgnored private var speechRate: Double = Prefs.defaultSpeechRate
     @ObservationIgnored private var naturalVoice: NaturalVoice?
+    @ObservationIgnored private var exhaleCount = 0
+    @ObservationIgnored private var wasExhaling = false
     @ObservationIgnored private var appIsActive = true
     @ObservationIgnored private var resumeAfterInterruption = false
     @ObservationIgnored private var lastNowPlayingUpdate: TimeInterval = -100
@@ -315,6 +317,7 @@ final class SessionController {
         let resumeRamp = segmentStart.map { min(1, (now - $0) / Self.resumeRampSeconds) } ?? 1
         applyMix(gainRamp: min(fadeIn, resumeRamp) * audioFade(at: t))
 
+        updateBreathSync(at: t)
         processCues(at: t)
         processBells(at: t)
         updateTorch(at: t, dt: dt)
@@ -333,6 +336,18 @@ final class SessionController {
         engine.setMusic(style: config.music, rootMidi: config.mode.musicRootMidi, calm: config.mode == .sleep)
         let musicDuck = voiceSpeaking ? 0.7 : 1
         engine.setMusicLevel(config.music == .off ? 0 : config.musicLevel * masterVolume * gainRamp * musicDuck)
+    }
+
+    // MARK: Breath sync
+
+    /// One breath clock drives the orb, the light and the music, so everything rises and
+    /// falls together. The music swells with each inhale and changes chord on the exhale.
+    private func updateBreathSync(at t: TimeInterval) {
+        let state = config.breath.state(at: t)
+        let exhaling = state.label == "Breathe out"
+        if exhaling && !wasExhaling { exhaleCount &+= 1 }
+        wasExhaling = exhaling
+        engine.setMusicBreath(level: state.level, exhaleCount: exhaleCount)
     }
 
     // MARK: Guidance

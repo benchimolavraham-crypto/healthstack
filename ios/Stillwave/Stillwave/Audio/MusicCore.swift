@@ -47,11 +47,21 @@ final class MusicCore: @unchecked Sendable {
 
     // MARK: Control block (written by the main thread, read by the render thread)
 
-    private let level: UnsafeMutablePointer<Float>       // target level 0…1
-    private let control: UnsafeMutablePointer<Int32>     // [style, rootMidi, calm(0/1)]
+    private let level: UnsafeMutablePointer<Float>       // [target level 0…1, breath 0…1 or -1 = off]
+    private let control: UnsafeMutablePointer<Int32>     // [style, rootMidi, calm(0/1), exhale counter]
 
     func setLevel(_ value: Float) { level.pointee = value.isFinite ? max(0, min(1, value)) : 0 }
     func setStyle(_ style: MusicStyle) { control[0] = style.engineValue }
+
+    /// Ties the music to the session's breathing guide: the whole mix swells a little with
+    /// each inhale, and chord changes wait for the start of an exhale. `level` is the
+    /// breath envelope (0 = empty, 1 = full); `exhaleCount` increments at each exhale.
+    func setBreath(level breath: Float, exhaleCount: Int32) {
+        level[1] = breath.isFinite ? max(0, min(1, breath)) : -1
+        control[3] = exhaleCount
+    }
+
+    func clearBreath() { level[1] = -1 }
     /// Root note (MIDI) and whether to use the calmer, darker sleep variant.
     func setKey(rootMidi: Int32, calm: Bool) {
         control[1] = rootMidi
@@ -67,6 +77,10 @@ final class MusicCore: @unchecked Sendable {
     private var rng: UInt32 = 0x1234_5678
     private var sampleClock: Int = 0
     private var busLFOPhase: Double = 0
+    private var breathSmoothed: Float = 0.5
+    private let breathCoeff: Float
+    private var chordExhaleSeen: Int32 = 0
+    private var chordsStarted = 0
 
     // Wavetables (one cycle, with a guard sample for interpolation).
     private static let tableSize = 4096
@@ -165,13 +179,15 @@ final class MusicCore: @unchecked Sendable {
 
     init(sampleRate: Double) {
         self.sampleRate = sampleRate
-        level = .allocate(capacity: 1)
-        level.initialize(to: 0)
-        control = .allocate(capacity: 3)
-        control.initialize(repeating: 0, count: 3)
+        level = .allocate(capacity: 2)
+        level.initialize(repeating: 0, count: 2)
+        level[1] = -1
+        control = .allocate(capacity: 4)
+        control.initialize(repeating: 0, count: 4)
         control[1] = 50
 
         levelCoeff = Float(1 - exp(-1 / (0.12 * sampleRate)))
+        breathCoeff = Float(1 - exp(-1 / (0.25 * sampleRate)))
         attackCoeff = Float(1 - exp(-1 / (2.2 * sampleRate)))
         releaseCoeff = Float(1 - exp(-1 / (3.0 * sampleRate)))
         pluckAmpDecay = Float(exp(-1 / (2.4 * sampleRate)))
@@ -252,6 +268,7 @@ final class MusicCore: @unchecked Sendable {
     private func resetForStyle(_ style: Int32) {
         for i in 0..<Self.padCount { pads[i].target = 0 }
         activeStyle = style
+        chordsStarted = 0
         let now = sampleClock
         nextChordAt = now + seconds(0.2)
         nextPluckAt = now + seconds(6)
@@ -385,7 +402,8 @@ final class MusicCore: @unchecked Sendable {
         if requestedStyle != activeStyle { resetForStyle(requestedStyle) }
         let style = activeStyle
         let calm = control[2] == 1
-        let targetLevel = level.pointee
+        let targetLevel = level[0]
+        let breathTarget = level[1]
 
         // Fast path: silent and nothing ringing.
         if style == 0 && currentLevel < 0.0001 && targetLevel < 0.0001 {
@@ -408,7 +426,17 @@ final class MusicCore: @unchecked Sendable {
 
         for frame in 0..<frames {
             // Scheduler
-            if usesPads && sampleClock >= nextChordAt { startChord(calm: calm) }
+            if usesPads && sampleClock >= nextChordAt {
+                // With a breath guide, change chords as an exhale begins (or give up waiting
+                // after 20 s so a long hold can't freeze the harmony).
+                let exhaleNow = control[3]
+                if chordsStarted == 0 || breathTarget < 0 || exhaleNow != chordExhaleSeen
+                    || sampleClock >= nextChordAt + seconds(20) {
+                    chordExhaleSeen = exhaleNow
+                    chordsStarted += 1
+                    startChord(calm: calm)
+                }
+            }
             if usesPlucks && sampleClock >= nextPluckAt { startPluck(calm: calm) }
             if usesBowls && sampleClock >= nextBowlAt { strikeBowl() }
             if usesDrum && sampleClock >= nextDrumAt { hitDrum() }
@@ -517,10 +545,18 @@ final class MusicCore: @unchecked Sendable {
                 r += s
             }
 
-            // Gentle whole-bus breathing (one swell every ~20 s) keeps the texture alive.
-            busLFOPhase += 0.05 * invSR
-            if busLFOPhase > 1 { busLFOPhase -= 1 }
-            let bus = 2.2 * currentLevel * (0.92 + 0.08 * lookup(sineTable, busLFOPhase))
+            // The whole bus breathes: with the user's breath guide when there is one
+            // (about ±1 dB), otherwise one slow swell every ~20 s.
+            let swell: Float
+            if breathTarget >= 0 {
+                breathSmoothed += (breathTarget - breathSmoothed) * breathCoeff
+                swell = 0.88 + 0.12 * breathSmoothed
+            } else {
+                busLFOPhase += 0.05 * invSR
+                if busLFOPhase > 1 { busLFOPhase -= 1 }
+                swell = 0.92 + 0.08 * lookup(sineTable, busLFOPhase)
+            }
+            let bus = 2.2 * currentLevel * swell
 
             l = max(-1, min(1, l * bus))
             r = max(-1, min(1, r * bus))

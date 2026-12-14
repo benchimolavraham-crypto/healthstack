@@ -111,6 +111,14 @@ final class SoundEngine {
         music?.setKey(rootMidi: rootMidi, calm: calm)
     }
 
+    func setMusicBreath(level: Double?, exhaleCount: Int) {
+        if let level {
+            music?.setBreath(level: Float(level), exhaleCount: Int32(truncatingIfNeeded: exhaleCount))
+        } else {
+            music?.clearBreath()
+        }
+    }
+
     func setMusicLevel(_ level: Double) {
         music?.setLevel(Float(level))
     }
