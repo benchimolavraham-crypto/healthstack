@@ -5,6 +5,7 @@ on:
     paths:
       - "ios/**"
       - "!ios/Stillwave/tools/**"
+      - "!ios/Stillwave/Stillwave/Resources/Voices/**"
       - ".github/workflows/ios-build.yml"
   workflow_dispatch:
 
