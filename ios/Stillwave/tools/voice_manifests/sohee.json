@@ -27,6 +27,21 @@
    "file": "sohee_deepRelaxation_arrive_04",
    "hash": "566ec18d"
   },
+  "deepRelaxation.opposites.00": {
+   "duration": 6.0,
+   "file": "sohee_deepRelaxation_opposites_00",
+   "hash": "b66e784b"
+  },
+  "deepRelaxation.opposites.01": {
+   "duration": 6.6,
+   "file": "sohee_deepRelaxation_opposites_01",
+   "hash": "e3de9e63"
+  },
+  "deepRelaxation.opposites.02": {
+   "duration": 7.7,
+   "file": "sohee_deepRelaxation_opposites_02",
+   "hash": "7153e64f"
+  },
   "deepRelaxation.pmr.00": {
    "duration": 7.4,
    "file": "sohee_deepRelaxation_pmr_00",
@@ -82,6 +97,76 @@
    "file": "sohee_deepRelaxation_pmr_10",
    "hash": "e2c5908c"
   },
+  "deepRelaxation.rest.00": {
+   "duration": 5.6,
+   "file": "sohee_deepRelaxation_rest_00",
+   "hash": "7a399f5e"
+  },
+  "deepRelaxation.rest.01": {
+   "duration": 6.9,
+   "file": "sohee_deepRelaxation_rest_01",
+   "hash": "c2de6e0d"
+  },
+  "deepRelaxation.return.00": {
+   "duration": 11.3,
+   "file": "sohee_deepRelaxation_return_00",
+   "hash": "af209110"
+  },
+  "deepRelaxation.return.01": {
+   "duration": 2.289,
+   "file": "sohee_deepRelaxation_return_01",
+   "hash": "1c758d01"
+  },
+  "deepRelaxation.return.02": {
+   "duration": 2.797,
+   "file": "sohee_deepRelaxation_return_02",
+   "hash": "f5351e51"
+  },
+  "deepRelaxation.return.03": {
+   "duration": 7.5,
+   "file": "sohee_deepRelaxation_return_03",
+   "hash": "d43eabb0"
+  },
+  "deepRelaxation.return.04": {
+   "duration": 5.1,
+   "file": "sohee_deepRelaxation_return_04",
+   "hash": "ff4a18b2"
+  },
+  "deepRelaxation.return.05": {
+   "duration": 6.7,
+   "file": "sohee_deepRelaxation_return_05",
+   "hash": "fef111a1"
+  },
+  "deepRelaxation.safe-place.00": {
+   "duration": 14.6,
+   "file": "sohee_deepRelaxation_safe_place_00",
+   "hash": "9d713c6f"
+  },
+  "deepRelaxation.safe-place.01": {
+   "duration": 9.8,
+   "file": "sohee_deepRelaxation_safe_place_01",
+   "hash": "78c7c90f"
+  },
+  "deepRelaxation.safe-place.02": {
+   "duration": 9.4,
+   "file": "sohee_deepRelaxation_safe_place_02",
+   "hash": "490d2e10"
+  },
+  "deepRelaxation.safe-place.03": {
+   "duration": 6.1,
+   "file": "sohee_deepRelaxation_safe_place_03",
+   "hash": "7e973610"
+  },
+  "deepRelaxation.safe-place.04": {
+   "duration": 5.5,
+   "file": "sohee_deepRelaxation_safe_place_04",
+   "hash": "a0f01fa7"
+  },
+  "deepRelaxation.safe-place.05": {
+   "duration": 5.5,
+   "file": "sohee_deepRelaxation_safe_place_05",
+   "hash": "846a1c5a"
+  },
   "deepRelaxation.staircase.00": {
    "duration": 19.8,
    "file": "sohee_deepRelaxation_staircase_00",
@@ -136,6 +221,196 @@
    "duration": 5.2,
    "file": "sohee_deepRelaxation_staircase_10",
    "hash": "74d85d37"
+  },
+  "focus.arrive.00": {
+   "duration": 4.4,
+   "file": "sohee_focus_arrive_00",
+   "hash": "030a458d"
+  },
+  "focus.arrive.01": {
+   "duration": 6.8,
+   "file": "sohee_focus_arrive_01",
+   "hash": "0a7fd08a"
+  },
+  "focus.arrive.02": {
+   "duration": 0.86,
+   "file": "sohee_focus_arrive_02",
+   "hash": "07f80fb8"
+  },
+  "focus.arrive.03": {
+   "duration": 7.5,
+   "file": "sohee_focus_arrive_03",
+   "hash": "9610287a"
+  },
+  "focus.arrive.04": {
+   "duration": 5.8,
+   "file": "sohee_focus_arrive_04",
+   "hash": "c97ce904"
+  },
+  "focus.checkins.00": {
+   "duration": 9.3,
+   "file": "sohee_focus_checkins_00",
+   "hash": "0bc85047"
+  },
+  "focus.checkins.01": {
+   "duration": 7.9,
+   "file": "sohee_focus_checkins_01",
+   "hash": "ccab1de1"
+  },
+  "focus.checkins.02": {
+   "duration": 3.9,
+   "file": "sohee_focus_checkins_02",
+   "hash": "5493b5e8"
+  },
+  "focus.checkins.03": {
+   "duration": 6.6,
+   "file": "sohee_focus_checkins_03",
+   "hash": "49df1e06"
+  },
+  "focus.checkins.04": {
+   "duration": 7.1,
+   "file": "sohee_focus_checkins_04",
+   "hash": "a139840b"
+  },
+  "focus.checkins.05": {
+   "duration": 3.2,
+   "file": "sohee_focus_checkins_05",
+   "hash": "9a2108ae"
+  },
+  "focus.close.00": {
+   "duration": 1.92,
+   "file": "sohee_focus_close_00",
+   "hash": "aa0982f7"
+  },
+  "meditate.anchor.00": {
+   "duration": 7.2,
+   "file": "sohee_meditate_anchor_00",
+   "hash": "f52c0398"
+  },
+  "meditate.anchor.01": {
+   "duration": 10.9,
+   "file": "sohee_meditate_anchor_01",
+   "hash": "26f628a8"
+  },
+  "meditate.anchor.02": {
+   "duration": 8.6,
+   "file": "sohee_meditate_anchor_02",
+   "hash": "1c93a3b5"
+  },
+  "meditate.anchor.03": {
+   "duration": 10.0,
+   "file": "sohee_meditate_anchor_03",
+   "hash": "53a3ab51"
+  },
+  "meditate.anchor.04": {
+   "duration": 6.1,
+   "file": "sohee_meditate_anchor_04",
+   "hash": "aae03b95"
+  },
+  "meditate.arrive.00": {
+   "duration": 6.9,
+   "file": "sohee_meditate_arrive_00",
+   "hash": "c7bb5e72"
+  },
+  "meditate.arrive.01": {
+   "duration": 8.3,
+   "file": "sohee_meditate_arrive_01",
+   "hash": "d197b33c"
+  },
+  "meditate.arrive.02": {
+   "duration": 1.672,
+   "file": "sohee_meditate_arrive_02",
+   "hash": "7cc661ff"
+  },
+  "meditate.arrive.03": {
+   "duration": 1.275,
+   "file": "sohee_meditate_arrive_03",
+   "hash": "94d6337c"
+  },
+  "meditate.arrive.04": {
+   "duration": 2.684,
+   "file": "sohee_meditate_arrive_04",
+   "hash": "59937cf0"
+  },
+  "meditate.arrive.05": {
+   "duration": 2.019,
+   "file": "sohee_meditate_arrive_05",
+   "hash": "d79b74b2"
+  },
+  "meditate.close.00": {
+   "duration": 3.3,
+   "file": "sohee_meditate_close_00",
+   "hash": "4bb42d0d"
+  },
+  "meditate.close.01": {
+   "duration": 7.9,
+   "file": "sohee_meditate_close_01",
+   "hash": "b9ac9c5f"
+  },
+  "meditate.close.02": {
+   "duration": 2.905,
+   "file": "sohee_meditate_close_02",
+   "hash": "1b00a34e"
+  },
+  "meditate.close.03": {
+   "duration": 9.0,
+   "file": "sohee_meditate_close_03",
+   "hash": "f1c40d19"
+  },
+  "meditate.kindness.00": {
+   "duration": 5.5,
+   "file": "sohee_meditate_kindness_00",
+   "hash": "7c44619f"
+  },
+  "meditate.kindness.01": {
+   "duration": 1.204,
+   "file": "sohee_meditate_kindness_01",
+   "hash": "8c6159e7"
+  },
+  "meditate.kindness.02": {
+   "duration": 1.752,
+   "file": "sohee_meditate_kindness_02",
+   "hash": "d8a6f8f7"
+  },
+  "meditate.kindness.03": {
+   "duration": 4.7,
+   "file": "sohee_meditate_kindness_03",
+   "hash": "c345a7f2"
+  },
+  "meditate.noting.00": {
+   "duration": 13.3,
+   "file": "sohee_meditate_noting_00",
+   "hash": "7292e84f"
+  },
+  "meditate.noting.01": {
+   "duration": 10.3,
+   "file": "sohee_meditate_noting_01",
+   "hash": "901365e9"
+  },
+  "meditate.noting.02": {
+   "duration": 4.8,
+   "file": "sohee_meditate_noting_02",
+   "hash": "2b5c2a07"
+  },
+  "meditate.open.00": {
+   "duration": 8.1,
+   "file": "sohee_meditate_open_00",
+   "hash": "caca4389"
+  },
+  "meditate.open.01": {
+   "duration": 7.5,
+   "file": "sohee_meditate_open_01",
+   "hash": "ffeeecaf"
+  },
+  "meditate.open.02": {
+   "duration": 9.8,
+   "file": "sohee_meditate_open_02",
+   "hash": "7c4dd176"
+  },
+  "meditate.open.03": {
+   "duration": 4.4,
+   "file": "sohee_meditate_open_03",
+   "hash": "b3b6b19b"
   },
   "sleep.arrive.00": {
    "duration": 2.379,
@@ -421,6 +696,151 @@
    "duration": 2.539,
    "file": "sohee_sleep_shuffle_11",
    "hash": "4b2c896f"
+  },
+  "stressRelief.arrive.00": {
+   "duration": 4.2,
+   "file": "sohee_stressRelief_arrive_00",
+   "hash": "4976fb88"
+  },
+  "stressRelief.arrive.01": {
+   "duration": 5.6,
+   "file": "sohee_stressRelief_arrive_01",
+   "hash": "dca8780f"
+  },
+  "stressRelief.close.00": {
+   "duration": 7.1,
+   "file": "sohee_stressRelief_close_00",
+   "hash": "6dbedac4"
+  },
+  "stressRelief.close.01": {
+   "duration": 2.222,
+   "file": "sohee_stressRelief_close_01",
+   "hash": "de116e33"
+  },
+  "stressRelief.close.02": {
+   "duration": 4.0,
+   "file": "sohee_stressRelief_close_02",
+   "hash": "8bce6fd8"
+  },
+  "stressRelief.close.03": {
+   "duration": 6.2,
+   "file": "sohee_stressRelief_close_03",
+   "hash": "37faf19d"
+  },
+  "stressRelief.grounding.00": {
+   "duration": 14.9,
+   "file": "sohee_stressRelief_grounding_00",
+   "hash": "fa2eb9de"
+  },
+  "stressRelief.grounding.01": {
+   "duration": 7.1,
+   "file": "sohee_stressRelief_grounding_01",
+   "hash": "0240160e"
+  },
+  "stressRelief.grounding.02": {
+   "duration": 6.7,
+   "file": "sohee_stressRelief_grounding_02",
+   "hash": "678b1843"
+  },
+  "stressRelief.grounding.03": {
+   "duration": 5.7,
+   "file": "sohee_stressRelief_grounding_03",
+   "hash": "a3743d10"
+  },
+  "stressRelief.long-exhale.00": {
+   "duration": 10.8,
+   "file": "sohee_stressRelief_long_exhale_00",
+   "hash": "d8f8e1f9"
+  },
+  "stressRelief.long-exhale.01": {
+   "duration": 5.2,
+   "file": "sohee_stressRelief_long_exhale_01",
+   "hash": "870c3bcc"
+  },
+  "stressRelief.long-exhale.02": {
+   "duration": 8.0,
+   "file": "sohee_stressRelief_long_exhale_02",
+   "hash": "9a84d088"
+  },
+  "stressRelief.long-exhale.03": {
+   "duration": 5.2,
+   "file": "sohee_stressRelief_long_exhale_03",
+   "hash": "870c3bcc"
+  },
+  "stressRelief.long-exhale.04": {
+   "duration": 8.0,
+   "file": "sohee_stressRelief_long_exhale_04",
+   "hash": "9a84d088"
+  },
+  "stressRelief.long-exhale.05": {
+   "duration": 8.5,
+   "file": "sohee_stressRelief_long_exhale_05",
+   "hash": "5d264dc0"
+  },
+  "stressRelief.rain.00": {
+   "duration": 6.3,
+   "file": "sohee_stressRelief_rain_00",
+   "hash": "5e32a52d"
+  },
+  "stressRelief.rain.01": {
+   "duration": 8.6,
+   "file": "sohee_stressRelief_rain_01",
+   "hash": "27f65cb8"
+  },
+  "stressRelief.rain.02": {
+   "duration": 8.9,
+   "file": "sohee_stressRelief_rain_02",
+   "hash": "87721489"
+  },
+  "stressRelief.rain.03": {
+   "duration": 9.9,
+   "file": "sohee_stressRelief_rain_03",
+   "hash": "646b0fa1"
+  },
+  "stressRelief.rain.04": {
+   "duration": 10.9,
+   "file": "sohee_stressRelief_rain_04",
+   "hash": "0f4e23ed"
+  },
+  "stressRelief.sighs.00": {
+   "duration": 9.7,
+   "file": "sohee_stressRelief_sighs_00",
+   "hash": "8deed006"
+  },
+  "stressRelief.sighs.01": {
+   "duration": 3.3,
+   "file": "sohee_stressRelief_sighs_01",
+   "hash": "81fddeba"
+  },
+  "stressRelief.sighs.02": {
+   "duration": 5.6,
+   "file": "sohee_stressRelief_sighs_02",
+   "hash": "0843eab3"
+  },
+  "stressRelief.sighs.03": {
+   "duration": 4.2,
+   "file": "sohee_stressRelief_sighs_03",
+   "hash": "c74c731d"
+  },
+  "stressRelief.sighs.04": {
+   "duration": 4.0,
+   "file": "sohee_stressRelief_sighs_04",
+   "hash": "6bbbc21b"
+  },
+  "stressRelief.sighs.05": {
+   "duration": 3.9,
+   "file": "sohee_stressRelief_sighs_05",
+   "hash": "9623ba0e"
+  },
+  "stressRelief.soothe.00": {
+   "duration": 8.2,
+   "file": "sohee_stressRelief_soothe_00",
+   "hash": "40e0d761"
+  },
+  "stressRelief.soothe.01": {
+   "duration": 8.2,
+   "file": "sohee_stressRelief_soothe_01",
+   "hash": "d044e7ca"
   }
  },
  "name": "Sohee",
