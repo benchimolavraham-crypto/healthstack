@@ -1,0 +1,13 @@
+{
+ "detail": "warm, American",
+ "key": "maya",
+ "lines": {
+  "sleep.arrive.00": {
+   "duration": 2.199,
+   "file": "maya_sleep_arrive_00",
+   "hash": "ed059550"
+  }
+ },
+ "name": "Maya",
+ "premium": true
+}
