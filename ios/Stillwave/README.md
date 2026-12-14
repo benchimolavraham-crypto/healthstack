@@ -198,9 +198,12 @@ in App Store Connect; the app shows whatever Apple returns.
 | --- | --- | --- |
 | `stillwave.lifetime` | Non-consumable, Family Sharing on | $69.99 |
 | `stillwave.premium.annual` | Auto-renewing, 1 year, 7-day free trial | $29.99 |
-| `stillwave.premium.monthly` | Auto-renewing, 1 month | $7.99 |
+| `stillwave.premium.monthly` | Auto-renewing, 1 month, 7-day free trial | $7.99 |
 
-Both subscriptions go in one subscription group called "Stillwave Premium".
+Both subscriptions go in one subscription group called "Stillwave Premium". Give each a
+7-day free introductory offer in App Store Connect. Apple allows one free trial per Apple ID
+per group, and none on one-time purchases, so the paywall offers the trial on the
+subscriptions and hides it once it has been used.
 
 * **Testing purchases in Xcode:** the scheme uses `Stillwave.storekit`, so the paywall works
   in the simulator and on your phone with fake purchases. If the paywall shows no prices,

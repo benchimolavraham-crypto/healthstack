@@ -4,7 +4,7 @@ import SwiftUI
 struct PaywallView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @State private var selected = Store.lifetimeID
+    @State private var selected = Store.annualID
     @State private var working = false
     @State private var legal: LegalPage?
 
@@ -22,7 +22,9 @@ struct PaywallView: View {
                         Text("Stillwave Premium")
                             .font(Theme.display(34))
                             .foregroundStyle(Theme.primaryText)
-                        Text("Pay once, keep it forever. Or try it free for a week.")
+                        Text(store.trialEligible
+                             ? "Try everything free for 7 days. Cancel anytime before it ends and you pay nothing."
+                             : "Pay once and keep it forever, or subscribe.")
                             .font(Theme.body(15))
                             .foregroundStyle(Theme.secondaryText)
                     }
@@ -36,15 +38,26 @@ struct PaywallView: View {
                     }
 
                     VStack(spacing: 10) {
+                        option(Store.annualID, title: "Yearly",
+                               badge: store.hasFreeTrial(Store.annualID) ? "7 days free" : "Most popular",
+                               price: price(Store.annualID, fallback: "$29.99") + " / year",
+                               detail: store.hasFreeTrial(Store.annualID)
+                                   ? "Free for 7 days, then billed yearly. Cancel anytime."
+                                   : "Billed yearly. Cancel anytime.")
+                        option(Store.monthlyID, title: "Monthly",
+                               badge: store.hasFreeTrial(Store.monthlyID) ? "7 days free" : nil,
+                               price: price(Store.monthlyID, fallback: "$7.99") + " / month",
+                               detail: store.hasFreeTrial(Store.monthlyID)
+                                   ? "Free for 7 days, then billed monthly. Cancel anytime."
+                                   : "Billed monthly. Cancel anytime.")
                         option(Store.lifetimeID, title: "Lifetime", badge: "Best value",
                                price: price(Store.lifetimeID, fallback: "$69.99"),
                                detail: "One payment. Yours forever. Family Sharing included.")
-                        option(Store.annualID, title: "Yearly", badge: "7 days free",
-                               price: price(Store.annualID, fallback: "$29.99") + " / year",
-                               detail: "Free for 7 days, then billed yearly. Cancel anytime.")
-                        option(Store.monthlyID, title: "Monthly", badge: nil,
-                               price: price(Store.monthlyID, fallback: "$7.99") + " / month",
-                               detail: "Billed monthly. Cancel anytime.")
+                    }
+
+                    if selected == Store.lifetimeID && store.trialEligible {
+                        Text("Apple doesn't allow free trials on one-time purchases. To try first, start a free trial on Yearly or Monthly; you can switch to Lifetime any time and cancel the subscription in Settings › Apple ID › Subscriptions.")
+                            .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
                     }
 
                     if let error = store.lastError {
@@ -95,9 +108,8 @@ struct PaywallView: View {
     private var buttonTitle: String {
         if working { return "Working…" }
         switch selected {
-        case Store.annualID: return "Start 7-day free trial"
         case Store.lifetimeID: return "Unlock forever"
-        default: return "Subscribe"
+        default: return model.store.hasFreeTrial(selected) ? "Start 7-day free trial" : "Subscribe"
         }
     }
 

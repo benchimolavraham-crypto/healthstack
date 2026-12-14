@@ -55,7 +55,7 @@ struct HomeView: View {
                     .foregroundStyle(Theme.accent)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Stillwave Premium").font(Theme.label(15)).foregroundStyle(Theme.primaryText)
-                    Text("No ads and every voice. Pay once, or try a week free.")
+                    Text(model.store.trialEligible ? "No ads and every voice. Try it free for 7 days." : "No ads and every voice. Pay once, or subscribe.")
                         .font(Theme.body(13)).foregroundStyle(Theme.secondaryText)
                 }
                 Spacer()

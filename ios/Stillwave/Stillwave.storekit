@@ -81,6 +81,11 @@
           "familyShareable" : false,
           "groupNumber" : 2,
           "internalID" : "5A1C0F22",
+          "introductoryOffer" : {
+            "internalID" : "5A1C0F24",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
           "localizations" : [
             {
               "description" : "All premium voices and sounds. No ads.",

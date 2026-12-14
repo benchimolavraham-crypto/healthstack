@@ -3,7 +3,7 @@ import Observation
 import StoreKit
 
 /// Stillwave Premium via StoreKit 2: a lifetime unlock (non-consumable) or a subscription
-/// (annual with a free trial, or monthly). Premium removes ads and unlocks premium voices.
+/// (annual or monthly, both with a 7-day free trial). Premium removes ads and unlocks premium voices.
 ///
 /// Purchases go through Apple only; the app receives just a signed entitlement. The last
 /// known state is cached so Premium works offline.
@@ -23,6 +23,9 @@ final class Store {
     private(set) var isPremium: Bool = UserDefaults.standard.bool(forKey: Store.premiumCacheKey)
     private(set) var isLoading = false
     private(set) var lastError: String?
+    /// Apple gives each Apple ID one free trial per subscription group. Assume eligible
+    /// until StoreKit says otherwise, so the offer isn't hidden while offline.
+    private(set) var trialEligible = true
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
 
@@ -41,12 +44,23 @@ final class Store {
 
     func product(_ id: String) -> Product? { products.first { $0.id == id } }
 
+    /// True when this product's free trial can be shown to this Apple ID. With no prices
+    /// loaded, falls back to the configured offer (both subscriptions have one).
+    func hasFreeTrial(_ id: String) -> Bool {
+        guard id != Self.lifetimeID, trialEligible else { return false }
+        guard let product = product(id) else { return true }
+        return product.subscription?.introductoryOffer?.paymentMode == .freeTrial
+    }
+
     func loadProducts() async {
         isLoading = true
         defer { isLoading = false }
         do {
             let loaded = try await Product.products(for: Self.productIDs)
             products = Self.productIDs.compactMap { id in loaded.first { $0.id == id } }
+            if let subscription = products.first(where: { $0.id == Self.annualID })?.subscription {
+                trialEligible = await subscription.isEligibleForIntroOffer
+            }
         } catch {
             lastError = "Prices couldn't be loaded. Check your connection and try again."
         }
