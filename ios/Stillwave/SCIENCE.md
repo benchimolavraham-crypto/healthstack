@@ -170,6 +170,75 @@ underestimate headphone volume when masking background noise. Stillwave keeps sy
 levels low (in simulation, peak output for any single noise colour at full level is about −11 dBFS;
 see `SynthCore`), reminds users to keep volume low, and fades sleep sessions to silence.
 
+## 10. Music for relaxation and sleep: Established (moderate certainty)
+
+* **Jespersen et al. 2022, Cochrane review:** 13 randomised trials, 1,007 adults with
+  insomnia symptoms. Listening to music (typically 25–60 min at bedtime) improved
+  self-rated sleep quality (PSQI mean difference −2.79 points, 95% CI −3.86 to −1.72;
+  about one standard deviation). Certainty was moderate, limited mainly because
+  participants knew they were getting music. Evidence on insomnia severity and time to
+  fall asleep was low or very low certainty.
+* **What "sleep music" sounds like:** an analysis of a large set of tracks from
+  sleep playlists found them, on average, quieter, slower, lower in energy, and more often
+  instrumental and acoustic than other music (Scarratt et al. 2023). Listeners report
+  that predictable structure, slow tempo, soft dynamics and a lack of sudden changes
+  are what help (Dickson & Schubert 2022).
+
+**Design impact.** Music is generated live by `MusicCore`, so it never repeats and needs
+no licensed recordings. The defaults follow the research profile: slow chord changes
+(every 15–28 s), soft attacks, consonant major-key harmony with a gentle random walk
+between related chords, no percussion, a sparse pentatonic melody, and a hall reverb.
+The sleep variant is darker, slower and sparser, and fades out with everything else.
+Each mode uses a different key so sessions feel distinct.
+
+## 11. Hypnotic suggestion and guided imagery: Promising
+
+* **Anxiety:** a meta-analysis of controlled trials found hypnosis reduced anxiety more than
+  control conditions (d ≈ 0.79 at the end of treatment, ≈ 0.99 at follow-up), with a
+  larger effect when combined with other psychological treatment (Valentine et al. 2019).
+* **Sleep:** in a sleep-lab study, a recorded "sink deeper" hypnotic suggestion
+  increased slow-wave sleep by about 81% in *highly suggestible* participants, with no
+  benefit in low-suggestible participants (Cordi, Schlarb & Rasch 2014). Hypnotisability varies
+  a lot between people.
+* **Techniques used by experienced guides** (Ericksonian hypnosis, Yoga Nidra, MBSR
+  teachers) are well documented: permissive language ("you might notice…"), pacing
+  what is already true before leading, using distractions instead of fighting them,
+  counted deepeners, and a counted return for sessions where you get up afterwards.
+
+**Design impact.** The scripts are original text built on these techniques (see
+`GUIDE_CRAFT.md`). They are relaxation scripts, not hypnotherapy, and they make no
+therapeutic suggestions. Sleep sessions never count you back up.
+
+## 12. Rhythmic drumming and "trance": Promising mechanism, small studies
+
+* **Hove et al. 2016:** 15 experienced shamanic practitioners listened to steady
+  drumming at about 4 beats per second while in fMRI. During self-induced trance,
+  default-mode hubs (posterior cingulate) were more connected with control networks
+  and auditory processing was decoupled, consistent with an absorptive, inward state.
+  Participants were trained practitioners and the sample was small.
+* Steady repetitive rhythm is used across many cultures for absorption, but controlled
+  studies of drumming for novices are few.
+
+**Design impact.** The **Trance drum** style plays a soft frame-drum pulse at about 3.9
+beats per second over a drone, with tiny human timing variation. It is offered for
+meditation-style sessions only and hidden for Sleep, because a pulse is absorbing
+rather than sleep-inducing. It is presented as an experience, not a proven method.
+
+## 13. Yoga Nidra and cognitive shuffling: Early evidence
+
+* **Yoga Nidra** (systematic body rotation, breath counting, opposites) showed benefits
+  for stress, anxiety and sleep in most of the studies included in a 2023 integrative
+  review, but the studies were mostly small and of mixed quality; the review calls for
+  larger, stronger trials.
+* **Cognitive shuffling / serial diverse imagining** (imagining a slow series of
+  unrelated, neutral objects) is designed to mimic the drifting imagery of natural
+  sleep onset (Beaudoin). The evidence is a conference-level study in students; its
+  developer has a commercial interest in related apps.
+
+**Design impact.** Sleep uses a Yoga-Nidra-style body rotation followed, in longer
+sessions, by a short cognitive-shuffle sequence. Both are presented as gentle
+techniques, not treatments.
+
 ---
 
 ## References
@@ -223,3 +292,20 @@ see `SynthCore`), reminds users to keep volume low, and fades sleep sessions to 
     Flashes or Below Threshold. <https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold>
 19. Iaccarino HF, et al. Gamma frequency entrainment attenuates amyloid load and
     modifies microglia. *Nature.* 2016;540:230–235.
+20. Jespersen KV, Pando-Naude V, Koenig J, Jennum P, Vuust P. Listening to music for
+    insomnia in adults. *Cochrane Database Syst Rev.* 2022;8:CD010459.
+    <https://pubmed.ncbi.nlm.nih.gov/36000763/>
+21. Scarratt RJ, Heggli OA, Vuust P, Jespersen KV. The audio features of sleep music:
+    universal and subgroup characteristics. *PLOS ONE.* 2023;18(1):e0278813.
+22. Dickson GT, Schubert E. Musical features that aid sleep. *Musicae Scientiae.*
+    2022;26(3):497–515.
+23. Valentine KE, Milling LS, Clark LJ, Moriarty CL. The efficacy of hypnosis as a
+    treatment for anxiety: a meta-analysis. *Int J Clin Exp Hypn.* 2019;67(3):336–363.
+24. Cordi MJ, Schlarb AA, Rasch B. Deepening sleep by hypnotic suggestion. *Sleep.*
+    2014;37(6):1143–1152.
+25. Hove MJ, et al. Brain network reconfiguration and perceptual decoupling during an
+    absorptive state of consciousness. *Cereb Cortex.* 2016;26(7):3116–3124.
+26. Exploring the uses of yoga nidra: an integrative review. *J Nurs Scholarsh.* 2023.
+    <https://pubmed.ncbi.nlm.nih.gov/37489597/>
+27. Beaudoin LP, Digdon N, et al. Serial diverse imagining as a sleep-onset aid.
+    SLEEP 2016 conference poster. <https://www.sfu.ca/~lpb/insomnia>

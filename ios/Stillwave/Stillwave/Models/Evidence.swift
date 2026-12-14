@@ -85,6 +85,45 @@ enum EvidenceLibrary {
             ]
         ),
         EvidenceTopic(
+            title: "Music for sleep and relaxation",
+            level: .established,
+            summary: "A 2022 Cochrane review of 13 trials (1,007 adults) found moderate-certainty evidence that listening to music at bedtime improves self-rated sleep quality, by about one standard deviation. Sleep music is typically slow, quiet, instrumental and predictable.",
+            inApp: "Music is generated live on the iPhone: slow, consonant chords that drift every 15–28 seconds, sparse soft melody, singing bowls or a drone, through a hall reverb. Sleep uses a darker, sparser variant.",
+            references: [
+                "Jespersen K.V. et al. (2022). Listening to music for insomnia in adults. Cochrane Database of Systematic Reviews CD010459.",
+                "Scarratt R.J. et al. (2023). The audio features of sleep music. PLOS ONE 18(1):e0278813.",
+            ]
+        ),
+        EvidenceTopic(
+            title: "Hypnotic suggestion and guided imagery",
+            level: .promising,
+            summary: "Hypnosis reduced anxiety more than control conditions in a 2019 meta-analysis. In a sleep-lab study, a recorded 'sink deeper' suggestion increased deep sleep by about 81%, but only in highly suggestible people.",
+            inApp: "The scripts are original and use techniques shared by skilled guides: permissive language, pacing then leading, counted deepeners, Yoga Nidra body rotation and imagery. They are relaxation scripts, not hypnotherapy.",
+            references: [
+                "Valentine K.E. et al. (2019). The efficacy of hypnosis as a treatment for anxiety: a meta-analysis. IJCEH 67(3):336–363.",
+                "Cordi M.J., Schlarb A.A., Rasch B. (2014). Deepening sleep by hypnotic suggestion. SLEEP 37(6):1143–1152.",
+            ]
+        ),
+        EvidenceTopic(
+            title: "Rhythmic drumming and trance",
+            level: .speculative,
+            summary: "In an fMRI study of 15 experienced shamanic practitioners, steady drumming at about 4 beats per second during trance changed how brain networks connected and decoupled hearing from attention. Studies in beginners are few.",
+            inApp: "The optional Trance drum style plays a soft pulse at about 3.9 beats per second over a drone. It's offered as an experience, not a proven method, and is not available for Sleep.",
+            references: [
+                "Hove M.J. et al. (2016). Brain network reconfiguration and perceptual decoupling during an absorptive state of consciousness. Cerebral Cortex 26(7):3116–3124.",
+            ]
+        ),
+        EvidenceTopic(
+            title: "Yoga Nidra and cognitive shuffling",
+            level: .mixed,
+            summary: "Small studies of Yoga Nidra report benefits for stress and sleep, but quality is mixed. Cognitive shuffling (imagining a slow series of unrelated objects) has only early, conference-level evidence.",
+            inApp: "Sleep uses a Yoga-Nidra-style body rotation and, in longer sessions, a short cognitive-shuffle sequence.",
+            references: [
+                "Exploring the uses of yoga nidra: an integrative review (2023). Journal of Nursing Scholarship.",
+                "Beaudoin L.P., Digdon N. et al. (2016). Serial diverse imagining. SLEEP conference poster.",
+            ]
+        ),
+        EvidenceTopic(
             title: "Light before bed",
             level: .established,
             summary: "Evening light, particularly bright and blue-rich light, suppresses melatonin and can delay sleep. Room light before bedtime shortened melatonin duration in a controlled study, and reading on a light-emitting device delayed sleepiness compared with a printed book.",

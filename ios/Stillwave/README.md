@@ -7,11 +7,23 @@ supports (see [SCIENCE.md](SCIENCE.md)) and **it never strobes**.
 ![Stillwave screens: onboarding, practices, evidence, settings and a sleep session](screenshots.jpg)
 
 * **Completely offline.** No accounts, subscriptions, ads, analytics, network code or
-  third-party dependencies. All sound is synthesised live on the device, and all guidance
-  is spoken by iOS's built-in text-to-speech.
+  third-party dependencies. All sound and music is synthesised live on the device. Guidance
+  is played from bundled natural-voice recordings when they are present, or spoken by
+  iOS's built-in text-to-speech.
 * **Five practices:** Meditate, Sleep, Deep Relaxation, Stress Relief and Focus.
   Each can be **guided** (original scripts, spoken by an on-device voice) or **unguided**
   (silence, with optional interval bells).
+* **Guidance written like a real guide's:** original scripts built on techniques that
+  experienced teachers share (permissive language, pacing then leading, Yoga Nidra body
+  rotation, counted deepeners, cognitive shuffling for sleep, RAIN, physiological sighs).
+  The pauses stretch as a session goes on, and short sessions leave parts out rather than
+  rushing. See [GUIDE_CRAFT.md](GUIDE_CRAFT.md).
+* **Natural guide voices:** two neural voices (Willow and Rowan) rendered offline with the
+  open-source Kokoro model and stored in the app, or any iPhone voice.
+* **Generative music:** Ambient (slow, drifting chords), Bowls (drone and singing bowls),
+  Melodic (chords with a sparse, gentle melody) and Trance drum (a soft ~4 beats-per-second
+  frame-drum pulse, not offered for Sleep). It never loops, sits in a hall reverb, ducks
+  under the voice and follows the research profile of sleep music.
 * **Adjustable duration** (1–180 min), breathing pace, sound mix and fade-out length.
 * **Generated audio:** binaural beats (carrier 120–400 Hz, beat 1–30 Hz) and white, pink
   and brown noise, mixed in real time. The bed ducks under the voice, and a soft synthesised
@@ -87,11 +99,33 @@ Apple ID.
 * After the first cable install you can enable **Window › Devices and Simulators › Connect
   via network** to rebuild over Wi-Fi.
 
-### Optional: better voices (free, offline)
+### The natural guide voices
 
-The guide uses the best English voice installed on your phone. For a much more natural
-voice, open **Settings › Accessibility › Spoken Content › Voices › English**, then
-download an **Enhanced** or **Premium** voice. Pick it in Stillwave › Settings › Guide voice.
+The recorded voices live in `Stillwave/Resources/Voices/` with an index in
+`Stillwave/Resources/VoiceManifest.json`. If those files aren't there yet, render them once
+on your Mac (about 20–40 minutes on Apple silicon, entirely offline after the first model
+download, roughly 10 MB of audio):
+
+```bash
+brew install espeak-ng ffmpeg
+cd ios/Stillwave
+python3 -m venv .venv && source .venv/bin/activate
+pip install "kokoro>=0.9.4" soundfile numpy
+python -m spacy download en_core_web_sm
+python3 tools/render_voice.py
+```
+
+Then build again in Xcode. Choose the voice in Stillwave › Settings › Guide voice. Any line
+without a matching recording is read by the iPhone voice, so the app always works.
+
+If you change a script, edit `tools/scripts_source.py`, run it, and re-run
+`tools/render_voice.py`. Only the changed lines are re-rendered.
+
+### Optional: better iPhone voices (free, offline)
+
+If you choose "iPhone voice", Stillwave uses the best English voice installed on your
+phone. For a more natural one, open **Settings › Accessibility › Spoken Content › Voices
+› English**, then download an **Enhanced** or **Premium** voice.
 
 ### Troubleshooting
 
@@ -115,12 +149,17 @@ ios/Stillwave/
 ├── project.yml                XcodeGen fallback
 └── Stillwave/
     ├── App/                   App entry point and object graph
-    ├── Audio/                 SynthCore (real-time DSP), SoundEngine (AVAudioEngine), GuideVoice (TTS)
+    ├── Audio/                 SynthCore (tones/noise), MusicCore (generative music), SoundEngine,
+    │                          GuideVoice (TTS), VoiceCatalog (bundled recordings)
     ├── Light/                 LightSafety (hard limits), TorchController
     ├── Safety/                Thermal/battery monitor, shake-to-stop
     ├── Session/               SessionController: clock, fades, cues, light, interruptions, lock screen
     ├── Models/                Modes, configuration, scripts and cue planner, evidence, history
+    ├── Resources/             Scripts.json (all guidance text), voice recordings + manifest
     └── Views/                 SwiftUI screens and components
+tools/
+├── scripts_source.py          Source of the guided scripts → Resources/Scripts.json
+└── render_voice.py            Renders the scripts with Kokoro → Resources/Voices
 ```
 
 ### How the pieces fit together
@@ -134,10 +173,16 @@ ios/Stillwave/
   locked, because the app holds a background `.playback` audio session. It drives the
   fade-in and fade-out, voice ducking, guided cues, bells, the torch, and the Now Playing
   info.
-* **CuePlanner** fits each script to the chosen duration. The opening plays first, body
-  prompts are spread evenly with long silences, and the closing ends before the fade. For
-  Sleep, the voice gets softer as the session goes on and never wakes you with a closing
-  bell.
+* **MusicCore** is a second real-time source: detuned wavetable pads moving through a
+  random walk of six related chords, FM "kalimba" notes on a pentatonic scale, singing
+  bowls with inharmonic partials, a drone and a pitch-swept frame drum. It feeds an
+  `AVAudioUnitReverb` hall. Voices come from fixed pools, so nothing allocates on the
+  audio thread.
+* **CuePlanner** fits each script to the chosen duration, using the real length of each
+  recording. The opening and closing keep a natural pace. The silences in the middle
+  stretch for long sessions, up to a per-mode limit, after which you get open silence.
+  Short sessions drop optional segments rather than rushing. Sleep guidance finishes
+  before the fade, grows softer as it goes, and never wakes you.
 * **LightSafety** holds every light limit as a compile-time constant: 0.2 Hz maximum
   modulation, 60% maximum depth, a slew-rate limit, a 50% brightness ceiling, a 30-minute
   maximum on-time, and a 15% battery cut-off. No setting can override them.
