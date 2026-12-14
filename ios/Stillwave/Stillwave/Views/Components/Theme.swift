@@ -16,7 +16,7 @@ enum Theme {
     static func title(_ size: CGFloat = 22) -> Font { .system(size: size, weight: .regular, design: .serif) }
     static func body(_ size: CGFloat = 15) -> Font { .system(size: size, weight: .regular, design: .rounded) }
     static func label(_ size: CGFloat = 12) -> Font { .system(size: size, weight: .semibold, design: .rounded) }
-    static func numeric(_ size: CGFloat) -> Font { .system(size: size, weight: .ultraLight, design: .rounded).monospacedDigit() }
+    static func numeric(_ size: CGFloat) -> Font { .system(size: size, weight: .light, design: .rounded).monospacedDigit() }
 }
 
 struct Card<Content: View>: View {

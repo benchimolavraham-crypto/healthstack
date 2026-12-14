@@ -41,7 +41,7 @@ struct SettingsView: View {
     private var voiceSection: some View {
         Section {
             Picker("Voice", selection: $voiceIdentifier) {
-                Text("Automatic (best installed)").tag("")
+                Text("Automatic").tag("")
                 ForEach(voices, id: \.identifier) { voice in
                     Text("\(voice.name) · \(voice.language) · \(voice.quality.label)").tag(voice.identifier)
                 }
@@ -55,7 +55,7 @@ struct SettingsView: View {
         } header: {
             Text("Guide voice")
         } footer: {
-            Text("For a much more natural voice, download an Enhanced or Premium English voice in iOS Settings › Accessibility › Spoken Content › Voices. It's free and works offline.")
+            Text("Automatic picks the best installed English voice. For a much more natural voice, download an Enhanced or Premium English voice in iOS Settings › Accessibility › Spoken Content › Voices. It's free and works offline.")
         }
     }
 
