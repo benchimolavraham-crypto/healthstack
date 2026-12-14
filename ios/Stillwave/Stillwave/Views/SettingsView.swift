@@ -255,7 +255,9 @@ private struct CreditsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Guide voices are synthetic. They were generated offline with Kokoro-82M by hexgrad (Apache License 2.0), using the misaki phonemizer (Apache 2.0) and espeak-ng (GPL-3.0, used only as a separate build tool, not included in the app).")
+                Text("Guide voices are synthetic; none is a recording or copy of a real person. They were generated offline with Kokoro-82M by hexgrad (Apache License 2.0), using the misaki phonemizer (Apache 2.0) and espeak-ng (GPL-3.0, used only as a separate build tool, not included in the app).")
+                Text("Tara was generated with Orpheus TTS by Canopy Labs, decoded with SNAC (MIT). Built with Llama: Orpheus is fine-tuned from Meta Llama 3.2, licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.")
+                Text("Charlotte was generated with Ming-3.0-tts by inclusionAI (MIT License).")
                 Text("All music, tones, noise and bells are generated in real time by Stillwave's own code. All guided scripts are original.")
                 Text("Stillwave is not affiliated with, endorsed by or connected to any other meditation or light app.")
             }
