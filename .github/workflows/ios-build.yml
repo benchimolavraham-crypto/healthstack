@@ -77,6 +77,17 @@ jobs:
           xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES -screenshotTab 2; shot 4-settings 5
           xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES -screenshotPlayer; shot 5-player 10
           ls -la shots
+      - name: Print downscaled screenshots (base64) for log-based review
+        working-directory: ios/Stillwave
+        run: |
+          mkdir -p small
+          for f in shots/*.png; do
+            n=$(basename "$f" .png)
+            sips -Z 1000 -s format jpeg -s formatQuality 70 "$f" --out "small/$n.jpg" >/dev/null
+            echo "SHOT-BEGIN $n"
+            base64 -i "small/$n.jpg" | fold -w 900
+            echo "SHOT-END $n"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: stillwave-screenshots
