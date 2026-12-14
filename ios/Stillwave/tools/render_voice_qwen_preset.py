@@ -68,7 +68,11 @@ INSTRUCT = ("Soft, slow, calm, warm and gentle, like a meditation guide speaking
 
 # atempo per mode. Sohee with this instruction reads slower than Willow, so the faster modes are
 # sped up a little (never past MAX_TEMPO, to keep the voice relaxed); sleep keeps its natural pace.
-MODE_TEMPO = {"sleep": 1.0, "deepRelaxation": 1.12, "meditate": 1.18, "stressRelief": 1.18, "focus": 1.2}
+MODE_TEMPO = {"sleep": 1.08, "deepRelaxation": 1.2, "meditate": 1.2, "stressRelief": 1.2, "focus": 1.2}
+
+# What the model is given instead of the script text, for lines it misreads. The manifest hash is
+# still the hash of the script text. A lone "Five..." comes out as "Bye" with most seeds.
+SPOKEN = {"Five...": "five..."}
 MIN_TEMPO = 0.85
 MAX_TEMPO = 1.2
 ELLIPSIS_PAUSE = 0.55     # seconds of silence for "..."
@@ -202,7 +206,7 @@ def duration(path):
 def words(text):
     # Whisper writes numbers as digits ("Eight..." -> "8."); spell them out before comparing.
     text = re.sub(r"\d+", lambda m: " " + _num_words(m.group()) + " ", text)
-    text = text.lower().replace("’", "'").replace("-", " ")
+    text = text.lower().replace("’", "'").replace("-", " ").replace("good night", "goodnight")
     text = re.sub(r"[^a-z0-9' ]+", " ", text).replace("'", "")
     return text.split()
 
@@ -338,14 +342,15 @@ def main():
             seed = BASE_SEED + attempt * 7919
             # Raw (pre-tempo) chunks are cached per text hash and seed, so changing MODE_TEMPO and
             # re-running with --force rebuilds every line without synthesising again.
-            cache = os.path.join(args.work, f"{name}_{h}_{seed}.npz")
+            spoken = SPOKEN.get(line["text"], line["text"])
+            cache = os.path.join(args.work, f"{name}_{fnv1a32(spoken)}_{seed}.npz")
             if os.path.exists(cache):
                 pieces = load_pieces(cache)
             else:
                 if tts is None:
                     tts = load_model(args.model, args.threads)
                     print(f"model loaded ({time.time() - started:.0f}s)", flush=True)
-                pieces = render_chunks(tts, line["text"], seed)
+                pieces = render_chunks(tts, spoken, seed)
                 save_pieces(cache, pieces)
             audio = assemble(pieces, args.tempo or MODE_TEMPO.get(mode, 1.0))
             take = os.path.join(args.work, f"{name}_{attempt}.m4a")
