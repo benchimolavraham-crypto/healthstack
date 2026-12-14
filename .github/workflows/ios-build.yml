@@ -31,3 +31,53 @@ jobs:
         working-directory: ios/Stillwave
         run: |
           grep -E "(error|warning): " build.log | sort -u | head -200 || true
+
+  screenshots:
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for iOS Simulator
+        working-directory: ios/Stillwave
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Stillwave.xcodeproj \
+            -scheme Stillwave \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- \
+            build 2>&1 | tail -20
+      - name: Launch in Simulator and capture screens
+        working-directory: ios/Stillwave
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          runtimes = sorted((k for k in devices if "iOS" in k), reverse=True)
+          for runtime in runtimes:
+              for d in devices[runtime]:
+                  if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]:
+                      print(d["udid"]); sys.exit()
+          ')
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryLevel 100 --cellularBars 4 || true
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Stillwave.app
+          BID=com.yourname.stillwave
+          mkdir -p shots
+          shot() { sleep "$2"; xcrun simctl io "$UDID" screenshot "shots/$1.png"; xcrun simctl terminate "$UDID" "$BID" || true; }
+          xcrun simctl launch "$UDID" "$BID"; shot 1-onboarding 6
+          xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES; shot 2-home 5
+          xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES -screenshotTab 1; shot 3-evidence 5
+          xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES -screenshotTab 2; shot 4-settings 5
+          xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES -screenshotPlayer; shot 5-player 10
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stillwave-screenshots
+          path: ios/Stillwave/shots

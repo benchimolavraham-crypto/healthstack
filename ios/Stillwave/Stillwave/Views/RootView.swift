@@ -22,18 +22,42 @@ struct RootView: View {
                 .environment(model)
                 .preferredColorScheme(.dark)
         }
+        .task {
+            #if DEBUG
+            // Debug-only hook used by CI to screenshot the player without UI automation.
+            if ProcessInfo.processInfo.arguments.contains("-screenshotPlayer") {
+                var config = SessionConfiguration.defaults(for: .sleep)
+                config.light = .screen
+                model.session.start(config)
+            }
+            #endif
+        }
     }
 }
 
 struct MainTabView: View {
+    @State private var tab = MainTabView.initialTab
+
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             HomeView()
                 .tabItem { Label("Practice", systemImage: "leaf") }
+                .tag(0)
             ScienceView()
                 .tabItem { Label("Evidence", systemImage: "book.closed") }
+                .tag(1)
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tag(2)
         }
+    }
+
+    private static var initialTab: Int {
+        #if DEBUG
+        // Debug-only: `-screenshotTab 1` opens a given tab (used by CI screenshots).
+        return UserDefaults.standard.integer(forKey: "screenshotTab")
+        #else
+        return 0
+        #endif
     }
 }
