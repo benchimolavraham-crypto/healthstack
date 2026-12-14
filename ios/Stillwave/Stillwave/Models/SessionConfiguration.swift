@@ -27,6 +27,19 @@ struct SessionConfiguration: Codable, Equatable {
     /// Set for one session when a free user spends a credit: any length, any voice.
     /// Never restored from disk.
     var premiumUnlocked: Bool?
+    /// Minutes between interval bells for this session (the Timer sets it); nil uses the
+    /// spacing chosen in Settings. Optional so older saved settings still load.
+    var bellEveryMinutes: Int?
+    /// True for a plain meditation timer started from Home.
+    var isTimer: Bool?
+    /// Focus only: work in rounds of focus and short breaks. Nil for a continuous session.
+    var pomodoro: PomodoroPlan?
+    /// Sleep only: the key of a bedtime story to read instead of the body scan
+    /// (see `ScriptLibrary.stories`). Nil for the usual guidance.
+    var story: String?
+    /// Set when the session is one day of a multi-day program, so finishing it can be
+    /// counted. Never restored from disk.
+    var programDay: ProgramDayTag?
 
     static func defaults(for mode: SessionMode) -> SessionConfiguration {
         SessionConfiguration(
@@ -95,6 +108,11 @@ struct SessionConfiguration: Codable, Equatable {
 
     private static func key(for mode: SessionMode) -> String { "config.v3.\(mode.rawValue)" }
 
+    /// Whether settings for this mode have been saved on this iPhone.
+    static func hasSaved(for mode: SessionMode) -> Bool {
+        UserDefaults.standard.data(forKey: key(for: mode)) != nil
+    }
+
     static func load(for mode: SessionMode) -> SessionConfiguration {
         guard let data = UserDefaults.standard.data(forKey: key(for: mode)),
               var config = try? JSONDecoder().decode(SessionConfiguration.self, from: data)
@@ -104,6 +122,8 @@ struct SessionConfiguration: Codable, Equatable {
         if !mode.musicStyles.contains(config.music) { config.music = mode.defaultMusic }
         if !mode.rhythmStyles.contains(config.rhythm) { config.rhythm = mode.defaultRhythm }
         config.premiumUnlocked = nil
+        config.programDay = nil
+        if let story = config.story, mode != .sleep || ScriptLibrary.story(key: story) == nil { config.story = nil }
         return config
     }
 

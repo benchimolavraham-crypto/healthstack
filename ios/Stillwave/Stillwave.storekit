@@ -45,8 +45,8 @@
           "codeOffers" : [
 
           ],
-          "displayPrice" : "29.99",
-          "familyShareable" : false,
+          "displayPrice" : "39.99",
+          "familyShareable" : true,
           "groupNumber" : 1,
           "internalID" : "5A1C0F21",
           "introductoryOffer" : {
@@ -78,7 +78,7 @@
 
           ],
           "displayPrice" : "7.99",
-          "familyShareable" : false,
+          "familyShareable" : true,
           "groupNumber" : 2,
           "internalID" : "5A1C0F22",
           "introductoryOffer" : {

@@ -27,6 +27,8 @@ struct SettingsView: View {
                 voiceSection
                 safetySection
                 sessionSection
+                ReminderSettingsSection()
+                HealthSettingsSection()
                 dataSection
                 legalSection
                 aboutSection
@@ -38,6 +40,7 @@ struct SettingsView: View {
         .onAppear {
             if voices.isEmpty { voices = GuideVoice.englishVoices() }
         }
+        .task { await model.store.refreshEntitlements() }
         .sheet(isPresented: $showPaywall) {
             PaywallView().environment(model).preferredColorScheme(.dark)
         }
@@ -58,10 +61,16 @@ struct SettingsView: View {
         Section {
             if model.store.isPremium {
                 Label("Premium is active. Thank you!", systemImage: "checkmark.seal")
+                if let trialEnd = model.store.trialEndsAt {
+                    LabeledContent(trialLabel, value: trialEnd.formatted(date: .abbreviated, time: .shortened))
+                }
             } else {
                 Button("Get Premium: no ads, every voice") { showPaywall = true }
             }
             Button("Restore purchases") { Task { await model.store.restore() } }
+            if model.store.activeSubscriptionID != nil {
+                Button("Manage or cancel subscription") { Task { await model.store.showManageSubscriptions() } }
+            }
             if !model.store.isPremium {
                 LabeledContent("Credits", value: "\(model.rewards.credits)")
                 if model.rewards.passActive, let expiry = model.rewards.passExpiry {
@@ -84,6 +93,10 @@ struct SettingsView: View {
             Text("Purchases are handled by Apple. Stillwave never sees your payment details.")
             #endif
         }
+    }
+
+    private var trialLabel: String {
+        model.store.trialWillRenew ? "Free trial ends" : "Trial ends, won't renew"
     }
 
     private var usesSystemVoice: Bool { GuideVoiceChoice(storedValue: guideVoice) == .system }
@@ -156,12 +169,15 @@ struct SettingsView: View {
             Stepper(value: $bellIntervalMinutes, in: 1...30, step: 1) {
                 Text("Interval bell every \(Int(bellIntervalMinutes)) min")
             }
+            NavigationLink("Retake quiz") { RetakeQuizView() }
         }
     }
 
     private var dataSection: some View {
         Section {
-            LabeledContent("Sessions logged", value: "\(model.history.records.count)")
+            NavigationLink { HistoryView() } label: {
+                LabeledContent("Sessions logged", value: "\(model.history.records.count)")
+            }
             Button("Delete practice history", role: .destructive) { confirmClearHistory = true }
         } header: {
             Text("Your data")

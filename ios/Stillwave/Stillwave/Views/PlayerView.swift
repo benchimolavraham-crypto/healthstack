@@ -38,21 +38,28 @@ struct PlayerView: View {
                             let breath = session.config.breath.state(at: t)
                             let level = reduceMotion ? 0.5 : breath.level
                             let fade = session.lightFade(at: t)
+                            // Pomodoro: show the round instead of the breath, and count down the block.
+                            let stage = session.pomodoroStage(at: t)
+                            let stageLabel = stage?.label ?? breath.label
+                            let clockSeconds = session.clockSeconds(at: t)
+                            let clockLabel: String = stage == nil
+                                ? "\(clockSeconds / 60) minutes remaining"
+                                : "\(stageLabel), \(clockSeconds / 60) minutes left in this block"
                             VStack(spacing: 14) {
                                 BreathingOrb(colors: mode.gradient, level: level,
                                              intensity: session.screenGlowEnabled ? max(0.25, fade) : 0.6)
                                     .scaleEffect(orbSize / 300)
                                     .frame(width: orbSize, height: orbSize)
-                                Text(session.phase == .paused ? "Paused" : breath.label)
+                                Text(session.phase == .paused ? "Paused" : stageLabel)
                                     .font(Theme.label(13))
                                     .tracking(2)
                                     .textCase(.uppercase)
                                     .foregroundStyle(Theme.secondaryText)
-                                    .animation(.easeInOut(duration: 0.6), value: breath.label)
-                                Text(formatClock(session.remainingSeconds))
+                                    .animation(.easeInOut(duration: 0.6), value: stageLabel)
+                                Text(formatClock(clockSeconds))
                                     .font(Theme.numeric(54))
                                     .foregroundStyle(Theme.primaryText)
-                                    .accessibilityLabel("\(session.remainingSeconds / 60) minutes remaining")
+                                    .accessibilityLabel(clockLabel)
                             }
                         }
                         captionArea(session: session)
@@ -80,7 +87,8 @@ struct PlayerView: View {
                     stopButton(session: session)
                 }
             } else {
-                SessionSummaryView(phase: session.phase, seconds: session.finalSeconds, mode: mode) {
+                SessionSummaryView(phase: session.phase, seconds: session.finalSeconds, mode: mode,
+                                   recordID: session.lastRecordID) {
                     session.dismiss()
                     showBetweenSessionsAd(after: mode)
                 }
@@ -133,11 +141,11 @@ struct PlayerView: View {
     private func topBar(session: SessionController) -> some View {
         VStack(spacing: 10) {
             HStack {
-                Text(session.config.mode.title)
+                Text(session.playerTitle)
                     .font(Theme.title(18))
                     .foregroundStyle(Theme.primaryText)
                 Spacer()
-                Text(session.config.guided ? "Guided" : "Unguided")
+                Text(session.playerSubtitle)
                     .font(Theme.label(11))
                     .foregroundStyle(Theme.tertiaryText)
             }
@@ -300,19 +308,25 @@ struct SessionSummaryView: View {
     let phase: SessionPhase
     let seconds: TimeInterval
     let mode: SessionMode
+    /// The saved history entry, for the optional mood check-in (nil for very short sessions).
+    var recordID: UUID? = nil
     let onDone: () -> Void
 
     var body: some View {
-        VStack(spacing: 26) {
+        VStack(spacing: recordID == nil ? 26 : 20) {
             Spacer()
             BreathingOrb(colors: mode.gradient, level: 0.3, intensity: 0.5)
-                .frame(height: 240)
+                .scaleEffect(recordID == nil ? 1 : 0.7)
+                .frame(height: recordID == nil ? 240 : 170)
             Text(phase == .completed ? "Session complete" : "Session ended")
                 .font(Theme.display(34))
                 .foregroundStyle(Theme.primaryText)
             Text(minutesText)
                 .font(Theme.body(16))
                 .foregroundStyle(Theme.secondaryText)
+            if let recordID {
+                SessionCheckInView(recordID: recordID, tint: mode.tint)
+            }
             Spacer()
             Button("Done", action: onDone)
                 .buttonStyle(PrimaryButtonStyle(tint: mode.tint))

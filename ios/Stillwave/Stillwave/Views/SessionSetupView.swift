@@ -10,11 +10,16 @@ struct SessionSetupView: View {
     @State private var showPhotosensitivityWarning = false
     @State private var showUnlock = false
     @State private var beginAfterUnlock: Bool?
+    /// Set when the setup was opened from a saved favorite.
+    private let favoriteName: String?
 
-    init(mode: SessionMode, onBegin: @escaping (SessionConfiguration) -> Void) {
+    init(mode: SessionMode, initial preset: SessionConfiguration? = nil, favoriteName: String? = nil,
+         onBegin: @escaping (SessionConfiguration) -> Void) {
         self.mode = mode
         self.onBegin = onBegin
-        var initial = SessionConfiguration.load(for: mode)
+        self.favoriteName = favoriteName
+        var initial = preset ?? SessionConfiguration.load(for: mode)
+        initial.mode = mode
         if SafetyScreening.lightRestricted { initial.light = .off }
         _config = State(initialValue: initial)
     }
@@ -25,7 +30,10 @@ struct SessionSetupView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                     guidanceCard
-                    durationCard
+                    if config.pomodoro == nil { durationCard }
+                    if mode == .focus {
+                        PomodoroCard(config: $config, tint: mode.tint, showsFreeLimit: !model.hasPremiumAccess)
+                    }
                     musicCard
                     soundCard
                     breathCard
@@ -34,6 +42,7 @@ struct SessionSetupView: View {
                     Button("Begin") { tryBegin() }
                         .buttonStyle(PrimaryButtonStyle(tint: mode.tint))
                         .padding(.top, 6)
+                    SaveFavoriteButton(config: config, tint: mode.tint)
                     Button("Restore defaults") { config = .defaults(for: mode) }
                         .font(Theme.body(13))
                         .foregroundStyle(Theme.tertiaryText)
@@ -95,6 +104,10 @@ struct SessionSetupView: View {
         guard config.guided,
               let voice = GuideVoiceChoice(storedValue: UserDefaults.standard.string(forKey: Prefs.guideVoice)).naturalVoice,
               voice.isPremium else { return nil }
+        // A story this voice hasn't recorded yet is read by the iPhone voice: nothing to unlock.
+        if let story = ScriptLibrary.story(for: config) {
+            guard let first = story.firstLine, voice.recording(for: first) != nil else { return nil }
+        }
         return voice
     }
 
@@ -119,11 +132,27 @@ struct SessionSetupView: View {
                 .foregroundStyle(mode.tint)
             Text(mode.title).font(Theme.display(34)).foregroundStyle(Theme.primaryText)
             Text(mode.subtitle).font(Theme.body(15)).foregroundStyle(Theme.secondaryText)
+            if let favoriteName {
+                Chip(text: favoriteName, systemImage: "star.fill", color: mode.tint)
+            }
         }
         .padding(.top, 8)
     }
 
+    @ViewBuilder
     private var guidanceCard: some View {
+        if config.pomodoro != nil {
+            Card {
+                SectionLabel(text: "Guidance")
+                Text("Pomodoro rounds run without voice guidance: a soft bell marks each change between focus and break.")
+                    .font(Theme.body(13)).foregroundStyle(Theme.tertiaryText)
+            }
+        } else {
+            guidanceChoiceCard
+        }
+    }
+
+    private var guidanceChoiceCard: some View {
         Card {
             SectionLabel(text: "Guidance")
             Picker("Guidance", selection: $config.guided) {
@@ -134,6 +163,7 @@ struct SessionSetupView: View {
             if config.guided {
                 Text(guidanceDescription)
                     .font(Theme.body(13)).foregroundStyle(Theme.tertiaryText)
+                storyPicker
             } else {
                 Toggle(isOn: $config.intervalBells) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -148,10 +178,44 @@ struct SessionSetupView: View {
 
     private var guidanceDescription: String {
         let choice = GuideVoiceChoice(storedValue: UserDefaults.standard.string(forKey: Prefs.guideVoice))
+        if let story = ScriptLibrary.story(for: config) {
+            if let voice = choice.naturalVoice, let first = story.firstLine, voice.recording(for: first) != nil {
+                return "A bedtime story read slowly by \(voice.name), under the sound, then silence as everything fades."
+            }
+            return "A bedtime story read slowly by your iPhone's built-in voice (recorded voices for stories are still to come), under the sound, then silence as everything fades."
+        }
         if let voice = choice.naturalVoice {
             return "Original guidance read by \(voice.name), with silences that lengthen as you settle. Change the voice in Settings."
         }
         return "Original guidance spoken by your iPhone's built-in voice, with silences that lengthen as you settle."
+    }
+
+    /// Sleep only: the usual body scan, or one of the bedtime stories.
+    @ViewBuilder
+    private var storyPicker: some View {
+        let stories: [SleepStory] = ScriptLibrary.stories
+        if mode == .sleep && !stories.isEmpty {
+            Divider().overlay(Theme.stroke)
+            Text("What to hear").font(Theme.body(15)).foregroundStyle(Theme.primaryText)
+            ChipRow(options: [""] + stories.map { $0.key }, selection: storyKey, tint: mode.tint) { (key: String) -> String in
+                key.isEmpty ? "Body scan" : (ScriptLibrary.story(key: key)?.title ?? key)
+            }
+            if let story = ScriptLibrary.story(for: config) {
+                Text("\(story.detail) About ten minutes of story; the sound carries on after it and fades as usual.")
+                    .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+            }
+        }
+    }
+
+    /// "" stands for the usual body scan. A story needs at least 20 minutes to unfold.
+    private var storyKey: Binding<String> {
+        Binding<String>(
+            get: { config.story ?? "" },
+            set: { newValue in
+                config.story = newValue.isEmpty ? nil : newValue
+                if !newValue.isEmpty && config.minutes < 20 { config.minutes = 20 }
+            }
+        )
     }
 
     private var musicCard: some View {

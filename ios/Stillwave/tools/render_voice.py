@@ -145,6 +145,11 @@ def main():
         for segment in script["segments"]:
             for line in segment["lines"]:
                 lines.append((mode, line))
+    # Sleep stories are read at the Sleep pace.
+    for story in book.get("stories", []):
+        for segment in story["segments"]:
+            for line in segment["lines"]:
+                lines.append(("sleep", line))
 
     manifest = {"sampleRate": SAMPLE_RATE, "voices": []}
     if os.path.exists(MANIFEST):

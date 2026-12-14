@@ -5,6 +5,7 @@ struct HomeView: View {
     @State private var selectedMode: SessionMode?
     @State private var pendingStart: SessionConfiguration?
     @State private var showPaywall = HomeView.paywallOnLaunch
+    @AppStorage(Prefs.recommendedMode) private var recommendedMode = ""
 
     private static var paywallOnLaunch: Bool {
         #if DEBUG
@@ -20,14 +21,19 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     header
-                    stats
+                    NavigationLink { HistoryView() } label: { stats }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Opens your practice history")
+                    QuickStartRow()
                     VStack(alignment: .leading, spacing: 14) {
                         SectionLabel(text: "Practices")
                         ForEach(SessionMode.allCases) { mode in
-                            Button { selectedMode = mode } label: { ModeCard(mode: mode) }
+                            Button { selectedMode = mode } label: { ModeCard(mode: mode, recommended: mode.rawValue == recommendedMode) }
                                 .buttonStyle(.plain)
                         }
                     }
+                    NavigationLink { ProgramsView() } label: { ProgramsHomeRow() }
+                        .buttonStyle(.plain)
                     if !model.store.isPremium {
                         premiumCard
                         if model.ads.rewardedAvailable { CreditsCard() }
@@ -122,6 +128,8 @@ struct HomeView: View {
 
 struct ModeCard: View {
     let mode: SessionMode
+    /// From the personal quiz: shows a small "Recommended for you" tag.
+    var recommended: Bool = false
 
     var body: some View {
         HStack(spacing: 16) {
@@ -136,6 +144,13 @@ struct ModeCard: View {
                     .foregroundStyle(.white.opacity(0.92))
             }
             VStack(alignment: .leading, spacing: 4) {
+                if recommended {
+                    Text("Recommended for you")
+                        .font(Theme.label(10))
+                        .tracking(0.6)
+                        .foregroundStyle(Theme.accent)
+                        .textCase(.uppercase)
+                }
                 Text(mode.title).font(Theme.title(20)).foregroundStyle(Theme.primaryText)
                 Text(mode.subtitle).font(Theme.body(13)).foregroundStyle(Theme.secondaryText)
             }
@@ -149,7 +164,7 @@ struct ModeCard: View {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(LinearGradient(colors: [mode.tint.opacity(0.16), Theme.surface],
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.stroke, lineWidth: 0.5))
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(recommended ? mode.tint.opacity(0.7) : Theme.stroke, lineWidth: recommended ? 1 : 0.5))
         )
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

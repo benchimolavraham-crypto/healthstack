@@ -1088,5 +1088,1046 @@
     }
    ]
   }
- }
+ },
+ "stories": [
+  {
+   "key": "train",
+   "title": "The night train",
+   "detail": "A sleeper train winds slowly through snowy mountains.",
+   "segments": [
+    {
+     "name": "arrive",
+     "section": "opening",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.train.01",
+       "text": "Tonight's story is about a night train... travelling slowly through the mountains, in the snow.",
+       "pause": 4
+      },
+      {
+       "id": "story.train.02",
+       "text": "Settle into whatever position feels easiest... and let your eyes close whenever they're ready.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.03",
+       "text": "Take one slow breath in... and let it out, long and soft.",
+       "pause": 6
+      },
+      {
+       "id": "story.train.04",
+       "text": "You don't need to follow every word. If you drift off before the end, that's just fine. The story will keep you company either way.",
+       "pause": 6
+      }
+     ]
+    },
+    {
+     "name": "platform",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.train.05",
+       "text": "It's early evening, and you're standing on a small station platform, high in the mountains.",
+       "pause": 4
+      },
+      {
+       "id": "story.train.06",
+       "text": "The air is cold and clean. Snow is falling in large, slow flakes... drifting down through the yellow light of the station lamps.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.07",
+       "text": "Your coat is warm and heavy on your shoulders. Your breath makes small clouds in front of you... and they fade away.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.08",
+       "text": "Somewhere down the line, you hear the train before you see it... a low hum... and then a soft, steady rumble.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.09",
+       "text": "Its headlamp appears through the falling snow, and the long train rolls gently into the station... and stops, with a sigh.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.10",
+       "text": "A conductor in a dark blue coat steps down. He nods to you kindly, and takes your small bag.",
+       "pause": 4
+      },
+      {
+       "id": "story.train.11",
+       "text": "There's no hurry at all. You climb the three metal steps... and the warmth of the carriage wraps around you.",
+       "pause": 6
+      }
+     ]
+    },
+    {
+     "name": "cabin",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.train.12",
+       "text": "Your sleeping compartment is at the end of a narrow corridor. The door slides open with a quiet click.",
+       "pause": 4
+      },
+      {
+       "id": "story.train.13",
+       "text": "Inside, there's a small bed, already made, with crisp white sheets and a thick wool blanket the colour of oatmeal.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.14",
+       "text": "A little lamp glows on a wooden shelf by the window. The wood is polished and smooth... a little worn at the edges, from years of travellers.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.15",
+       "text": "You hang up your coat. You slip off your shoes. The floor is warm under your feet.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.16",
+       "text": "Out on the platform, someone calls softly... a door closes somewhere along the train... and then, very gently, you begin to move.",
+       "pause": 6
+      },
+      {
+       "id": "story.train.17",
+       "text": "The station lights slide past the window... one... and another... and then they're gone, and there's only the soft blue dark of the snow.",
+       "pause": 7
+      }
+     ]
+    },
+    {
+     "name": "tea",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "story.train.18",
+       "text": "There's a knock at the door, light as a fingertip. The conductor has brought you a cup of tea, on a small tin tray.",
+       "pause": 4
+      },
+      {
+       "id": "story.train.19",
+       "text": "You wrap both hands around the cup. It's warm all the way through, and it smells faintly of honey.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.20",
+       "text": "You sip it slowly, sitting on the edge of the bed, watching the snow go by.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.21",
+       "text": "When it's finished, you set the cup down on the shelf. It rattles very softly with the movement of the train... and then it's still.",
+       "pause": 6
+      }
+     ]
+    },
+    {
+     "name": "valley",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.train.22",
+       "text": "You slide under the blanket. The sheets are cool for a moment... and then they warm around you.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.23",
+       "text": "You reach up and turn the little lamp down low, so the compartment is filled with a dim, amber light.",
+       "pause": 5
+      },
+      {
+       "id": "story.train.24",
+       "text": "Outside, the mountains are great quiet shapes against the sky. Pine trees stand in long rows, their branches heavy with snow.",
+       "pause": 6
+      },
+      {
+       "id": "story.train.25",
+       "text": "Every so often, the train passes a single lit window, in a farmhouse far below... a small, warm square of light... and then it drifts away behind you.",
+       "pause": 7
+      },
+      {
+       "id": "story.train.26",
+       "text": "The wheels on the rails keep a steady rhythm. Da-dum... da-dum... da-dum... slow and even.",
+       "pause": 7
+      },
+      {
+       "id": "story.train.27",
+       "text": "You don't need to listen to it. It's simply there, carrying you along.",
+       "pause": 6
+      },
+      {
+       "id": "story.train.28",
+       "text": "The carriage sways, very slightly, from side to side... like a cradle... rocking you gently.",
+       "pause": 7
+      }
+     ]
+    },
+    {
+     "name": "bridge",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "story.train.29",
+       "text": "The train slows as it crosses a high stone bridge. Far below, a river moves through the dark, half covered in ice.",
+       "pause": 6
+      },
+      {
+       "id": "story.train.30",
+       "text": "The moon slips out from behind a cloud, and for a moment the whole valley glows silver... the snow... the trees... the frozen river.",
+       "pause": 7
+      },
+      {
+       "id": "story.train.31",
+       "text": "Then the cloud drifts back, and the light softens... and the valley returns to blue, and grey, and quiet.",
+       "pause": 7
+      }
+     ]
+    },
+    {
+     "name": "tunnel",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.train.32",
+       "text": "Up ahead, the track curves into a long tunnel, through the heart of the mountain.",
+       "pause": 4
+      },
+      {
+       "id": "story.train.33",
+       "text": "As you enter it, the sound of the wheels grows deeper and softer, wrapped in stone... a low, comfortable hum.",
+       "pause": 7
+      },
+      {
+       "id": "story.train.34",
+       "text": "In the tunnel, there's nothing to see, and nothing to do. Just the hum... and the warmth... and the gentle sway.",
+       "pause": 8
+      },
+      {
+       "id": "story.train.35",
+       "text": "Your arms are heavy under the blanket. Your legs are heavy. Your head sinks a little further into the pillow.",
+       "pause": 8
+      },
+      {
+       "id": "story.train.36",
+       "text": "When the train comes out the other side, the snow is falling more softly now... smaller flakes... slower...",
+       "pause": 8
+      },
+      {
+       "id": "story.train.37",
+       "text": "And the world outside is so still... so white... so quiet... it seems as if the whole mountain is asleep.",
+       "pause": 9
+      },
+      {
+       "id": "story.train.38",
+       "text": "The train carries on through the night, knowing exactly where it's going... so you don't have to.",
+       "pause": 9
+      },
+      {
+       "id": "story.train.39",
+       "text": "Somewhere far ahead, the morning is waiting. But that's a long way off. There's all of the night still to come.",
+       "pause": 10
+      }
+     ]
+    },
+    {
+     "name": "goodnight",
+     "section": "closing",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.train.40",
+       "text": "You can let the story go now... and let the train carry you on, into sleep.",
+       "pause": 10
+      },
+      {
+       "id": "story.train.41",
+       "text": "Goodnight.",
+       "pause": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "lighthouse",
+   "title": "The lighthouse keeper",
+   "detail": "A quiet evening on a small island, with the lamp lit and the sea calm.",
+   "segments": [
+    {
+     "name": "arrive",
+     "section": "opening",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.lighthouse.01",
+       "text": "Tonight's story is about a lighthouse keeper, on a small island... and one quiet evening, when all the work is done.",
+       "pause": 4
+      },
+      {
+       "id": "story.lighthouse.02",
+       "text": "Let your body find its way into a comfortable shape... and let your eyes close, if they'd like to.",
+       "pause": 5
+      },
+      {
+       "id": "story.lighthouse.03",
+       "text": "Breathe in slowly... and breathe out... a little longer.",
+       "pause": 6
+      },
+      {
+       "id": "story.lighthouse.04",
+       "text": "There's nothing to remember and nothing to work out. Just listen, for as long as you like.",
+       "pause": 6
+      }
+     ]
+    },
+    {
+     "name": "island",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.lighthouse.05",
+       "text": "You are the keeper of a small white lighthouse, on a small green island, a little way out to sea.",
+       "pause": 4
+      },
+      {
+       "id": "story.lighthouse.06",
+       "text": "The day has been long and mild. You've mended a fence, swept the steps, and hung the washing out in the wind.",
+       "pause": 5
+      },
+      {
+       "id": "story.lighthouse.07",
+       "text": "Now the sun is going down behind the water, and the whole sky is turning peach... and rose... and the palest gold.",
+       "pause": 6
+      },
+      {
+       "id": "story.lighthouse.08",
+       "text": "The sea is calm tonight. The waves come in slowly against the rocks, and slide back out again, with a long, soft hush.",
+       "pause": 6
+      },
+      {
+       "id": "story.lighthouse.09",
+       "text": "Somewhere on the far side of the island, a few sheep are settling down in the grass. You can hear the faint ring of a bell, now and then.",
+       "pause": 6
+      },
+      {
+       "id": "story.lighthouse.10",
+       "text": "It's time to light the lamp.",
+       "pause": 4
+      }
+     ]
+    },
+    {
+     "name": "stairs",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.lighthouse.11",
+       "text": "You open the heavy wooden door at the bottom of the tower. Inside, it's cool, and it smells of stone and old brass.",
+       "pause": 5
+      },
+      {
+       "id": "story.lighthouse.12",
+       "text": "The stairs wind up and around, and up and around, in a slow spiral. You know every one of them.",
+       "pause": 5
+      },
+      {
+       "id": "story.lighthouse.13",
+       "text": "You climb at an easy pace... one hand on the smooth iron rail... past a small round window... and another... and another.",
+       "pause": 6
+      },
+      {
+       "id": "story.lighthouse.14",
+       "text": "Through each window, the sea looks a little further away, and a little bigger... and a little more blue.",
+       "pause": 6
+      },
+      {
+       "id": "story.lighthouse.15",
+       "text": "At the top, you step out into the lamp room. It's all glass on every side, and the evening light pours in.",
+       "pause": 6
+      }
+     ]
+    },
+    {
+     "name": "lamp",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.lighthouse.16",
+       "text": "The great lens stands in the middle of the room, made of curved rings of glass, like a giant crystal beehive.",
+       "pause": 5
+      },
+      {
+       "id": "story.lighthouse.17",
+       "text": "You polish it gently with a soft cloth, the way you do every evening... slow, wide circles... until it shines.",
+       "pause": 6
+      },
+      {
+       "id": "story.lighthouse.18",
+       "text": "Then you light the lamp. There's a quiet click... and a warm glow begins in the very centre of the glass.",
+       "pause": 6
+      },
+      {
+       "id": "story.lighthouse.19",
+       "text": "It grows brighter... and brighter... and the lens begins to turn, smoothly and slowly, sending a long beam of light out across the water.",
+       "pause": 7
+      },
+      {
+       "id": "story.lighthouse.20",
+       "text": "Round it goes... sweeping over the sea... over the rocks... over the island... and out across the sea again.",
+       "pause": 7
+      },
+      {
+       "id": "story.lighthouse.21",
+       "text": "You stand and watch it for a while. There's something very steady about it. It will turn like this all night, without needing anything from you.",
+       "pause": 8
+      }
+     ]
+    },
+    {
+     "name": "boat",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "story.lighthouse.22",
+       "text": "Far out on the water, a small fishing boat is making its way home, its own little light bobbing on the waves.",
+       "pause": 6
+      },
+      {
+       "id": "story.lighthouse.23",
+       "text": "The beam passes over it... and you imagine the people on board looking up, and seeing it, and knowing exactly where they are.",
+       "pause": 7
+      },
+      {
+       "id": "story.lighthouse.24",
+       "text": "The boat rounds the point, and slips into the harbour on the mainland. Safe and sound.",
+       "pause": 7
+      }
+     ]
+    },
+    {
+     "name": "cottage",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.lighthouse.25",
+       "text": "You make your way back down the spiral stairs... around and down... around and down... unhurried... each step a little slower than the last.",
+       "pause": 7
+      },
+      {
+       "id": "story.lighthouse.26",
+       "text": "Your cottage sits at the foot of the tower. Inside, the stove is still warm from the afternoon, and you add a log, and watch it catch.",
+       "pause": 6
+      },
+      {
+       "id": "story.lighthouse.27",
+       "text": "You heat some soup in a small iron pan, and cut a thick slice of bread. You eat at the table by the window, slowly, listening to the sea.",
+       "pause": 7
+      },
+      {
+       "id": "story.lighthouse.28",
+       "text": "Then you open the logbook, and write the day down in neat, small letters. Wind... light, from the west. Sea... calm. Lamp... lit. All well.",
+       "pause": 8
+      },
+      {
+       "id": "story.lighthouse.29",
+       "text": "All well. You close the book.",
+       "pause": 7
+      }
+     ]
+    },
+    {
+     "name": "rain",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "story.lighthouse.30",
+       "text": "A soft rain begins to fall. You can hear it on the roof... a gentle patter... and on the window, in thin, silver threads.",
+       "pause": 7
+      },
+      {
+       "id": "story.lighthouse.31",
+       "text": "The fire crackles quietly. The rain keeps falling. It isn't going anywhere, and neither are you.",
+       "pause": 8
+      }
+     ]
+    },
+    {
+     "name": "bed",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.lighthouse.32",
+       "text": "Your bed is in a small room under the eaves, with a thick quilt and two soft pillows.",
+       "pause": 5
+      },
+      {
+       "id": "story.lighthouse.33",
+       "text": "You climb in, and pull the quilt up to your chin. It's heavy and warm, and it smells of sea air and clean cotton.",
+       "pause": 7
+      },
+      {
+       "id": "story.lighthouse.34",
+       "text": "Through the little window, every so often, the beam from the lighthouse sweeps past... and a pale band of light crosses the ceiling... and is gone.",
+       "pause": 8
+      },
+      {
+       "id": "story.lighthouse.35",
+       "text": "You watch it pass... once... and again... slow and regular... like a long, quiet breath.",
+       "pause": 9
+      },
+      {
+       "id": "story.lighthouse.36",
+       "text": "The waves come in... and go out... come in... and go out.",
+       "pause": 9
+      },
+      {
+       "id": "story.lighthouse.37",
+       "text": "The light is turning. The sea is calm. Everything that needs to be done is done.",
+       "pause": 10
+      },
+      {
+       "id": "story.lighthouse.38",
+       "text": "And there's nothing left for you to do now... but rest.",
+       "pause": 10
+      }
+     ]
+    },
+    {
+     "name": "goodnight",
+     "section": "closing",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.lighthouse.39",
+       "text": "You can let the story fade now... and let the sea and the light keep watch, while you sleep.",
+       "pause": 10
+      },
+      {
+       "id": "story.lighthouse.40",
+       "text": "Goodnight.",
+       "pause": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "garden",
+   "title": "The garden after rain",
+   "detail": "An evening walk through a quiet garden, just as the rain stops.",
+   "segments": [
+    {
+     "name": "arrive",
+     "section": "opening",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.garden.01",
+       "text": "Tonight's story is a slow walk through a garden... in the evening... just after the rain.",
+       "pause": 4
+      },
+      {
+       "id": "story.garden.02",
+       "text": "Let yourself settle into the bed, and let your eyes rest closed.",
+       "pause": 5
+      },
+      {
+       "id": "story.garden.03",
+       "text": "Take a slow breath in... and a slow breath out... and let your shoulders soften.",
+       "pause": 6
+      },
+      {
+       "id": "story.garden.04",
+       "text": "You can let the words drift past you. There's nowhere to get to, and nothing to remember.",
+       "pause": 6
+      }
+     ]
+    },
+    {
+     "name": "door",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.garden.05",
+       "text": "It has been raining all afternoon... a soft, steady rain... and now, just as the evening begins, it stops.",
+       "pause": 5
+      },
+      {
+       "id": "story.garden.06",
+       "text": "You pull on an old pair of boots by the back door, and step outside.",
+       "pause": 4
+      },
+      {
+       "id": "story.garden.07",
+       "text": "The air is cool, and fresh, and full of the smell of wet earth. It's one of the best smells there is.",
+       "pause": 6
+      },
+      {
+       "id": "story.garden.08",
+       "text": "Everything is dripping, very softly. Drops fall from the edge of the roof... from the gate... from the leaves of the climbing rose... tap... tap... tap.",
+       "pause": 7
+      },
+      {
+       "id": "story.garden.09",
+       "text": "The sky is a pale, washed grey, and low in the west there's a thin line of gold, where the clouds are starting to part.",
+       "pause": 6
+      },
+      {
+       "id": "story.garden.10",
+       "text": "You stand on the step for a moment, and just breathe it in.",
+       "pause": 5
+      }
+     ]
+    },
+    {
+     "name": "path",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.garden.11",
+       "text": "An old brick path leads down through the garden. The bricks are dark with rain, and soft green moss grows between them.",
+       "pause": 6
+      },
+      {
+       "id": "story.garden.12",
+       "text": "You walk slowly. Your boots make a quiet sound on the wet path, and there's no reason to hurry.",
+       "pause": 6
+      },
+      {
+       "id": "story.garden.13",
+       "text": "On either side, the flower beds are heavy with water. The lavender leans over the path, and as you brush past it, the scent rises up around you.",
+       "pause": 7
+      },
+      {
+       "id": "story.garden.14",
+       "text": "There's a patch of mint by the wall. You pick one leaf, and rub it between your fingers... cool, and green, and bright.",
+       "pause": 7
+      },
+      {
+       "id": "story.garden.15",
+       "text": "Every leaf in the garden is holding little beads of rain, and they catch the last of the light, like tiny glass lanterns.",
+       "pause": 7
+      }
+     ]
+    },
+    {
+     "name": "greenhouse",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "story.garden.16",
+       "text": "Halfway down the garden, there's a small greenhouse, its glass still streaked with rain.",
+       "pause": 5
+      },
+      {
+       "id": "story.garden.17",
+       "text": "You open the door, and step into the warm, close air. It smells of tomato leaves, and damp soil, and summer.",
+       "pause": 6
+      },
+      {
+       "id": "story.garden.18",
+       "text": "Rows of seedlings sit in little clay pots on the shelves, quietly growing, the way they do... without any effort at all.",
+       "pause": 7
+      },
+      {
+       "id": "story.garden.19",
+       "text": "You close the door gently behind you, and carry on down the path.",
+       "pause": 6
+      }
+     ]
+    },
+    {
+     "name": "tree",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.garden.20",
+       "text": "At the bottom of the garden there's an old apple tree, with a wooden bench beneath it.",
+       "pause": 5
+      },
+      {
+       "id": "story.garden.21",
+       "text": "You wipe the bench with your sleeve, and sit down. The tree's branches make a roof above you, and only a drop or two finds its way through.",
+       "pause": 7
+      },
+      {
+       "id": "story.garden.22",
+       "text": "Somewhere close by, a blackbird begins to sing. A long, slow, rambling song... as if it's telling the garden about its day.",
+       "pause": 8
+      },
+      {
+       "id": "story.garden.23",
+       "text": "You listen for a while. The song rises... and falls... and pauses... and begins again.",
+       "pause": 8
+      },
+      {
+       "id": "story.garden.24",
+       "text": "Beside the bench there's a small round pond. A last few drops fall from the tree, and each one makes a ring on the water... spreading out... and out... and fading.",
+       "pause": 9
+      },
+      {
+       "id": "story.garden.25",
+       "text": "One ring... and then another... and then the water is still, and it holds the whole sky in it, pale and quiet.",
+       "pause": 9
+      }
+     ]
+    },
+    {
+     "name": "cat",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "story.garden.26",
+       "text": "A neighbour's cat appears on top of the wall. It picks its way carefully along the wet bricks, and sits down to wash a paw.",
+       "pause": 6
+      },
+      {
+       "id": "story.garden.27",
+       "text": "It looks at you for a moment, and blinks, slowly... and then it closes its eyes, as if it, too, has decided that the evening is for resting.",
+       "pause": 7
+      }
+     ]
+    },
+    {
+     "name": "dusk",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "story.garden.28",
+       "text": "The light is going now. The colours of the flowers are fading into soft greys and blues.",
+       "pause": 7
+      },
+      {
+       "id": "story.garden.29",
+       "text": "A snail moves very slowly along the edge of the path, taking its time, with nowhere it needs to be.",
+       "pause": 8
+      },
+      {
+       "id": "story.garden.30",
+       "text": "The first star appears, low over the garden wall.",
+       "pause": 8
+      }
+     ]
+    },
+    {
+     "name": "home",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.garden.31",
+       "text": "You stand up, slowly, and make your way back up the brick path... past the mint... past the lavender... back towards the house.",
+       "pause": 7
+      },
+      {
+       "id": "story.garden.32",
+       "text": "The kitchen window is glowing yellow, and it looks warm and welcoming from out here in the cool, damp air.",
+       "pause": 7
+      },
+      {
+       "id": "story.garden.33",
+       "text": "You step inside, and slip off your boots, and close the door on the evening.",
+       "pause": 7
+      },
+      {
+       "id": "story.garden.34",
+       "text": "You make a warm drink, and carry it upstairs, and the house is quiet all around you.",
+       "pause": 7
+      },
+      {
+       "id": "story.garden.35",
+       "text": "Outside, the garden carries on without you. The leaves drip... the earth drinks... the roots go on quietly growing in the dark.",
+       "pause": 9
+      },
+      {
+       "id": "story.garden.36",
+       "text": "Tomorrow everything will be a little greener. But for now, the garden is resting... and so can you.",
+       "pause": 10
+      },
+      {
+       "id": "story.garden.37",
+       "text": "Your body is heavy and warm. Your breathing is slow. There's nothing more that needs to happen tonight.",
+       "pause": 10
+      }
+     ]
+    },
+    {
+     "name": "goodnight",
+     "section": "closing",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.garden.38",
+       "text": "You can let the garden go now... and drift... into sleep.",
+       "pause": 10
+      },
+      {
+       "id": "story.garden.39",
+       "text": "Goodnight.",
+       "pause": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "barge",
+   "title": "The slow river barge",
+   "detail": "Drifting at walking pace down a quiet river, as the evening comes in.",
+   "segments": [
+    {
+     "name": "arrive",
+     "section": "opening",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.barge.01",
+       "text": "Tonight's story is about a long, slow boat, drifting down a quiet river... as the evening comes in.",
+       "pause": 4
+      },
+      {
+       "id": "story.barge.02",
+       "text": "Let yourself lie back, and let the bed hold you, the way water holds a boat.",
+       "pause": 5
+      },
+      {
+       "id": "story.barge.03",
+       "text": "Breathe in... and let the breath out slowly... all the way to the end.",
+       "pause": 6
+      },
+      {
+       "id": "story.barge.04",
+       "text": "You don't need to stay awake for any of it. You can simply let it carry you.",
+       "pause": 6
+      }
+     ]
+    },
+    {
+     "name": "deck",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.barge.05",
+       "text": "You're sitting on the deck of a long, narrow river barge, painted dark green, with red and yellow flowers painted along its side.",
+       "pause": 5
+      },
+      {
+       "id": "story.barge.06",
+       "text": "The barge is moving at walking pace... maybe even slower. The engine makes a low, steady putter, far back at the stern.",
+       "pause": 6
+      },
+      {
+       "id": "story.barge.07",
+       "text": "The river is wide and smooth, and almost still. It reflects everything... the trees... the sky... the slow white clouds.",
+       "pause": 6
+      },
+      {
+       "id": "story.barge.08",
+       "text": "You have a cushion behind your back, and a blanket over your knees, and a whole evening with nothing in it.",
+       "pause": 6
+      },
+      {
+       "id": "story.barge.09",
+       "text": "Every so often, the barge passes under a low stone bridge. For a moment it's cool and shadowed, and the engine's sound echoes softly... and then you're out in the light again.",
+       "pause": 7
+      }
+     ]
+    },
+    {
+     "name": "banks",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.barge.10",
+       "text": "On either side of the river, willow trees lean over the water. Their long branches trail in the current, swaying gently.",
+       "pause": 6
+      },
+      {
+       "id": "story.barge.11",
+       "text": "Beyond them, there are fields... green, and gold... and a few cows standing quietly at the water's edge.",
+       "pause": 6
+      },
+      {
+       "id": "story.barge.12",
+       "text": "A footpath runs along the bank. Now and then someone walks by with a dog, and raises a hand to wave. You wave back, without hurrying.",
+       "pause": 7
+      },
+      {
+       "id": "story.barge.13",
+       "text": "Then the path is empty again, and there's just the sound of the water, sliding softly along the hull.",
+       "pause": 7
+      },
+      {
+       "id": "story.barge.14",
+       "text": "Little moorhens paddle in and out of the reeds, busy with their own small business.",
+       "pause": 6
+      },
+      {
+       "id": "story.barge.15",
+       "text": "A heron stands at the edge of the reeds, perfectly still, on one long leg. It watches you go by, and doesn't move at all.",
+       "pause": 8
+      }
+     ]
+    },
+    {
+     "name": "lock",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "story.barge.16",
+       "text": "Up ahead there's a lock, with heavy wooden gates and a small white cottage beside it.",
+       "pause": 5
+      },
+      {
+       "id": "story.barge.17",
+       "text": "The lock keeper opens the gates, slowly, and the barge glides in between the old stone walls, wet and green with moss.",
+       "pause": 6
+      },
+      {
+       "id": "story.barge.18",
+       "text": "The water level falls, very gently, and the barge sinks with it... down... and down... smooth and steady... like a long breath out.",
+       "pause": 8
+      },
+      {
+       "id": "story.barge.19",
+       "text": "Then the lower gates swing open, and you drift out onto the river again, a little lower, and a little calmer than before.",
+       "pause": 7
+      }
+     ]
+    },
+    {
+     "name": "evening",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.barge.20",
+       "text": "The sun is low now, and the water has turned to copper. Swallows skim the surface, catching the last insects of the day.",
+       "pause": 7
+      },
+      {
+       "id": "story.barge.21",
+       "text": "The air smells of cut grass, and river water, and somewhere, faintly, woodsmoke.",
+       "pause": 7
+      },
+      {
+       "id": "story.barge.22",
+       "text": "As the light fades, someone at the stern lights a row of small lanterns along the roof of the boat. Their glow trembles on the water.",
+       "pause": 7
+      },
+      {
+       "id": "story.barge.23",
+       "text": "Somewhere across the fields, a church bell rings the hour... far off... unhurried.",
+       "pause": 7
+      },
+      {
+       "id": "story.barge.24",
+       "text": "The barge slows, and turns towards the bank, and comes to rest beside an old wooden jetty, under a willow.",
+       "pause": 7
+      },
+      {
+       "id": "story.barge.25",
+       "text": "A rope is tied... the engine goes quiet... and everything is very still.",
+       "pause": 8
+      }
+     ]
+    },
+    {
+     "name": "cabin",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.barge.26",
+       "text": "You go down three small steps into the cabin. It's narrow and warm, lined with wood, and lit by a single lamp.",
+       "pause": 6
+      },
+      {
+       "id": "story.barge.27",
+       "text": "A little stove is ticking quietly in the corner. There's a kettle on top of it, just starting to sing.",
+       "pause": 7
+      },
+      {
+       "id": "story.barge.28",
+       "text": "You make a cup of cocoa, and drink it slowly, warming your hands on the mug.",
+       "pause": 7
+      },
+      {
+       "id": "story.barge.29",
+       "text": "Your bed is at the far end, tucked under a round window, with a patchwork quilt and a heavy pillow.",
+       "pause": 7
+      },
+      {
+       "id": "story.barge.30",
+       "text": "You climb in, and the quilt settles over you. The boat moves, ever so slightly, with the river... rising... and falling... rising... and falling.",
+       "pause": 9
+      },
+      {
+       "id": "story.barge.31",
+       "text": "Through the round window you can see the willow, black against a deep blue sky... and above it, a few small stars.",
+       "pause": 9
+      },
+      {
+       "id": "story.barge.32",
+       "text": "The water laps against the hull... a soft, small sound... again... and again... patient and endless.",
+       "pause": 10
+      },
+      {
+       "id": "story.barge.33",
+       "text": "The river will keep flowing all night, slowly, towards the sea. It doesn't need you to watch it. It doesn't need anything at all.",
+       "pause": 10
+      },
+      {
+       "id": "story.barge.34",
+       "text": "You can let it rock you... gently... gently... further and further into rest.",
+       "pause": 10
+      }
+     ]
+    },
+    {
+     "name": "goodnight",
+     "section": "closing",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "story.barge.35",
+       "text": "You can let the story drift away now... downstream... and let sleep come.",
+       "pause": 10
+      },
+      {
+       "id": "story.barge.36",
+       "text": "Goodnight.",
+       "pause": 10
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }

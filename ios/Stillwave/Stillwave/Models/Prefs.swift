@@ -14,6 +14,12 @@ enum Prefs {
     static let torchAutoOffMinutes = "torchAutoOffMinutes"
     static let bellIntervalMinutes = "bellIntervalMinutes"
     static let masterVolume = "masterVolume"
+    /// The personal quiz after the safety check (answers and seeds live in `PersonalQuiz`).
+    static let quizComplete = "quizComplete"
+    static let recommendedMode = "recommendedMode"
+    static let recommendationReason = "recommendationReason"
+    /// The paywall is offered once after the first quiz, then never pushed again.
+    static let quizPaywallShown = "quizPaywallShown"
 
     /// Bump this to require users to re-read the photosensitivity warning.
     static let currentPhotosensitivityAckVersion = 1

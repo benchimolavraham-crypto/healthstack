@@ -25,5 +25,9 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>If you turn on "Save to Apple Health", Stillwave adds the length of each finished session to Apple Health as Mindful Minutes. Nothing is sent anywhere.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Stillwave does not read your health data. It only adds Mindful Minutes when you turn on "Save to Apple Health".</string>
 </dict>
 </plist>

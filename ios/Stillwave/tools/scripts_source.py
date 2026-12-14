@@ -289,6 +289,272 @@ SCRIPTS["focus"] = [
 ]
 
 
+# ---------------------------------------------------------------------------------------
+# SLEEP STORIES: read in order, slowly, under the Sleep sound bed. Low stakes, sensory,
+# nothing happens that needs the listener to stay awake. Each opens with a short settle,
+# tells the story, then trails off into a goodnight and silence (no wake-up).
+# Line ids are story.<key>.NN, numbered through the whole story, so voices can be
+# rendered later. Priority-1 passages are gentle digressions the planner may leave out of
+# a short session without breaking the story.
+# ---------------------------------------------------------------------------------------
+STORIES = []
+
+STORIES.append({
+    "key": "train",
+    "title": "The night train",
+    "detail": "A sleeper train winds slowly through snowy mountains.",
+    "segments": [
+        seg("arrive", "opening", 0, [
+            ("Tonight's story is about a night train... travelling slowly through the mountains, in the snow.", 4),
+            ("Settle into whatever position feels easiest... and let your eyes close whenever they're ready.", 5),
+            ("Take one slow breath in... and let it out, long and soft.", 6),
+            ("You don't need to follow every word. If you drift off before the end, that's just fine. The story will keep you company either way.", 6),
+        ]),
+        seg("platform", "core", 0, [
+            ("It's early evening, and you're standing on a small station platform, high in the mountains.", 4),
+            ("The air is cold and clean. Snow is falling in large, slow flakes... drifting down through the yellow light of the station lamps.", 5),
+            ("Your coat is warm and heavy on your shoulders. Your breath makes small clouds in front of you... and they fade away.", 5),
+            ("Somewhere down the line, you hear the train before you see it... a low hum... and then a soft, steady rumble.", 5),
+            ("Its headlamp appears through the falling snow, and the long train rolls gently into the station... and stops, with a sigh.", 5),
+            ("A conductor in a dark blue coat steps down. He nods to you kindly, and takes your small bag.", 4),
+            ("There's no hurry at all. You climb the three metal steps... and the warmth of the carriage wraps around you.", 6),
+        ]),
+        seg("cabin", "core", 0, [
+            ("Your sleeping compartment is at the end of a narrow corridor. The door slides open with a quiet click.", 4),
+            ("Inside, there's a small bed, already made, with crisp white sheets and a thick wool blanket the colour of oatmeal.", 5),
+            ("A little lamp glows on a wooden shelf by the window. The wood is polished and smooth... a little worn at the edges, from years of travellers.", 5),
+            ("You hang up your coat. You slip off your shoes. The floor is warm under your feet.", 5),
+            ("Out on the platform, someone calls softly... a door closes somewhere along the train... and then, very gently, you begin to move.", 6),
+            ("The station lights slide past the window... one... and another... and then they're gone, and there's only the soft blue dark of the snow.", 7),
+        ]),
+        seg("tea", "core", 1, [
+            ("There's a knock at the door, light as a fingertip. The conductor has brought you a cup of tea, on a small tin tray.", 4),
+            ("You wrap both hands around the cup. It's warm all the way through, and it smells faintly of honey.", 5),
+            ("You sip it slowly, sitting on the edge of the bed, watching the snow go by.", 5),
+            ("When it's finished, you set the cup down on the shelf. It rattles very softly with the movement of the train... and then it's still.", 6),
+        ]),
+        seg("valley", "core", 0, [
+            ("You slide under the blanket. The sheets are cool for a moment... and then they warm around you.", 5),
+            ("You reach up and turn the little lamp down low, so the compartment is filled with a dim, amber light.", 5),
+            ("Outside, the mountains are great quiet shapes against the sky. Pine trees stand in long rows, their branches heavy with snow.", 6),
+            ("Every so often, the train passes a single lit window, in a farmhouse far below... a small, warm square of light... and then it drifts away behind you.", 7),
+            ("The wheels on the rails keep a steady rhythm. Da-dum... da-dum... da-dum... slow and even.", 7),
+            ("You don't need to listen to it. It's simply there, carrying you along.", 6),
+            ("The carriage sways, very slightly, from side to side... like a cradle... rocking you gently.", 7),
+        ]),
+        seg("bridge", "core", 1, [
+            ("The train slows as it crosses a high stone bridge. Far below, a river moves through the dark, half covered in ice.", 6),
+            ("The moon slips out from behind a cloud, and for a moment the whole valley glows silver... the snow... the trees... the frozen river.", 7),
+            ("Then the cloud drifts back, and the light softens... and the valley returns to blue, and grey, and quiet.", 7),
+        ]),
+        seg("tunnel", "core", 0, [
+            ("Up ahead, the track curves into a long tunnel, through the heart of the mountain.", 4),
+            ("As you enter it, the sound of the wheels grows deeper and softer, wrapped in stone... a low, comfortable hum.", 7),
+            ("In the tunnel, there's nothing to see, and nothing to do. Just the hum... and the warmth... and the gentle sway.", 8),
+            ("Your arms are heavy under the blanket. Your legs are heavy. Your head sinks a little further into the pillow.", 8),
+            ("When the train comes out the other side, the snow is falling more softly now... smaller flakes... slower...", 8),
+            ("And the world outside is so still... so white... so quiet... it seems as if the whole mountain is asleep.", 9),
+            ("The train carries on through the night, knowing exactly where it's going... so you don't have to.", 9),
+            ("Somewhere far ahead, the morning is waiting. But that's a long way off. There's all of the night still to come.", 10),
+        ]),
+        seg("goodnight", "closing", 0, [
+            ("You can let the story go now... and let the train carry you on, into sleep.", 10),
+            ("Goodnight.", 10),
+        ]),
+    ],
+})
+
+STORIES.append({
+    "key": "lighthouse",
+    "title": "The lighthouse keeper",
+    "detail": "A quiet evening on a small island, with the lamp lit and the sea calm.",
+    "segments": [
+        seg("arrive", "opening", 0, [
+            ("Tonight's story is about a lighthouse keeper, on a small island... and one quiet evening, when all the work is done.", 4),
+            ("Let your body find its way into a comfortable shape... and let your eyes close, if they'd like to.", 5),
+            ("Breathe in slowly... and breathe out... a little longer.", 6),
+            ("There's nothing to remember and nothing to work out. Just listen, for as long as you like.", 6),
+        ]),
+        seg("island", "core", 0, [
+            ("You are the keeper of a small white lighthouse, on a small green island, a little way out to sea.", 4),
+            ("The day has been long and mild. You've mended a fence, swept the steps, and hung the washing out in the wind.", 5),
+            ("Now the sun is going down behind the water, and the whole sky is turning peach... and rose... and the palest gold.", 6),
+            ("The sea is calm tonight. The waves come in slowly against the rocks, and slide back out again, with a long, soft hush.", 6),
+            ("Somewhere on the far side of the island, a few sheep are settling down in the grass. You can hear the faint ring of a bell, now and then.", 6),
+            ("It's time to light the lamp.", 4),
+        ]),
+        seg("stairs", "core", 0, [
+            ("You open the heavy wooden door at the bottom of the tower. Inside, it's cool, and it smells of stone and old brass.", 5),
+            ("The stairs wind up and around, and up and around, in a slow spiral. You know every one of them.", 5),
+            ("You climb at an easy pace... one hand on the smooth iron rail... past a small round window... and another... and another.", 6),
+            ("Through each window, the sea looks a little further away, and a little bigger... and a little more blue.", 6),
+            ("At the top, you step out into the lamp room. It's all glass on every side, and the evening light pours in.", 6),
+        ]),
+        seg("lamp", "core", 0, [
+            ("The great lens stands in the middle of the room, made of curved rings of glass, like a giant crystal beehive.", 5),
+            ("You polish it gently with a soft cloth, the way you do every evening... slow, wide circles... until it shines.", 6),
+            ("Then you light the lamp. There's a quiet click... and a warm glow begins in the very centre of the glass.", 6),
+            ("It grows brighter... and brighter... and the lens begins to turn, smoothly and slowly, sending a long beam of light out across the water.", 7),
+            ("Round it goes... sweeping over the sea... over the rocks... over the island... and out across the sea again.", 7),
+            ("You stand and watch it for a while. There's something very steady about it. It will turn like this all night, without needing anything from you.", 8),
+        ]),
+        seg("boat", "core", 1, [
+            ("Far out on the water, a small fishing boat is making its way home, its own little light bobbing on the waves.", 6),
+            ("The beam passes over it... and you imagine the people on board looking up, and seeing it, and knowing exactly where they are.", 7),
+            ("The boat rounds the point, and slips into the harbour on the mainland. Safe and sound.", 7),
+        ]),
+        seg("cottage", "core", 0, [
+            ("You make your way back down the spiral stairs... around and down... around and down... unhurried... each step a little slower than the last.", 7),
+            ("Your cottage sits at the foot of the tower. Inside, the stove is still warm from the afternoon, and you add a log, and watch it catch.", 6),
+            ("You heat some soup in a small iron pan, and cut a thick slice of bread. You eat at the table by the window, slowly, listening to the sea.", 7),
+            ("Then you open the logbook, and write the day down in neat, small letters. Wind... light, from the west. Sea... calm. Lamp... lit. All well.", 8),
+            ("All well. You close the book.", 7),
+        ]),
+        seg("rain", "core", 1, [
+            ("A soft rain begins to fall. You can hear it on the roof... a gentle patter... and on the window, in thin, silver threads.", 7),
+            ("The fire crackles quietly. The rain keeps falling. It isn't going anywhere, and neither are you.", 8),
+        ]),
+        seg("bed", "core", 0, [
+            ("Your bed is in a small room under the eaves, with a thick quilt and two soft pillows.", 5),
+            ("You climb in, and pull the quilt up to your chin. It's heavy and warm, and it smells of sea air and clean cotton.", 7),
+            ("Through the little window, every so often, the beam from the lighthouse sweeps past... and a pale band of light crosses the ceiling... and is gone.", 8),
+            ("You watch it pass... once... and again... slow and regular... like a long, quiet breath.", 9),
+            ("The waves come in... and go out... come in... and go out.", 9),
+            ("The light is turning. The sea is calm. Everything that needs to be done is done.", 10),
+            ("And there's nothing left for you to do now... but rest.", 10),
+        ]),
+        seg("goodnight", "closing", 0, [
+            ("You can let the story fade now... and let the sea and the light keep watch, while you sleep.", 10),
+            ("Goodnight.", 10),
+        ]),
+    ],
+})
+
+STORIES.append({
+    "key": "garden",
+    "title": "The garden after rain",
+    "detail": "An evening walk through a quiet garden, just as the rain stops.",
+    "segments": [
+        seg("arrive", "opening", 0, [
+            ("Tonight's story is a slow walk through a garden... in the evening... just after the rain.", 4),
+            ("Let yourself settle into the bed, and let your eyes rest closed.", 5),
+            ("Take a slow breath in... and a slow breath out... and let your shoulders soften.", 6),
+            ("You can let the words drift past you. There's nowhere to get to, and nothing to remember.", 6),
+        ]),
+        seg("door", "core", 0, [
+            ("It has been raining all afternoon... a soft, steady rain... and now, just as the evening begins, it stops.", 5),
+            ("You pull on an old pair of boots by the back door, and step outside.", 4),
+            ("The air is cool, and fresh, and full of the smell of wet earth. It's one of the best smells there is.", 6),
+            ("Everything is dripping, very softly. Drops fall from the edge of the roof... from the gate... from the leaves of the climbing rose... tap... tap... tap.", 7),
+            ("The sky is a pale, washed grey, and low in the west there's a thin line of gold, where the clouds are starting to part.", 6),
+            ("You stand on the step for a moment, and just breathe it in.", 5),
+        ]),
+        seg("path", "core", 0, [
+            ("An old brick path leads down through the garden. The bricks are dark with rain, and soft green moss grows between them.", 6),
+            ("You walk slowly. Your boots make a quiet sound on the wet path, and there's no reason to hurry.", 6),
+            ("On either side, the flower beds are heavy with water. The lavender leans over the path, and as you brush past it, the scent rises up around you.", 7),
+            ("There's a patch of mint by the wall. You pick one leaf, and rub it between your fingers... cool, and green, and bright.", 7),
+            ("Every leaf in the garden is holding little beads of rain, and they catch the last of the light, like tiny glass lanterns.", 7),
+        ]),
+        seg("greenhouse", "core", 1, [
+            ("Halfway down the garden, there's a small greenhouse, its glass still streaked with rain.", 5),
+            ("You open the door, and step into the warm, close air. It smells of tomato leaves, and damp soil, and summer.", 6),
+            ("Rows of seedlings sit in little clay pots on the shelves, quietly growing, the way they do... without any effort at all.", 7),
+            ("You close the door gently behind you, and carry on down the path.", 6),
+        ]),
+        seg("tree", "core", 0, [
+            ("At the bottom of the garden there's an old apple tree, with a wooden bench beneath it.", 5),
+            ("You wipe the bench with your sleeve, and sit down. The tree's branches make a roof above you, and only a drop or two finds its way through.", 7),
+            ("Somewhere close by, a blackbird begins to sing. A long, slow, rambling song... as if it's telling the garden about its day.", 8),
+            ("You listen for a while. The song rises... and falls... and pauses... and begins again.", 8),
+            ("Beside the bench there's a small round pond. A last few drops fall from the tree, and each one makes a ring on the water... spreading out... and out... and fading.", 9),
+            ("One ring... and then another... and then the water is still, and it holds the whole sky in it, pale and quiet.", 9),
+        ]),
+        seg("cat", "core", 1, [
+            ("A neighbour's cat appears on top of the wall. It picks its way carefully along the wet bricks, and sits down to wash a paw.", 6),
+            ("It looks at you for a moment, and blinks, slowly... and then it closes its eyes, as if it, too, has decided that the evening is for resting.", 7),
+        ]),
+        seg("dusk", "core", 1, [
+            ("The light is going now. The colours of the flowers are fading into soft greys and blues.", 7),
+            ("A snail moves very slowly along the edge of the path, taking its time, with nowhere it needs to be.", 8),
+            ("The first star appears, low over the garden wall.", 8),
+        ]),
+        seg("home", "core", 0, [
+            ("You stand up, slowly, and make your way back up the brick path... past the mint... past the lavender... back towards the house.", 7),
+            ("The kitchen window is glowing yellow, and it looks warm and welcoming from out here in the cool, damp air.", 7),
+            ("You step inside, and slip off your boots, and close the door on the evening.", 7),
+            ("You make a warm drink, and carry it upstairs, and the house is quiet all around you.", 7),
+            ("Outside, the garden carries on without you. The leaves drip... the earth drinks... the roots go on quietly growing in the dark.", 9),
+            ("Tomorrow everything will be a little greener. But for now, the garden is resting... and so can you.", 10),
+            ("Your body is heavy and warm. Your breathing is slow. There's nothing more that needs to happen tonight.", 10),
+        ]),
+        seg("goodnight", "closing", 0, [
+            ("You can let the garden go now... and drift... into sleep.", 10),
+            ("Goodnight.", 10),
+        ]),
+    ],
+})
+
+STORIES.append({
+    "key": "barge",
+    "title": "The slow river barge",
+    "detail": "Drifting at walking pace down a quiet river, as the evening comes in.",
+    "segments": [
+        seg("arrive", "opening", 0, [
+            ("Tonight's story is about a long, slow boat, drifting down a quiet river... as the evening comes in.", 4),
+            ("Let yourself lie back, and let the bed hold you, the way water holds a boat.", 5),
+            ("Breathe in... and let the breath out slowly... all the way to the end.", 6),
+            ("You don't need to stay awake for any of it. You can simply let it carry you.", 6),
+        ]),
+        seg("deck", "core", 0, [
+            ("You're sitting on the deck of a long, narrow river barge, painted dark green, with red and yellow flowers painted along its side.", 5),
+            ("The barge is moving at walking pace... maybe even slower. The engine makes a low, steady putter, far back at the stern.", 6),
+            ("The river is wide and smooth, and almost still. It reflects everything... the trees... the sky... the slow white clouds.", 6),
+            ("You have a cushion behind your back, and a blanket over your knees, and a whole evening with nothing in it.", 6),
+            ("Every so often, the barge passes under a low stone bridge. For a moment it's cool and shadowed, and the engine's sound echoes softly... and then you're out in the light again.", 7),
+        ]),
+        seg("banks", "core", 0, [
+            ("On either side of the river, willow trees lean over the water. Their long branches trail in the current, swaying gently.", 6),
+            ("Beyond them, there are fields... green, and gold... and a few cows standing quietly at the water's edge.", 6),
+            ("A footpath runs along the bank. Now and then someone walks by with a dog, and raises a hand to wave. You wave back, without hurrying.", 7),
+            ("Then the path is empty again, and there's just the sound of the water, sliding softly along the hull.", 7),
+            ("Little moorhens paddle in and out of the reeds, busy with their own small business.", 6),
+            ("A heron stands at the edge of the reeds, perfectly still, on one long leg. It watches you go by, and doesn't move at all.", 8),
+        ]),
+        seg("lock", "core", 1, [
+            ("Up ahead there's a lock, with heavy wooden gates and a small white cottage beside it.", 5),
+            ("The lock keeper opens the gates, slowly, and the barge glides in between the old stone walls, wet and green with moss.", 6),
+            ("The water level falls, very gently, and the barge sinks with it... down... and down... smooth and steady... like a long breath out.", 8),
+            ("Then the lower gates swing open, and you drift out onto the river again, a little lower, and a little calmer than before.", 7),
+        ]),
+        seg("evening", "core", 0, [
+            ("The sun is low now, and the water has turned to copper. Swallows skim the surface, catching the last insects of the day.", 7),
+            ("The air smells of cut grass, and river water, and somewhere, faintly, woodsmoke.", 7),
+            ("As the light fades, someone at the stern lights a row of small lanterns along the roof of the boat. Their glow trembles on the water.", 7),
+            ("Somewhere across the fields, a church bell rings the hour... far off... unhurried.", 7),
+            ("The barge slows, and turns towards the bank, and comes to rest beside an old wooden jetty, under a willow.", 7),
+            ("A rope is tied... the engine goes quiet... and everything is very still.", 8),
+        ]),
+        seg("cabin", "core", 0, [
+            ("You go down three small steps into the cabin. It's narrow and warm, lined with wood, and lit by a single lamp.", 6),
+            ("A little stove is ticking quietly in the corner. There's a kettle on top of it, just starting to sing.", 7),
+            ("You make a cup of cocoa, and drink it slowly, warming your hands on the mug.", 7),
+            ("Your bed is at the far end, tucked under a round window, with a patchwork quilt and a heavy pillow.", 7),
+            ("You climb in, and the quilt settles over you. The boat moves, ever so slightly, with the river... rising... and falling... rising... and falling.", 9),
+            ("Through the round window you can see the willow, black against a deep blue sky... and above it, a few small stars.", 9),
+            ("The water laps against the hull... a soft, small sound... again... and again... patient and endless.", 10),
+            ("The river will keep flowing all night, slowly, towards the sea. It doesn't need you to watch it. It doesn't need anything at all.", 10),
+            ("You can let it rock you... gently... gently... further and further into rest.", 10),
+        ]),
+        seg("goodnight", "closing", 0, [
+            ("You can let the story drift away now... downstream... and let sleep come.", 10),
+            ("Goodnight.", 10),
+        ]),
+    ],
+})
+
+
+
 def build():
     modes = {}
     for mode, segments in SCRIPTS.items():
@@ -299,7 +565,23 @@ def build():
                 lines.append({"id": f"{mode}.{s['name']}.{i:02d}", **line})
             out_segments.append({**s, "lines": lines})
         modes[mode] = {"segments": out_segments}
-    return {"version": 2, "modes": modes}
+    stories = []
+    seen = set()
+    for story in STORIES:
+        number = 0
+        out_segments = []
+        for s in story["segments"]:
+            lines = []
+            for line in s["lines"]:
+                number += 1
+                lines.append({"id": f"story.{story['key']}.{number:02d}", **line})
+            out_segments.append({**s, "lines": lines})
+        for s in out_segments:
+            for line in s["lines"]:
+                assert line["id"] not in seen, line["id"]
+                seen.add(line["id"])
+        stories.append({**story, "segments": out_segments})
+    return {"version": 2, "modes": modes, "stories": stories}
 
 
 if __name__ == "__main__":
@@ -310,5 +592,7 @@ if __name__ == "__main__":
         json.dump(data, f, indent=1, ensure_ascii=False)
         f.write("\n")
     n = sum(len(s["lines"]) for m in data["modes"].values() for s in m["segments"])
+    n += sum(len(s["lines"]) for story in data["stories"] for s in story["segments"])
     chars = sum(len(l["text"]) for m in data["modes"].values() for s in m["segments"] for l in s["lines"])
+    chars += sum(len(l["text"]) for story in data["stories"] for s in story["segments"] for l in s["lines"])
     print(f"wrote {out}: {n} lines, {chars} characters")

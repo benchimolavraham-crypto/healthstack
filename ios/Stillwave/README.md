@@ -10,9 +10,31 @@ supports (see [SCIENCE.md](SCIENCE.md)) and **it never strobes**.
   third-party dependencies. All sound and music is synthesised live on the device. Guidance
   is played from bundled natural-voice recordings when they are present, or spoken by
   iOS's built-in text-to-speech.
+* **Personal quiz:** after the health & safety check, four quick taps (goal, when you'll
+  listen, experience, optional voice and sound preferences) suggest a practice and its
+  starting length, breath, beat and chant, with a one-line reason. Home tags it
+  "Recommended for you"; your own saved settings are never overwritten unless you choose.
+  Skippable, stored only on the iPhone, and retaken from Settings › Sessions.
 * **Five practices:** Meditate, Sleep, Deep Relaxation, Stress Relief and Focus.
   Each can be **guided** (original scripts, spoken by an on-device voice) or **unguided**
   (silence, with optional interval bells).
+* **Quick start row on Home:** a meditation **Timer** (silence, soft rain, deep surf or
+  bowls; a bell to begin and end, optional interval bells every 1, 2, 5 or 10 min) and your
+  **favorites**. Any setup can be saved with "Save as favorite"; tap one to open it ready to
+  start, press and hold to rename or delete. Kept as JSON on the iPhone only; the free
+  version keeps 3, Premium any number.
+* **Programs:** three short daily courses, reached from one row on Home: a 7-day sleep
+  reset, a 7-day stress reset and a 5-day focus builder. Each day has a title, a one-line
+  intention and a preset session that builds gently. One new day opens per calendar day;
+  a day counts once its session finishes. Day 1 of each is free; the rest come with
+  Premium or 3 credits. Progress is kept on the iPhone only.
+* **Sleep stories:** four original bedtime stories (a night train through snowy
+  mountains, a lighthouse keeper's evening, a garden after rain, a slow river barge), about
+  ten minutes each, chosen under Sleep › Guidance › "What to hear". They're read slowly
+  under the sound bed, then the session fades as usual.
+* **Pomodoro for Focus (optional):** rounds of 25 / 5 or 50 / 10 minutes (1–4 rounds),
+  a soft bell at each change, the sound sinking almost to silence during breaks, and
+  "Focus 2 of 4" / "Break" with a block countdown in the player.
 * **Guidance written like a real guide's:** original scripts built on techniques that
   experienced teachers share (permissive language, pacing then leading, Yoga Nidra body
   rotation, counted deepeners, cognitive shuffling for sleep, RAIN, physiological sighs).
@@ -44,6 +66,20 @@ supports (see [SCIENCE.md](SCIENCE.md)) and **it never strobes**.
 * **Premium dark interface:** serif display type, deep gradients and a breathing orb.
   It respects Reduce Motion.
 * **Evidence tab:** a summary of the research, with sources, inside the app.
+* **Progress, on-device:** a streak / minutes row on Home opens History: current and best
+  streak, total minutes, sessions this week, a 7-day / 8-week bar view, and every session
+  (finished or ended early).
+* **Mood check-in (optional):** "How do you feel now?" on the session summary, one tap and
+  an optional short note, kept with that session in History. Never required.
+* **Daily reminder (optional):** Settings › Reminders schedules a gentle "Time to unwind"
+  local notification at the time you choose.
+* **Apple Health (optional):** Settings › Apple Health › "Save to Apple Health" writes each
+  finished session as Mindful Minutes. Write-only; permission is asked only when you turn
+  it on (HealthKit entitlement in `Stillwave/Stillwave.entitlements`).
+* **Fair billing:** a plain "How billing works" note on the paywall, an optional on-device
+  reminder 2 days before a free trial ends, the trial end date in Settings, one-tap
+  "Manage or cancel subscription", Family Sharing on every plan, and a "Can't afford
+  Premium?" page for requesting a free year.
 
 Requirements: iPhone with **iOS 17 or later**, and a Mac with **Xcode 16 or later**.
 
@@ -125,6 +161,10 @@ without a matching recording is read by the iPhone voice, so the app always work
 If you change a script, edit `tools/scripts_source.py`, run it, and re-run
 `tools/render_voice.py`. Only the changed lines are re-rendered.
 
+The sleep stories (`stories` in `Scripts.json`, line ids like `story.train.01`) haven't
+been rendered with the neural voices yet, so for now they're read by the iPhone voice.
+`tools/render_voice.py` includes them; run it to add Willow and Rowan recordings.
+
 ### Optional: better iPhone voices (free, offline)
 
 If you choose "iPhone voice", Stillwave uses the best English voice installed on your
@@ -160,7 +200,8 @@ ios/Stillwave/
     ├── Safety/                Thermal/battery monitor, shake-to-stop
     ├── Session/               SessionController: clock, fades, cues, light, interruptions, lock screen
     ├── Store/                 StoreKit 2 purchases (Store) and the optional ad banner (AdSlot)
-    ├── Models/                Modes, configuration, scripts and cue planner, evidence, history
+    ├── Models/                Modes, configuration, scripts and cue planner, evidence, history,
+    │                          favorites (Favorites) and Pomodoro rounds (Pomodoro)
     ├── Resources/             Scripts.json (all guidance text), voice recordings + manifest
     └── Views/                 SwiftUI screens and components
 tools/
@@ -195,19 +236,31 @@ tools/
 
 ### Free with ads, or Premium
 
-The app is free to use. Premium removes ads and unlocks the premium voices. Prices are set
+The app is free to use. Premium removes ads, unlocks the premium voices and keeps any
+number of favorites (the free version keeps 3). Prices are set
 in App Store Connect; the app shows whatever Apple returns.
 
 | Product ID | Type | Price |
 | --- | --- | --- |
 | `stillwave.lifetime` | Non-consumable, Family Sharing on | $69.99 |
-| `stillwave.premium.annual` | Auto-renewing, 1 year, 7-day free trial | $29.99 |
-| `stillwave.premium.monthly` | Auto-renewing, 1 month, 7-day free trial | $7.99 |
+| `stillwave.premium.annual` | Auto-renewing, 1 year, 7-day free trial, Family Sharing on | $39.99 |
+| `stillwave.premium.monthly` | Auto-renewing, 1 month, 7-day free trial, Family Sharing on | $7.99 |
 
 Both subscriptions go in one subscription group called "Stillwave Premium". Give each a
 7-day free introductory offer in App Store Connect. Apple allows one free trial per Apple ID
 per group, and none on one-time purchases, so the paywall offers the trial on the
 subscriptions and hides it once it has been used.
+
+* **Family Sharing:** turn it on for all three products in App Store Connect (it is on in
+  `Stillwave.storekit`). The paywall says "share with up to 5 family members".
+* **Trial reminder:** when a purchase starts a free trial, the app asks for notification
+  permission and schedules one local notification 2 days before
+  the trial ends. It is removed if the trial is cancelled, expires or converts
+  (`Store/TrialReminder.swift`).
+* **Hardship access:** "Can't afford Premium?" on the paywall lets people email to ask for
+  a free year. Set your address in `App/SupportContact.swift`, create a one-year free
+  subscription offer code in App Store Connect, and reply with a code. People can redeem
+  it from the same page.
 
 * **Free tier and credits:** free sessions run up to 30 minutes, with every mode, sound
   and safety feature. Watching an optional rewarded video earns a credit (up to 30 a day,
@@ -235,7 +288,10 @@ subscriptions and hides it once it has been used.
 
 ### Privacy
 
-Without ads, the app makes no network requests and asks for no permissions. Torch control doesn't need
+Without ads, the app makes no network requests and asks for no permissions up front.
+Notification permission is requested only when you start a free trial (for the reminder) or turn on the
+daily reminder, and Apple Health access (write-only, Mindful Minutes) only when you turn on "Save to Apple
+Health". Health data is never read or sent anywhere. Torch control doesn't need
 camera access. Settings and your practice log are stored only in the app's local
 `UserDefaults`.
 

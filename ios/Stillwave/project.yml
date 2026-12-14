@@ -23,6 +23,13 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        NSHealthUpdateUsageDescription: "If you turn on \"Save to Apple Health\", Stillwave adds the length of each finished session to Apple Health as Mindful Minutes. Nothing is sent anywhere."
+        NSHealthShareUsageDescription: "Stillwave does not read your health data. It only adds Mindful Minutes when you turn on \"Save to Apple Health\"."
+    entitlements:
+      path: Stillwave/Stillwave.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yourname.stillwave

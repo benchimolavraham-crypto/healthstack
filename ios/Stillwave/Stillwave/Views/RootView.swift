@@ -4,6 +4,7 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @AppStorage(Prefs.onboardingComplete) private var onboardingComplete = false
     @AppStorage(SafetyScreening.versionKey) private var safetyVersion = 0
+    @AppStorage(Prefs.quizComplete) private var quizComplete = false
     @State private var screenshotUnlock = false
 
     var body: some View {
@@ -11,7 +12,12 @@ struct RootView: View {
         ZStack {
             Theme.background.ignoresSafeArea()
             if onboardingComplete && safetyVersion >= SafetyScreening.currentVersion {
-                MainTabView()
+                if quizComplete {
+                    MainTabView()
+                } else {
+                    // Only after the safety check, which always comes first.
+                    PersonalQuizView(isFirstRun: true) { quizComplete = true }
+                }
             } else if onboardingComplete {
                 SafetyScreeningView { safetyVersion = SafetyScreening.currentVersion }
             } else {

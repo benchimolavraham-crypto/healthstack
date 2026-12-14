@@ -41,6 +41,8 @@ final class SessionController {
     private(set) var headphonesConnected = false
     private(set) var notice: String?
     private(set) var finalSeconds: TimeInterval = 0
+    /// The history entry saved for the session that just ended (nil if it was too short).
+    private(set) var lastRecordID: UUID?
 
     var isPresentingPlayer: Bool { phase != .idle }
     var isActive: Bool { phase == .running || phase == .paused }
@@ -51,6 +53,8 @@ final class SessionController {
     private let engine = SoundEngine()
     private let voice = GuideVoice()
     private let torch = TorchController()
+    /// Lock Screen / Dynamic Island countdown (see SessionLiveActivity.swift).
+    @ObservationIgnored private let liveActivity = SessionActivityController()
     private let safety: SafetyMonitor
     private let history: SessionHistory
 
@@ -79,6 +83,10 @@ final class SessionController {
     @ObservationIgnored private var lastNowPlayingUpdate: TimeInterval = -100
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var remoteCommandsInstalled = false
+    /// Pomodoro (Focus): the stage last heard (a bell rings when it changes) and how loud
+    /// the sound bed is (1 while focusing, near silence during breaks, eased between).
+    @ObservationIgnored private var pomodoroStageIndex = 0
+    @ObservationIgnored private var pomodoroBed: Double = 1
 
     private static let fadeInSeconds: TimeInterval = 8
     private static let resumeRampSeconds: TimeInterval = 2
@@ -131,6 +139,14 @@ final class SessionController {
         if configuration.light == .flashlight && (!TorchController.isSupported || !Prefs.hasAcknowledgedPhotosensitivity) {
             configuration.light = .screen
         }
+        // Pomodoro is Focus-only; it sets the length and runs without voice guidance.
+        if configuration.mode != .focus { configuration.pomodoro = nil }
+        if let plan = configuration.pomodoro {
+            configuration.minutes = plan.totalMinutes
+            configuration.guided = false
+        }
+        pomodoroStageIndex = 0
+        pomodoroBed = 1
         config = configuration
         loadPreferences()
 
@@ -176,6 +192,7 @@ final class SessionController {
         phase = .running
         startTimer()
         tick()
+        liveActivity.sync(with: self)
     }
 
     func pause() {
@@ -192,6 +209,7 @@ final class SessionController {
         engine.pause(after: 0.4)
         UIApplication.shared.isIdleTimerDisabled = false
         updateNowPlaying(force: true)
+        liveActivity.sync(with: self)
     }
 
     func resume() {
@@ -210,6 +228,7 @@ final class SessionController {
         startTimer()
         tick()
         updateNowPlaying(force: true)
+        liveActivity.sync(with: self)
     }
 
     func togglePause() {
@@ -275,9 +294,15 @@ final class SessionController {
         UIApplication.shared.isIdleTimerDisabled = false
         UserDefaults.standard.set(masterVolume, forKey: Prefs.masterVolume)
 
+        lastRecordID = nil
         if t >= 30 {
-            history.record(SessionRecord(date: Date(), mode: config.mode, plannedMinutes: config.minutes,
-                                         seconds: t, completed: outcome == .completed))
+            let entry = SessionRecord(date: Date(), mode: config.mode, plannedMinutes: config.minutes,
+                                      seconds: t, completed: outcome == .completed)
+            history.record(entry)
+            lastRecordID = entry.id
+        }
+        if outcome == .completed, let programDay = config.programDay {
+            ProgramProgress.shared.markCompleted(programDay)
         }
         phase = outcome
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
@@ -315,7 +340,8 @@ final class SessionController {
 
         let fadeIn = min(1, t / Self.fadeInSeconds)
         let resumeRamp = segmentStart.map { min(1, (now - $0) / Self.resumeRampSeconds) } ?? 1
-        applyMix(gainRamp: min(fadeIn, resumeRamp) * audioFade(at: t), at: t)
+        let bed = updatePomodoro(at: t, dt: dt)
+        applyMix(gainRamp: min(fadeIn, resumeRamp) * audioFade(at: t) * bed, at: t)
 
         updateBreathSync(at: t)
         processCues(at: t)
@@ -398,15 +424,35 @@ final class SessionController {
         }
     }
 
+    /// Interval bells are for unguided sessions; Pomodoro rings its own bells instead.
+    private var usesIntervalBells: Bool {
+        !config.guided && config.intervalBells && config.pomodoro == nil
+    }
+
     private func firstIntervalBell() -> TimeInterval {
-        config.guided || !config.intervalBells ? .infinity : bellInterval
+        usesIntervalBells ? bellInterval : .infinity
+    }
+
+    /// Pomodoro: a soft bell at each change between focus and break, and the sound bed
+    /// eases down to near silence for breaks (about 4 s each way). Returns the bed gain.
+    private func updatePomodoro(at t: TimeInterval, dt: TimeInterval) -> Double {
+        guard config.mode == .focus, let plan = config.pomodoro else { return 1 }
+        let stage = plan.stage(at: t)
+        if stage.index != pomodoroStageIndex {
+            pomodoroStageIndex = stage.index
+            engine.set(.bell, 0.45)
+            engine.ringBell()
+        }
+        let target: Double = stage.isBreak ? 0.06 : 1
+        pomodoroBed += (target - pomodoroBed) * min(1, dt / 4)
+        return pomodoroBed
     }
 
     private func processBells(at t: TimeInterval) {
         guard t >= nextBellAt else { return }
         engine.set(.bell, 0.6)
         engine.ringBell()
-        if !config.guided && config.intervalBells {
+        if usesIntervalBells {
             var next = (floor(t / bellInterval) + 1) * bellInterval
             if next < bellInterval { next = bellInterval }
             nextBellAt = next < config.duration - config.fadeDuration - 20 ? next : .infinity
@@ -499,6 +545,7 @@ final class SessionController {
         let autoOff = Prefs.double(Prefs.torchAutoOffMinutes, default: Prefs.defaultTorchAutoOffMinutes)
         torchAutoOffSeconds = min(max(autoOff, 1), LightSafety.maxContinuousTorchMinutes) * 60
         bellInterval = max(1, Prefs.double(Prefs.bellIntervalMinutes, default: Prefs.defaultBellIntervalMinutes)) * 60
+        if let every = config.bellEveryMinutes, every > 0 { bellInterval = Double(every) * 60 }
         speechRate = min(max(Prefs.double(Prefs.speechRate, default: Prefs.defaultSpeechRate), 0.6), 1.1)
         voice.rateMultiplier = Float(speechRate)
         voice.voiceIdentifier = UserDefaults.standard.string(forKey: Prefs.voiceIdentifier)

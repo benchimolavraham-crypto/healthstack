@@ -7,6 +7,7 @@ struct PaywallView: View {
     @State private var selected = Store.annualID
     @State private var working = false
     @State private var legal: LegalPage?
+    @State private var showHardship = false
 
     private enum LegalPage: String, Identifiable {
         case terms, privacy
@@ -27,6 +28,11 @@ struct PaywallView: View {
                              : "Pay once and keep it forever, or subscribe.")
                             .font(Theme.body(15))
                             .foregroundStyle(Theme.secondaryText)
+                        if let trialEnd = store.trialEndsAt {
+                            Text(trialLine(trialEnd, renews: store.trialWillRenew))
+                                .font(Theme.label(13))
+                                .foregroundStyle(Theme.accent)
+                        }
                     }
                     .padding(.top, 8)
 
@@ -34,14 +40,16 @@ struct PaywallView: View {
                         perk("nosign", "No ads, ever")
                         perk("waveform", "Every guide voice, including premium natural voices")
                         perk("moon.stars", "Sessions of any length, up to 3 hours")
+                        perk("star", "Save as many favorite mixes as you like")
                         perk("lock.shield", "Still private: no account, nothing leaves your iPhone")
+                        perk("person.3", "Family Sharing: share with up to 5 family members")
                         perk("heart", "Supports an independent app")
                     }
 
                     VStack(spacing: 10) {
                         option(Store.annualID, title: "Yearly",
                                badge: store.hasFreeTrial(Store.annualID) ? "7 days free" : "Most popular",
-                               price: price(Store.annualID, fallback: "$29.99") + " / year",
+                               price: price(Store.annualID, fallback: "$39.99") + " / year",
                                detail: store.hasFreeTrial(Store.annualID)
                                    ? "Free for 7 days, then billed yearly. Cancel anytime."
                                    : "Billed yearly. Cancel anytime.")
@@ -60,6 +68,8 @@ struct PaywallView: View {
                         Text("Apple doesn't allow free trials on one-time purchases. To try first, start a free trial on Yearly or Monthly; you can switch to Lifetime any time and cancel the subscription in Settings › Apple ID › Subscriptions.")
                             .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
                     }
+
+                    billingNote
 
                     if let error = store.lastError {
                         Text(error).font(Theme.body(13)).foregroundStyle(Theme.warning)
@@ -83,6 +93,11 @@ struct PaywallView: View {
                     .foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity)
 
+                    Button("Can't afford Premium?") { showHardship = true }
+                        .font(Theme.body(13))
+                        .foregroundStyle(Theme.secondaryText)
+                        .frame(maxWidth: .infinity)
+
                     Text("Subscriptions renew automatically at the price shown unless cancelled at least 24 hours before the end of the current period. Your Apple ID is charged at confirmation of purchase, or when the free trial ends. Manage or cancel in Settings › Apple ID › Subscriptions. Lifetime is a one-time purchase.")
                         .font(Theme.body(11))
                         .foregroundStyle(Theme.tertiaryText)
@@ -102,8 +117,48 @@ struct PaywallView: View {
                 }
                 .preferredColorScheme(.dark)
             }
+            .sheet(isPresented: $showHardship) {
+                HardshipView().preferredColorScheme(.dark)
+            }
         }
         .task { if store.products.isEmpty { await store.loadProducts() } }
+    }
+
+    /// Plain-language billing summary: trial length, price after, and how to cancel.
+    private var billingNote: some View {
+        let store = model.store
+        let yearly = price(Store.annualID, fallback: "$39.99")
+        let monthly = price(Store.monthlyID, fallback: "$7.99")
+        var lines: [String] = []
+        if store.trialEligible {
+            lines.append("Yearly and Monthly start with a 7-day free trial. Nothing is charged during the trial.")
+            lines.append("When the trial ends, Apple charges \(yearly) a year or \(monthly) a month, renewing until you cancel.")
+            lines.append("If you allow notifications, we'll remind you 2 days before the trial ends.")
+            lines.append("Cancel at least 24 hours before the trial ends and you won't be charged.")
+        } else {
+            lines.append("Yearly is \(yearly) a year and Monthly is \(monthly) a month, renewing until you cancel.")
+        }
+        lines.append("Cancel anytime in Stillwave › Settings › Manage or cancel subscription, or in iOS Settings › Apple ID › Subscriptions.")
+        lines.append("Lifetime is one payment, with no renewals.")
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("How billing works").font(Theme.label(14)).foregroundStyle(Theme.primaryText)
+            ForEach(lines, id: \.self) { line in
+                HStack(alignment: .top, spacing: 8) {
+                    Text("•").foregroundStyle(Theme.tertiaryText)
+                    Text(line).fixedSize(horizontal: false, vertical: true)
+                }
+                .font(Theme.body(13))
+                .foregroundStyle(Theme.secondaryText)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Theme.surface))
+    }
+
+    private func trialLine(_ end: Date, renews: Bool) -> String {
+        let when: String = end.formatted(date: .abbreviated, time: .shortened)
+        return renews ? "Your free trial ends \(when)." : "Your free trial ends \(when) and won't renew."
     }
 
     private var buttonTitle: String {

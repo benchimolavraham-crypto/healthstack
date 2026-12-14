@@ -29,6 +29,7 @@ final class AppModel {
     let store: Store
     let rewards: Rewards
     let ads: FullScreenAds
+    let favorites: Favorites
 
     /// Premium features are open: a purchase or subscription, or an active day pass.
     var hasPremiumAccess: Bool { store.isPremium || rewards.passActive }
@@ -42,6 +43,7 @@ final class AppModel {
         self.store = Store()
         self.rewards = Rewards()
         self.ads = FullScreenAds()
+        self.favorites = Favorites()
         safety.start()
     }
 }

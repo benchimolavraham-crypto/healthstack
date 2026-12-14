@@ -18,10 +18,23 @@ struct ScriptSegment: Decodable {
     let lines: [ScriptLine]
 }
 
+/// A bedtime story for Sleep sessions: read in order, slowly, under the sound bed.
+struct SleepStory: Decodable, Identifiable {
+    let key: String
+    let title: String
+    let detail: String
+    let segments: [ScriptSegment]
+
+    var id: String { key }
+    var firstLine: ScriptLine? { segments.first?.lines.first }
+}
+
 private struct ScriptBook: Decodable {
     struct ModeScript: Decodable { let segments: [ScriptSegment] }
     let version: Int
     let modes: [String: ModeScript]
+    /// Optional so an older Scripts.json without stories still loads.
+    let stories: [SleepStory]?
 }
 
 enum ScriptLibrary {
@@ -37,6 +50,25 @@ enum ScriptLibrary {
 
     static func firstLine(for mode: SessionMode) -> ScriptLine? {
         segments(for: mode).first?.lines.first
+    }
+
+    /// Bedtime stories, in the order they are offered.
+    static var stories: [SleepStory] { book?.stories ?? [] }
+
+    static func story(key: String) -> SleepStory? {
+        stories.first { $0.key == key }
+    }
+
+    /// The story chosen for this session, if any (Sleep and guided only).
+    static func story(for config: SessionConfiguration) -> SleepStory? {
+        guard config.mode == .sleep, config.guided, let key = config.story else { return nil }
+        return story(key: key)
+    }
+
+    /// What the guide reads in this session: the chosen story, or the mode's own script.
+    static func segments(for config: SessionConfiguration) -> [ScriptSegment] {
+        if let story = story(for: config) { return story.segments }
+        return segments(for: config.mode)
     }
 }
 
@@ -69,8 +101,10 @@ struct ScheduledCue: Equatable {
 enum CuePlanner {
     static func plan(for config: SessionConfiguration,
                      speechDuration: (ScriptLine) -> TimeInterval) -> (cues: [ScheduledCue], closingStart: TimeInterval) {
-        var segments = ScriptLibrary.segments(for: config.mode)
+        var segments = ScriptLibrary.segments(for: config)
         guard !segments.isEmpty else { return ([], .infinity) }
+        // A story keeps a storyteller's pace: its pauses stretch less than a body scan's.
+        let maximumStretch = ScriptLibrary.story(for: config) != nil ? 1.5 : config.mode.maximumPauseStretch
 
         let duration = config.duration
         let isSleep = config.mode == .sleep
@@ -121,7 +155,7 @@ enum CuePlanner {
         let openingLength = speech(opening) + pauses(opening) * edgeScale
         let closingLength = speech(closing) + pauses(closing) * edgeScale
         let coreRoom = budget - openingLength - closingLength - speech(core)
-        let coreScale = min(max(coreRoom / max(1, pauses(core)), 0.35), config.mode.maximumPauseStretch)
+        let coreScale = min(max(coreRoom / max(1, pauses(core)), 0.35), maximumStretch)
 
         var cues: [ScheduledCue] = []
         var t = start

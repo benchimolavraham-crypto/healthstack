@@ -74,7 +74,8 @@ jobs:
           shot() { sleep "$2"; xcrun simctl io "$UDID" screenshot "shots/$1.png"; xcrun simctl terminate "$UDID" "$BID" || true; }
           xcrun simctl launch "$UDID" "$BID"; shot 1-onboarding 6
           xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES; shot 1b-safety-check 6
-          OK="-onboardingComplete YES -safetyVersion 1"
+          xcrun simctl launch "$UDID" "$BID" -onboardingComplete YES -safetyVersion 1; shot 1c-quiz 6
+          OK="-onboardingComplete YES -safetyVersion 1 -quizComplete YES"
           xcrun simctl launch "$UDID" "$BID" $OK; shot 2-home 5
           xcrun simctl launch "$UDID" "$BID" $OK -screenshotTab 1; shot 3-evidence 5
           xcrun simctl launch "$UDID" "$BID" $OK -screenshotTab 2; shot 4-settings 5
