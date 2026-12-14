@@ -2,7 +2,8 @@ import AVFoundation
 
 /// On-device text-to-speech for the guided scripts (`AVSpeechSynthesizer`).
 /// No recordings, no cloud voices: the best installed English voice is used.
-final class GuideVoice: NSObject, AVSpeechSynthesizerDelegate {
+/// Used only from the main thread; delegate callbacks are hopped to the main queue.
+final class GuideVoice: NSObject, AVSpeechSynthesizerDelegate, @unchecked Sendable {
     private let synthesizer = AVSpeechSynthesizer()
     private var busyFlag = false
     private var requestedAt: TimeInterval = 0

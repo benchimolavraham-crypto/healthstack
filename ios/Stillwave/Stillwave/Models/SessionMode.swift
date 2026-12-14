@@ -199,10 +199,16 @@ struct BreathPattern: Codable, Hashable, Identifiable {
     var breathsPerMinute: Double { 60 / cycle }
 
     var shortLabel: String {
-        [inhale, holdIn, exhale, holdOut]
-            .filter { $0 > 0 }
-            .map { $0.rounded() == $0 ? String(Int($0)) : String(format: "%.1f", $0) }
-            .joined(separator: " · ")
+        let phases: [Double] = [inhale, holdIn, exhale, holdOut]
+        var parts: [String] = []
+        for seconds in phases where seconds > 0 {
+            if seconds.rounded() == seconds {
+                parts.append(String(Int(seconds)))
+            } else {
+                parts.append(String(format: "%.1f", seconds))
+            }
+        }
+        return parts.joined(separator: " · ")
     }
 
     static let relaxed = BreathPattern(name: "Relaxed", inhale: 4, holdIn: 0, exhale: 6, holdOut: 0)
