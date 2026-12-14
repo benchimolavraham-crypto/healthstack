@@ -165,6 +165,45 @@ enum SessionMode: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    // MARK: Beat and chant layers (see SCIENCE.md §14)
+
+    /// Slow, low rhythms for winding down; the ~4/s shamanic drum for absorbed, open-eyed
+    /// states; no singing for focus, since vocal sound competes with thinking.
+    var defaultRhythm: RhythmStyle {
+        switch self {
+        case .sleep, .deepRelaxation: return .heartbeat
+        case .meditate: return .shamanic
+        case .stressRelief, .focus: return .tribal
+        }
+    }
+
+    var defaultRhythmLevel: Double {
+        switch self {
+        case .sleep: return 0.35
+        case .focus: return 0.3
+        default: return 0.5
+        }
+    }
+
+    var defaultChant: ChantStyle {
+        switch self {
+        case .sleep, .stressRelief: return .choir
+        case .deepRelaxation, .meditate: return .throat
+        case .focus: return .off
+        }
+    }
+
+    var defaultChantLevel: Double { self == .sleep ? 0.35 : 0.5 }
+
+    /// The shamanic drum is meant to absorb, not to put you to sleep.
+    var rhythmStyles: [RhythmStyle] {
+        self == .sleep ? RhythmStyle.allCases.filter { $0 != .shamanic } : RhythmStyle.allCases
+    }
+
+    /// Binaural beats glide from alpha (10 Hz) to the target over the first part of a
+    /// session ("dynamic" beats, as in the 2024 sleep study) instead of starting there.
+    static let glideStartHz: Double = 10
+
     /// The trance drum is too activating for falling asleep.
     var musicStyles: [MusicStyle] {
         self == .sleep ? MusicStyle.allCases.filter { $0 != .trance } : MusicStyle.allCases
@@ -271,6 +310,22 @@ enum BeatBand {
         case ..<13: return "Alpha range"
         case ..<30: return "Beta range"
         default: return "Gamma range"
+        }
+    }
+
+    /// One-tap settings, one per band.
+    static let presets: [(name: String, hz: Double)] = [
+        ("Delta 2", 2), ("Theta 6", 6), ("Alpha 10", 10), ("Beta 16", 16), ("Gamma 40", 40)
+    ]
+
+    /// What the research says for each band, briefly and honestly.
+    static func note(for hz: Double) -> String {
+        switch hz {
+        case ..<4: return "Delta: deep sleep's rhythm. A 2024 study found slowly descending delta beats helped people fall asleep faster than a sham tone."
+        case ..<8: return "Theta: drowsy, dreamy states. Small studies link it to relaxation; a 2019 trial for poor sleep found little effect."
+        case ..<13: return "Alpha: calm and awake. The most common choice in studies of beats for anxiety, which show a small-to-moderate average effect."
+        case ..<30: return "Beta: alert attention. Evidence for focus is mixed and small."
+        default: return "Gamma (40 Hz): studied for attention and memory with mixed results. Not a treatment for anything."
         }
     }
 }

@@ -108,9 +108,21 @@ enum EvidenceLibrary {
             title: "Rhythmic drumming and trance",
             level: .speculative,
             summary: "In an fMRI study of 15 experienced shamanic practitioners, steady drumming at about 4 beats per second during trance changed how brain networks connected and decoupled hearing from attention. Studies in beginners are few.",
-            inApp: "The optional Trance drum style plays a soft pulse at about 3.9 beats per second over a drone. It's offered as an experience, not a proven method, and is not available for Sleep.",
+            inApp: "The Shamanic beat (and the Trance drum music style) plays a soft pulse at about 3.9 beats per second. It's offered as an experience, not a proven method, and is not available for Sleep.",
             references: [
                 "Hove M.J. et al. (2016). Brain network reconfiguration and perceptual decoupling during an absorptive state of consciousness. Cerebral Cortex 26(7):3116–3124.",
+            ]
+        ),
+        EvidenceTopic(
+            title: "Beat, chant and frequency choices",
+            level: .mixed,
+            summary: "Faster music raises breathing and heart rate; slow music and pauses lower them. Lyrics and speech distract from thinking, while wordless music has little effect. Binaural beats show a small-to-moderate average effect on anxiety, but don't reliably 'tune' brainwaves; beats that slowly change may help more than fixed ones.",
+            inApp: "Each mode picks a fitting beat (a slowing heartbeat for Sleep, the ~4/s drum for Meditate, a slow groove for Stress relief and Focus) and a wordless chant sung on the out-breath (none for Focus). Binaural beats glide in from 10 Hz. Carriers stay low for comfort. Solfeggio tones aren't offered: there's no evidence for them.",
+            references: [
+                "Bernardi L., Porta C., Sleight P. (2006). Cardiovascular, cerebrovascular, and respiratory changes induced by different types of music in musicians and non-musicians: the importance of silence. Heart 92(4):445–452.",
+                "Garcia-Argibay M., Santed M.A., Reales J.M. (2019). Efficacy of binaural auditory beats in cognition, anxiety, and pain perception: a meta-analysis. Psychological Research 83:357–372.",
+                "Ingendoh R.M., Posny E.S., Heine A. (2023). Binaural beats to entrain the brain? A systematic review. PLOS ONE 18(5):e0286023.",
+                "Licklider J.C.R., Webster J.C., Hedlun J.M. (1950). On the frequency limits of binaural beats. Journal of the Acoustical Society of America 22:468–473.",
             ]
         ),
         EvidenceTopic(
@@ -148,7 +160,7 @@ enum EvidenceLibrary {
             title: "40 Hz 'gamma' stimulation",
             level: .speculative,
             summary: "40 Hz light and sound reduced Alzheimer's-related pathology in mice. Human studies are small and early; efficacy has not been confirmed in large randomised trials.",
-            inApp: "Not implemented. The beat-frequency slider stops at 30 Hz.",
+            inApp: "No 40 Hz light: that flicker rate can trigger seizures. A 40 Hz binaural beat (sound only) is available as a preset, with a note that results are mixed.",
             references: [
                 "Iaccarino H.F. et al. (2016). Gamma frequency entrainment attenuates amyloid load and modifies microglia. Nature 540:230–235.",
             ]

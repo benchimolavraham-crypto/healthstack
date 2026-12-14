@@ -2,9 +2,10 @@ import AVFoundation
 
 /// Owns the `AVAudioEngine` graph and the audio session.
 ///
-///     SynthCore (tones, noise, bell) ───────────────┐
-///     MusicCore (generative music) → hall reverb ───┼─→ main mixer → output
-///     recorded guide voice (AVAudioPlayerNode) ─────┘
+///     SynthCore (tones, noise, bell) ──────────────────────────────┐
+///     MusicCore (music) ──┐                                        │
+///     LayersCore (beat, chant) ─┴→ music bus → hall reverb ────────┼─→ main mixer → limiter → output
+///     recorded guide voice (AVAudioPlayerNode) ────────────────────┘
 ///
 /// Tones, noise and music are generated on the device in real time; the only audio files
 /// are the bundled voice recordings. Nothing uses the network.
@@ -13,6 +14,8 @@ final class SoundEngine {
     private let engine = AVAudioEngine()
     private var core: SynthCore?
     private var music: MusicCore?
+    private var layers: LayersCore?
+    private let musicBus = AVAudioMixerNode()
     private let reverb = AVAudioUnitReverb()
     private let voicePlayer = AVAudioPlayerNode()
     private var voiceFormat: AVAudioFormat?
@@ -54,11 +57,18 @@ final class SoundEngine {
         let musicNode = music.makeSourceNode(format: format)
         reverb.loadFactoryPreset(.largeHall2)
         reverb.wetDryMix = 45
+        let layers = LayersCore(sampleRate: sampleRate)
+        let layersNode = layers.makeSourceNode(format: format)
         engine.attach(musicNode)
+        engine.attach(layersNode)
+        engine.attach(musicBus)
         engine.attach(reverb)
-        engine.connect(musicNode, to: reverb, format: format)
+        engine.connect(musicNode, to: musicBus, format: format)
+        engine.connect(layersNode, to: musicBus, format: format)
+        engine.connect(musicBus, to: reverb, format: format)
         engine.connect(reverb, to: engine.mainMixerNode, format: format)
         self.music = music
+        self.layers = layers
 
         let voiceFormat = AVAudioFormat(standardFormatWithSampleRate: VoiceCatalog.sampleRate, channels: 1)
         engine.attach(voicePlayer)
@@ -121,6 +131,21 @@ final class SoundEngine {
 
     func setMusicLevel(_ level: Double) {
         music?.setLevel(Float(level))
+    }
+
+    /// Beat and chant layers. Builds the chant voices for the key the first time it's used.
+    func setLayers(rhythm: RhythmStyle, chant: ChantStyle, rootMidi: Int32,
+                   rhythmLevel: Double, chantLevel: Double, heartbeatBPM: Double) {
+        guard let layers else { return }
+        if chant != .off { layers.prepare(rootMidi: rootMidi) }
+        layers.setStyles(rhythm: rhythm, chant: chant)
+        layers.setLevels(rhythm: Float(rhythmLevel), chant: Float(chantLevel))
+        layers.setHeartbeat(bpm: Float(heartbeatBPM))
+    }
+
+    func setLayersBreath(level: Double?, exhaleCount: Int, exhaleSeconds: Double) {
+        layers?.setBreath(level: level.map { Float($0) }, exhaleCount: Int32(truncatingIfNeeded: exhaleCount),
+                          exhaleSeconds: Float(exhaleSeconds))
     }
 
     // MARK: Recorded voice

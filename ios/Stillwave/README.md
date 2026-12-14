@@ -24,8 +24,12 @@ supports (see [SCIENCE.md](SCIENCE.md)) and **it never strobes**.
   Melodic (chords with a sparse, gentle melody) and Trance drum (a soft ~4 beats-per-second
   frame-drum pulse, not offered for Sleep). It never loops, sits in a hall reverb, ducks
   under the voice and follows the research profile of sleep music.
+* **Beat and chant layers:** a beat (slowing Heartbeat, slow Tribal groove or ~4/s Shamanic
+  drum) and a wordless chant (women's Choir or a Mongolian-style Throat drone with
+  overtone whistle) sung on each out-breath. Each mode has research-based defaults; see
+  SCIENCE.md §14.
 * **Adjustable duration** (1–180 min), breathing pace, sound mix and fade-out length.
-* **Generated audio:** binaural beats (carrier 120–400 Hz, beat 1–30 Hz) and white, pink
+* **Generated audio:** binaural beats (carrier 120–400 Hz, beat 1–40 Hz, with band presets and a glide-in from 10 Hz) and white, pink
   and brown noise, mixed in real time. The bed ducks under the voice, and a soft synthesised
   bell can open and close sessions.
 * **Gentle light (optional):** a breathing screen glow, or the rear flashlight as a

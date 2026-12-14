@@ -177,6 +177,22 @@ struct SessionSetupView: View {
                 LabeledSlider(title: "Music level", value: $config.musicLevel,
                               valueText: "\(Int(config.musicLevel * 100))%")
             }
+            Divider().overlay(Theme.stroke)
+            Text("Beat").font(Theme.body(15)).foregroundStyle(Theme.primaryText)
+            ChipRow(options: mode.rhythmStyles, selection: $config.rhythm, tint: mode.tint) { $0.title }
+            Text(config.rhythm.detail).font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+            if config.rhythm != .off {
+                LabeledSlider(title: "Beat level", value: $config.rhythmLevel,
+                              valueText: "\(Int(config.rhythmLevel * 100))%")
+            }
+            Divider().overlay(Theme.stroke)
+            Text("Chant").font(Theme.body(15)).foregroundStyle(Theme.primaryText)
+            ChipRow(options: ChantStyle.allCases, selection: $config.chant, tint: mode.tint) { $0.title }
+            Text(config.chant.detail).font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+            if config.chant != .off {
+                LabeledSlider(title: "Chant level", value: $config.chantLevel,
+                              valueText: "\(Int(config.chantLevel * 100))%")
+            }
         }
     }
 
@@ -231,8 +247,20 @@ struct SessionSetupView: View {
                 }
             }
             if config.binauralEnabled {
-                LabeledSlider(title: "Beat frequency", value: $config.beatHz, range: 1...30, step: 0.5,
+                ChipRow(options: BeatBand.presets.map { $0.hz }, selection: $config.beatHz, tint: mode.tint) { hz in
+                    BeatBand.presets.first { $0.hz == hz }?.name ?? ""
+                }
+                LabeledSlider(title: "Beat frequency", value: $config.beatHz, range: 1...40, step: 0.5,
                               valueText: String(format: "%.1f Hz · %@", config.beatHz, BeatBand.name(for: config.beatHz)))
+                Text(BeatBand.note(for: config.beatHz))
+                    .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+                Toggle(isOn: $config.beatGlide) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Glide in").font(Theme.body(15)).foregroundStyle(Theme.primaryText)
+                        Text("Starts at a relaxed 10 Hz and moves slowly to your setting over the first third of the session (up to 10 min).")
+                            .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+                    }
+                }
                 LabeledSlider(title: "Carrier tone", value: $config.carrierHz, range: 120...400, step: 5,
                               valueText: "\(Int(config.carrierHz)) Hz")
                 LabeledSlider(title: "Tone level", value: $config.toneLevel,
@@ -402,6 +430,32 @@ struct PhotosensitivityWarningView: View {
         HStack(alignment: .top, spacing: 10) {
             Circle().fill(Theme.warning).frame(width: 5, height: 5).padding(.top, 7)
             Text(text).font(Theme.body(15)).foregroundStyle(Theme.primaryText)
+        }
+    }
+}
+
+/// A horizontal row of capsule chips for picking one option.
+struct ChipRow<Option: Hashable>: View {
+    let options: [Option]
+    @Binding var selection: Option
+    let tint: Color
+    let title: (Option) -> String
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(options, id: \.self) { option in
+                    Button { selection = option } label: {
+                        Text(title(option))
+                            .font(Theme.label(14))
+                            .padding(.vertical, 10)
+                            .padding(.horizontal, 14)
+                            .background(Capsule().fill(selection == option ? tint.opacity(0.85) : Theme.surfaceStrong))
+                            .foregroundStyle(selection == option ? Color.black.opacity(0.85) : Theme.primaryText)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
     }
 }

@@ -168,7 +168,7 @@ final class SessionController {
         }
         engine.set(.bell, 0.6)
         engine.setMusicLevel(0)
-        applyMix(gainRamp: 0)
+        applyMix(gainRamp: 0, at: 0)
 
         UIApplication.shared.isIdleTimerDisabled = configuration.light != .off
         updateHeadphones()
@@ -315,7 +315,7 @@ final class SessionController {
 
         let fadeIn = min(1, t / Self.fadeInSeconds)
         let resumeRamp = segmentStart.map { min(1, (now - $0) / Self.resumeRampSeconds) } ?? 1
-        applyMix(gainRamp: min(fadeIn, resumeRamp) * audioFade(at: t))
+        applyMix(gainRamp: min(fadeIn, resumeRamp) * audioFade(at: t), at: t)
 
         updateBreathSync(at: t)
         processCues(at: t)
@@ -324,11 +324,11 @@ final class SessionController {
         updateNowPlaying(force: false)
     }
 
-    private func applyMix(gainRamp: Double) {
+    private func applyMix(gainRamp: Double, at t: TimeInterval) {
         engine.set(.master, masterVolume * gainRamp)
         engine.set(.tone, config.binauralEnabled ? config.toneLevel : 0)
         engine.set(.carrier, config.carrierHz)
-        engine.set(.beat, config.beatHz)
+        engine.set(.beat, config.beat(at: t))
         engine.set(.white, config.noise == .white ? config.noiseLevel : 0)
         engine.set(.pink, config.noise == .pink ? config.noiseLevel : 0)
         engine.set(.brown, config.noise == .brown ? config.noiseLevel : 0)
@@ -336,6 +336,14 @@ final class SessionController {
         engine.setMusic(style: config.music, rootMidi: config.mode.musicRootMidi, calm: config.mode == .sleep)
         let musicDuck = voiceSpeaking ? 0.7 : 1
         engine.setMusicLevel(config.music == .off ? 0 : config.musicLevel * masterVolume * gainRamp * musicDuck)
+
+        // Beat and chant. The heartbeat slows from 62 to 52 bpm across the session;
+        // the chant steps well back while the guide speaks (wordless, but still a voice).
+        let progress = min(1, t / max(1, config.duration))
+        engine.setLayers(rhythm: config.rhythm, chant: config.chant, rootMidi: config.mode.musicRootMidi,
+                         rhythmLevel: config.rhythmLevel * masterVolume * gainRamp * (voiceSpeaking ? 0.8 : 1),
+                         chantLevel: config.chantLevel * masterVolume * gainRamp * (voiceSpeaking ? 0.45 : 1),
+                         heartbeatBPM: 62 - 10 * progress)
     }
 
     // MARK: Breath sync
@@ -348,6 +356,7 @@ final class SessionController {
         if exhaling && !wasExhaling { exhaleCount &+= 1 }
         wasExhaling = exhaling
         engine.setMusicBreath(level: state.level, exhaleCount: exhaleCount)
+        engine.setLayersBreath(level: state.level, exhaleCount: exhaleCount, exhaleSeconds: config.breath.exhale)
     }
 
     // MARK: Guidance

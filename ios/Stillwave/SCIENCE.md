@@ -160,8 +160,10 @@ effects are bounded by `LightSafety`:
 * Human studies are small pilots. Reviews (2022–2026) describe 40 Hz stimulation as
   feasible and well tolerated, with efficacy unconfirmed pending large RCTs.
 
-**Design impact.** Not implemented. 40 Hz flicker is also inside the photosensitive band.
-The beat-frequency slider stops at 30 Hz.
+**Design impact.** No 40 Hz *light*: flicker at that rate is inside the photosensitive
+band. A 40 Hz *binaural beat* (sound only) is offered as the "Gamma 40" preset for
+people who want it, with a note that results for attention are mixed and that it is not a
+treatment for anything.
 
 ## 9. Hearing safety
 
@@ -240,6 +242,42 @@ sessions, by a short cognitive-shuffle sequence. Both are presented as gentle
 techniques, not treatments.
 
 ---
+
+## 14. Beat, chant and beat-frequency choices
+
+**Rhythm.** Tempo drives arousal: faster music raises breathing rate, heart rate and blood
+pressure, slow music lowers them, and the pauses between pieces relax most (Bernardi
+et al. 2006). Steady ~4 Hz drumming supports absorption in trained practitioners (§12).
+So each mode gets a beat that fits its goal:
+
+| Mode | Beat | Chant | Why |
+|---|---|---|---|
+| Sleep | Heartbeat, slowing 62 → 52 bpm, soft | Choir, soft | Slow, predictable, low-pitched; no activating pulse |
+| Deep relaxation | Heartbeat | Throat drone | Very low, steady sound; nothing to follow |
+| Meditate | Shamanic, ~3.9/s | Throat drone | The rhythm used in the trance study; open-eyed absorption |
+| Stress relief | Slow tribal, 66 bpm | Choir | Grounding groove below resting heart rate |
+| Focus | Slow tribal, quiet | Off | Vocal sound competes with thinking |
+
+The shamanic drum is hidden for Sleep. Every layer can be changed or turned off.
+
+**Chant.** Lyrics and background speech reliably hurt reading and verbal work, while
+instrumental music has close to no effect on average. So the chants have **no words**: a
+women's choir on open vowels, and a deep throat-singing-style drone with a whistled
+overtone melody. Phrases are sung on the out-breath, so the voice itself paces the breath,
+and every fourth breath is left silent. Chanting "Om" lowered anxiety in small studies;
+throat singing itself has not been studied for relaxation, so it is offered as an
+experience, not a method. The chant drops well back whenever the guide speaks.
+
+**Beat frequencies.** Presets cover each band (Delta 2, Theta 6, Alpha 10, Beta 16,
+Gamma 40 Hz), and each shows a one-line, honest note on its evidence. Meta-analysis finds
+a small-to-moderate effect of binaural beats on anxiety (Garcia-Argibay et al. 2019), but
+reviews do not support the idea that they "entrain" brainwaves (Ingendoh et al. 2023).
+A 2024 study found delta beats that *descend* over time helped people fall asleep faster
+than a sham tone, so by default the beat **glides** from a relaxed 10 Hz to the chosen
+value over the first third of the session (at most 10 minutes). Carriers stay low
+(170–240 Hz): beats are hard to hear above about 1,000 Hz (Licklider et al. 1950) and low
+tones are more comfortable. "Solfeggio" frequencies such as 432 or 528 Hz have no
+scientific support and are not offered.
 
 ## References
 

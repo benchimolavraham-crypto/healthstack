@@ -254,13 +254,29 @@ struct MixerSheet: View {
                     LabeledSlider(title: "Music level", value: $session.config.musicLevel,
                                   valueText: "\(Int(session.config.musicLevel * 100))%")
                 }
+                Picker("Beat", selection: $session.config.rhythm) {
+                    ForEach(session.config.mode.rhythmStyles) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                if session.config.rhythm != .off {
+                    LabeledSlider(title: "Beat level", value: $session.config.rhythmLevel,
+                                  valueText: "\(Int(session.config.rhythmLevel * 100))%")
+                }
+                Picker("Chant", selection: $session.config.chant) {
+                    ForEach(ChantStyle.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                if session.config.chant != .off {
+                    LabeledSlider(title: "Chant level", value: $session.config.chantLevel,
+                                  valueText: "\(Int(session.config.chantLevel * 100))%")
+                }
                 Toggle("Binaural beats", isOn: $session.config.binauralEnabled)
                     .font(Theme.body(15))
                 if session.config.binauralEnabled {
                     LabeledSlider(title: "Tone level", value: $session.config.toneLevel,
                                   valueText: "\(Int(session.config.toneLevel * 100))%")
-                    LabeledSlider(title: "Beat frequency", value: $session.config.beatHz, range: 1...30, step: 0.5,
-                                  valueText: String(format: "%.1f Hz", session.config.beatHz))
+                    LabeledSlider(title: "Beat frequency", value: $session.config.beatHz, range: 1...40, step: 0.5,
+                                  valueText: String(format: "%.1f Hz · %@", session.config.beatHz, BeatBand.name(for: session.config.beatHz)))
                     LabeledSlider(title: "Carrier tone", value: $session.config.carrierHz, range: 120...400, step: 5,
                                   valueText: "\(Int(session.config.carrierHz)) Hz")
                 }
