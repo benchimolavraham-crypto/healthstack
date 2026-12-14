@@ -217,17 +217,17 @@ subscriptions and hides it once it has been used.
   under **StoreKit Configuration**.
 * **Your own phone:** Debug builds have an **Owner unlock** switch under Settings ›
   Premium. It is compiled out of Release builds.
-* **Ads:** ads are switched off until three things exist. You need the Google Mobile Ads
-  package (File › Add Package Dependencies ›
-  `https://github.com/googleads/swift-package-manager-google-mobile-ads`), plus
-  `GADApplicationIdentifier` plus the ad unit IDs `StillwaveAdUnitID` (banner),
-  `StillwaveRewardedUnitID` (rewarded video) and `StillwaveInterstitialUnitID` in
-  `Info.plist`, from your AdMob account. Each kind switches on when its ID is present:
-  a banner on Home and the session summary, opt-in rewarded videos for credits, and a
-  muted full-screen ad after at most one in three finished sessions (never after Sleep).
-  Ads never show during a session and are always non-personalised.
-  Before you ship ads, update `legal/PRIVACY.md` (then run `tools/legal_source.py`) and the
-  App Store privacy label, and add Google's consent form (UMP) for the EEA and UK.
+* **Ads:** the Google Mobile Ads package is linked and set up with Google's public **test**
+  IDs, so test builds show "Test Ad" placeholders and earn nothing. To earn money, create
+  an AdMob app with three ad units (banner, rewarded, interstitial) and put your IDs in
+  the target's build settings `STILLWAVE_ADMOB_APP_ID`, `STILLWAVE_ADMOB_BANNER`,
+  `STILLWAVE_ADMOB_REWARDED` and `STILLWAVE_ADMOB_INTERSTITIAL` (Release at least). Each
+  kind turns off if its ID is empty. Where ads show: a banner on Home and the session
+  summary, opt-in rewarded videos for credits, and a muted full-screen ad after at most
+  one in three finished sessions (never after Sleep). Never during a session; always
+  non-personalised. Before the public launch, update `legal/PRIVACY.md` (then run
+  `tools/legal_source.py`) and the App Store privacy label for ads, add the full Google
+  SKAdNetwork list to `Info.plist`, and add Google's consent form (UMP) for the EEA and UK.
 
 ### Privacy
 

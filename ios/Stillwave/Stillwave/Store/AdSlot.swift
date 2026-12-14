@@ -11,12 +11,12 @@ import GoogleMobileAds
 ///    never after Sleep, and only once the summary is closed.
 /// Ads never show during a session or to Premium or day-pass users.
 ///
-/// The Google Mobile Ads SDK is not linked yet. Ads switch on only when:
-///  1. the GoogleMobileAds Swift package is added to the project, and
-///  2. Info.plist has `GADApplicationIdentifier` (your AdMob app ID) plus the ad unit IDs
-///     `StillwaveAdUnitID` (banner), `StillwaveRewardedUnitID` and `StillwaveInterstitialUnitID`.
-/// Until then no ad code runs. Debug builds without the SDK show a 5-second test ad
-/// instead of a rewarded video, so the credit system can be tried on your own phone.
+/// The Google Mobile Ads Swift package is linked. The AdMob IDs come from build settings
+/// (STILLWAVE_ADMOB_APP_ID, _BANNER, _REWARDED, _INTERSTITIAL) through Info.plist. They are
+/// Google's public TEST IDs for now, which show "Test Ad" placeholders and earn nothing;
+/// replace them with your own AdMob IDs before release. Each ad kind switches off when its
+/// ID is empty. If the package is ever removed, Debug builds fall back to a 5-second
+/// test ad so the credit system can still be tried.
 /// Before enabling ads, update legal/PRIVACY.md (ad SDKs collect device data) and the
 /// App Store privacy label, and add Google's consent form (UMP) for the EEA/UK.
 struct AdSlot: View {
@@ -33,7 +33,9 @@ struct AdSlot: View {
 
 enum AdsConfiguration {
     private static func string(_ key: String) -> String? {
-        Bundle.main.object(forInfoDictionaryKey: key) as? String
+        guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String,
+              !value.isEmpty, !value.hasPrefix("$(") else { return nil }
+        return value
     }
 
     static var bannerUnitID: String? { string("StillwaveAdUnitID") }

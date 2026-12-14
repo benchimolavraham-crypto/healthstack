@@ -8,6 +8,21 @@
 	</array>
 	<key>UIUserInterfaceStyle</key>
 	<string>Dark</string>
+	<key>GADApplicationIdentifier</key>
+	<string>$(STILLWAVE_ADMOB_APP_ID)</string>
+	<key>StillwaveAdUnitID</key>
+	<string>$(STILLWAVE_ADMOB_BANNER)</string>
+	<key>StillwaveRewardedUnitID</key>
+	<string>$(STILLWAVE_ADMOB_REWARDED)</string>
+	<key>StillwaveInterstitialUnitID</key>
+	<string>$(STILLWAVE_ADMOB_INTERSTITIAL)</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>
