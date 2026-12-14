@@ -30,6 +30,7 @@ struct HomeView: View {
                     }
                     if !model.store.isPremium {
                         premiumCard
+                        if model.ads.rewardedAvailable { CreditsCard() }
                     }
                     AdSlot()
                 }

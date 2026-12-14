@@ -43,7 +43,7 @@ struct SettingsView: View {
         }
         .onChange(of: guideVoice) { old, new in
             // Premium voices need Premium: show the paywall and keep the previous voice.
-            if let voice = GuideVoiceChoice(storedValue: new).naturalVoice, voice.isPremium, !model.store.isPremium {
+            if let voice = GuideVoiceChoice(storedValue: new).naturalVoice, voice.isPremium, !model.hasPremiumAccess {
                 guideVoice = old
                 showPaywall = true
             }
@@ -61,7 +61,14 @@ struct SettingsView: View {
                 Button("Get Premium: no ads, every voice") { showPaywall = true }
             }
             Button("Restore purchases") { Task { await model.store.restore() } }
+            if !model.store.isPremium {
+                LabeledContent("Credits", value: "\(model.rewards.credits)")
+                if model.rewards.passActive, let expiry = model.rewards.passExpiry {
+                    LabeledContent("Day pass until", value: expiry.formatted(date: .abbreviated, time: .shortened))
+                }
+            }
             #if DEBUG
+            Button("Add 3 test credits") { model.rewards.debugAddCredits(3) }
             Toggle("Owner unlock (personal builds only)", isOn: Binding(
                 get: { UserDefaults.standard.bool(forKey: Store.ownerUnlockKey) },
                 set: { model.store.setOwnerUnlock($0) }
@@ -85,7 +92,7 @@ struct SettingsView: View {
             if !VoiceCatalog.voices.isEmpty {
                 Picker("Guide", selection: $guideVoice) {
                     ForEach(VoiceCatalog.voices) { voice in
-                        Text("\(voice.name) · \(voice.detail)\(voice.isPremium && !model.store.isPremium ? " · Premium" : "")")
+                        Text("\(voice.name) · \(voice.detail)\(voice.isPremium && !model.hasPremiumAccess ? " · Premium" : "")")
                             .tag(GuideVoiceChoice.natural(voice.key).storedValue)
                     }
                     Text("iPhone voice").tag(GuideVoiceChoice.system.storedValue)

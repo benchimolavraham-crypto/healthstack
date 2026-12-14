@@ -8,6 +8,8 @@ struct SessionSetupView: View {
     @Environment(AppModel.self) private var model
     @State private var config: SessionConfiguration
     @State private var showPhotosensitivityWarning = false
+    @State private var showUnlock = false
+    @State private var beginAfterUnlock = false
 
     init(mode: SessionMode, onBegin: @escaping (SessionConfiguration) -> Void) {
         self.mode = mode
@@ -29,7 +31,7 @@ struct SessionSetupView: View {
                     breathCard
                     lightCard
                     fadeCard
-                    Button("Begin") { begin() }
+                    Button("Begin") { tryBegin() }
                         .buttonStyle(PrimaryButtonStyle(tint: mode.tint))
                         .padding(.top, 6)
                     Button("Restore defaults") { config = .defaults(for: mode) }
@@ -52,6 +54,16 @@ struct SessionSetupView: View {
                 }
             }
         }
+        .sheet(isPresented: $showUnlock, onDismiss: {
+            if beginAfterUnlock { beginAfterUnlock = false; begin() }
+        }) {
+            LongSessionUnlockView(minutes: config.minutes, tint: mode.tint) { unlocked in
+                if !unlocked { config.minutes = Rewards.freeMinuteLimit }
+                beginAfterUnlock = true
+            }
+            .environment(model)
+            .preferredColorScheme(.dark)
+        }
         .sheet(isPresented: $showPhotosensitivityWarning) {
             PhotosensitivityWarningView(
                 onAccept: {
@@ -64,6 +76,15 @@ struct SessionSetupView: View {
                 }
             )
         }
+    }
+
+    /// Free sessions longer than the limit need a credit, a day pass or Premium.
+    private var needsUnlock: Bool {
+        config.minutes > Rewards.freeMinuteLimit && !model.hasPremiumAccess
+    }
+
+    private func tryBegin() {
+        if needsUnlock { showUnlock = true } else { begin() }
     }
 
     private func begin() {
@@ -153,7 +174,12 @@ struct SessionSetupView: View {
                 HStack(spacing: 8) {
                     ForEach(mode.durationOptions, id: \.self) { minutes in
                         Button { config.minutes = minutes } label: {
-                            Text("\(minutes)")
+                            HStack(spacing: 3) {
+                                if minutes > Rewards.freeMinuteLimit && !model.hasPremiumAccess {
+                                    Image(systemName: "lock.fill").font(.system(size: 9))
+                                }
+                                Text("\(minutes)")
+                            }
                                 .font(Theme.label(14))
                                 .frame(minWidth: 44)
                                 .padding(.vertical, 10)
@@ -167,6 +193,12 @@ struct SessionSetupView: View {
             }
             Stepper(value: $config.minutes, in: 1...180) {
                 Text("Fine-tune").font(Theme.body(14)).foregroundStyle(Theme.secondaryText)
+            }
+            if !model.hasPremiumAccess {
+                Text(model.ads.rewardedAvailable
+                     ? "Free sessions are up to \(Rewards.freeMinuteLimit) min. Longer ones use a credit from a short video, or come with Premium."
+                     : "Free sessions are up to \(Rewards.freeMinuteLimit) min. Longer ones come with Premium.")
+                    .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
             }
         }
     }

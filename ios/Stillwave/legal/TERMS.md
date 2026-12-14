@@ -75,6 +75,8 @@ Nothing in these Terms excludes or limits any liability or right that cannot be 
 - Subscriptions renew automatically until cancelled. You can cancel at least 24 hours before renewal in your Apple ID settings. A free trial converts into a paid subscription unless you cancel before it ends.
 - A "lifetime" purchase means access for as long as we make the App available and it is compatible with your device. It is not a promise that the App will be supported or updated forever.
 - Refunds are handled by Apple under its policies.
+- Credits and day passes earned by watching optional ads are a free promotional feature. They have no cash value, cannot be bought, sold, transferred or refunded, are stored only on your device (so they are lost if you delete the App), and we may change their limits or end the feature at any time.
+- Ads in the free version are provided by third-party ad networks. We do not control or endorse what they advertise.
 
 ## 12. Licence, content and acceptable use
 

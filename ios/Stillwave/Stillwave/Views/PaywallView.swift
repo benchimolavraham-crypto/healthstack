@@ -33,6 +33,7 @@ struct PaywallView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         perk("nosign", "No ads, ever")
                         perk("waveform", "Every guide voice, including premium natural voices")
+                        perk("moon.stars", "Sessions of any length, up to 3 hours")
                         perk("lock.shield", "Still private: no account, nothing leaves your iPhone")
                         perk("heart", "Supports an independent app")
                     }

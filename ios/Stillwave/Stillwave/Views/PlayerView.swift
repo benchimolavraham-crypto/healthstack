@@ -82,6 +82,7 @@ struct PlayerView: View {
             } else {
                 SessionSummaryView(phase: session.phase, seconds: session.finalSeconds, mode: mode) {
                     session.dismiss()
+                    showBetweenSessionsAd(after: mode)
                 }
             }
         }
@@ -98,6 +99,18 @@ struct PlayerView: View {
     }
 
     /// Fixed-height area under the clock, so the layout doesn't jump when guidance appears.
+    /// An occasional muted ad once the summary closes: free users only, never after Sleep,
+    /// at most one every three sessions, and only after the player has gone.
+    private func showBetweenSessionsAd(after mode: SessionMode) {
+        guard !model.hasPremiumAccess, mode != .sleep, AdsConfiguration.interstitialEnabled,
+              model.rewards.noteSessionFinished() else { return }
+        let ads = model.ads
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(900))
+            ads.showInterstitialIfReady()
+        }
+    }
+
     private func captionArea(session: SessionController) -> some View {
         ZStack {
             if showCaptions, let caption = session.caption {

@@ -205,6 +205,12 @@ Both subscriptions go in one subscription group called "Stillwave Premium". Give
 per group, and none on one-time purchases, so the paywall offers the trial on the
 subscriptions and hides it once it has been used.
 
+* **Free tier and credits:** free sessions run up to 30 minutes, with every mode, sound
+  and safety feature. Watching an optional rewarded video earns a credit (up to 6 a day,
+  10 banked). One credit unlocks one longer session; 3 credits buy a 24-hour day pass
+  (no ads, every voice, any length). New users start with one credit. Limits live in
+  `Store/Rewards.swift`. Debug builds without the ad SDK show a 5-second test ad, and
+  Settings has "Add 3 test credits".
 * **Testing purchases in Xcode:** the scheme uses `Stillwave.storekit`, so the paywall works
   in the simulator and on your phone with fake purchases. If the paywall shows no prices,
   open **Product › Scheme › Edit Scheme › Run › Options** and pick `Stillwave.storekit`
@@ -214,9 +220,12 @@ subscriptions and hides it once it has been used.
 * **Ads:** ads are switched off until three things exist. You need the Google Mobile Ads
   package (File › Add Package Dependencies ›
   `https://github.com/googleads/swift-package-manager-google-mobile-ads`), plus
-  `GADApplicationIdentifier` and `StillwaveAdUnitID` in `Info.plist` from your AdMob account.
-  With all three in place, a banner shows on the Home screen and the session summary.
-  Ads never show during a session, never play sound and are always non-personalised.
+  `GADApplicationIdentifier` plus the ad unit IDs `StillwaveAdUnitID` (banner),
+  `StillwaveRewardedUnitID` (rewarded video) and `StillwaveInterstitialUnitID` in
+  `Info.plist`, from your AdMob account. Each kind switches on when its ID is present:
+  a banner on Home and the session summary, opt-in rewarded videos for credits, and a
+  muted full-screen ad after at most one in three finished sessions (never after Sleep).
+  Ads never show during a session and are always non-personalised.
   Before you ship ads, update `legal/PRIVACY.md` (then run `tools/legal_source.py`) and the
   App Store privacy label, and add Google's consent form (UMP) for the EEA and UK.
 

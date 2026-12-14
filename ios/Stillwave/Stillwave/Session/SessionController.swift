@@ -494,7 +494,7 @@ final class SessionController {
         voice.rateMultiplier = Float(speechRate)
         voice.voiceIdentifier = UserDefaults.standard.string(forKey: Prefs.voiceIdentifier)
         naturalVoice = GuideVoiceChoice(storedValue: UserDefaults.standard.string(forKey: Prefs.guideVoice))
-            .usableVoice(premiumActive: UserDefaults.standard.bool(forKey: Store.premiumCacheKey))
+            .usableVoice(premiumActive: UserDefaults.standard.bool(forKey: Store.premiumCacheKey) || Rewards.passActiveNow())
     }
 
     // MARK: System notifications

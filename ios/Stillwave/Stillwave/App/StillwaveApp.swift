@@ -27,6 +27,11 @@ final class AppModel {
     let history: SessionHistory
     let session: SessionController
     let store: Store
+    let rewards: Rewards
+    let ads: FullScreenAds
+
+    /// Premium features are open: a purchase or subscription, or an active day pass.
+    var hasPremiumAccess: Bool { store.isPremium || rewards.passActive }
 
     init() {
         let safety = SafetyMonitor()
@@ -35,6 +40,8 @@ final class AppModel {
         self.history = history
         self.session = SessionController(safety: safety, history: history)
         self.store = Store()
+        self.rewards = Rewards()
+        self.ads = FullScreenAds()
         safety.start()
     }
 }

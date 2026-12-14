@@ -4,6 +4,7 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @AppStorage(Prefs.onboardingComplete) private var onboardingComplete = false
     @AppStorage(SafetyScreening.versionKey) private var safetyVersion = 0
+    @State private var screenshotUnlock = false
 
     var body: some View {
         let session = model.session
@@ -33,7 +34,15 @@ struct RootView: View {
                 config.light = .screen
                 model.session.start(config)
             }
+            if ProcessInfo.processInfo.arguments.contains("-screenshotUnlock") {
+                screenshotUnlock = true
+            }
             #endif
+        }
+        .sheet(isPresented: $screenshotUnlock) {
+            LongSessionUnlockView(minutes: 60, tint: SessionMode.sleep.tint) { _ in }
+                .environment(model)
+                .preferredColorScheme(.dark)
         }
     }
 }
