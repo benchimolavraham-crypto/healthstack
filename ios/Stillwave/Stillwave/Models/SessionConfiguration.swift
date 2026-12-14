@@ -17,6 +17,9 @@ struct SessionConfiguration: Codable, Equatable {
     var breath: BreathPattern
     var music: MusicStyle
     var musicLevel: Double
+    /// Set for one session when a free user spends a credit: any length, any voice.
+    /// Never restored from disk.
+    var premiumUnlocked: Bool?
 
     static func defaults(for mode: SessionMode) -> SessionConfiguration {
         SessionConfiguration(
@@ -55,6 +58,7 @@ struct SessionConfiguration: Codable, Equatable {
         // Never restore the flashlight automatically; it must be chosen deliberately each time.
         if config.light == .flashlight { config.light = .off }
         if !mode.musicStyles.contains(config.music) { config.music = mode.defaultMusic }
+        config.premiumUnlocked = nil
         return config
     }
 

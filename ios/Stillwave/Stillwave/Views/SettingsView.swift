@@ -42,8 +42,9 @@ struct SettingsView: View {
             PaywallView().environment(model).preferredColorScheme(.dark)
         }
         .onChange(of: guideVoice) { old, new in
-            // Premium voices need Premium: show the paywall and keep the previous voice.
-            if let voice = GuideVoiceChoice(storedValue: new).naturalVoice, voice.isPremium, !model.hasPremiumAccess {
+            // Premium voices need Premium, or a credit per session where rewarded videos exist.
+            if let voice = GuideVoiceChoice(storedValue: new).naturalVoice, voice.isPremium,
+               !model.hasPremiumAccess, !model.ads.rewardedAvailable {
                 guideVoice = old
                 showPaywall = true
             }
@@ -96,6 +97,10 @@ struct SettingsView: View {
                             .tag(GuideVoiceChoice.natural(voice.key).storedValue)
                     }
                     Text("iPhone voice").tag(GuideVoiceChoice.system.storedValue)
+                }
+                if let voice = GuideVoiceChoice(storedValue: guideVoice).naturalVoice, voice.isPremium, !model.hasPremiumAccess {
+                    Text("\(voice.name) is a Premium voice. Each session with \(voice.name) uses one credit, or get Premium for every session.")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
             }
             if usesSystemVoice {

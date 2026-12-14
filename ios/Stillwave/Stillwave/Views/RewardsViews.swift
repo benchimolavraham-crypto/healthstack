@@ -18,7 +18,7 @@ struct CreditsCard: View {
                       systemImage: "sparkles")
                     .font(Theme.body(14)).foregroundStyle(Theme.accent)
             }
-            Text("Watch a short video to earn a credit. One credit unlocks a session longer than \(Rewards.freeMinuteLimit) minutes. \(Rewards.passCost) credits unlock everything, with no ads, for \(Rewards.passHours) hours.")
+            Text("Watch a short video to earn a credit. One credit unlocks a full Premium session: any length, any voice. \(Rewards.passCost) credits unlock everything, with no ads, for \(Rewards.passHours) hours.")
                 .font(Theme.body(13)).foregroundStyle(Theme.secondaryText)
             HStack(spacing: 10) {
                 if model.ads.rewardedAvailable {
@@ -56,9 +56,13 @@ struct CreditsCard: View {
     }
 }
 
-/// Shown when a free user picks a session longer than the free limit.
+/// Shown when a free user picks a session longer than the free limit, or a Premium voice.
+/// One credit unlocks the whole session: any length and any voice.
 struct LongSessionUnlockView: View {
-    let minutes: Int
+    /// Set when the session is longer than the free limit.
+    let minutes: Int?
+    /// Set when the chosen guide is a Premium voice.
+    let voiceName: String?
     let tint: Color
     /// Called with true when the session was unlocked, false to shorten it to the free limit.
     let onChoice: (Bool) -> Void
@@ -75,9 +79,8 @@ struct LongSessionUnlockView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("A longer session").font(Theme.display(30)).foregroundStyle(Theme.primaryText)
-                        Text("Free sessions are up to \(Rewards.freeMinuteLimit) minutes. Unlock this \(minutes)-minute session one of these ways.")
-                            .font(Theme.body(15)).foregroundStyle(Theme.secondaryText)
+                        Text("Unlock this session").font(Theme.display(30)).foregroundStyle(Theme.primaryText)
+                        Text(reason).font(Theme.body(15)).foregroundStyle(Theme.secondaryText)
                     }
                     HStack {
                         Text("Your credits").font(Theme.body(14)).foregroundStyle(Theme.secondaryText)
@@ -98,7 +101,7 @@ struct LongSessionUnlockView: View {
                     }
                     Button(model.store.trialEligible ? "Try Premium free for 7 days" : "Get Premium") { showPaywall = true }
                         .buttonStyle(GhostButtonStyle())
-                    Button("Do \(Rewards.freeMinuteLimit) minutes instead") { choose(false) }
+                    Button(freeTitle) { choose(false) }
                         .font(Theme.body(14)).foregroundStyle(Theme.secondaryText)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 4)
@@ -119,6 +122,27 @@ struct LongSessionUnlockView: View {
             if model.hasPremiumAccess { choose(true) }
         }) {
             PaywallView().environment(model).preferredColorScheme(.dark)
+        }
+    }
+
+    private var reason: String {
+        switch (minutes, voiceName) {
+        case let (m?, v?):
+            return "This \(m)-minute session with \(v) uses Premium: free sessions are up to \(Rewards.freeMinuteLimit) minutes with a free voice. One credit unlocks it."
+        case let (m?, nil):
+            return "Free sessions are up to \(Rewards.freeMinuteLimit) minutes. One credit unlocks this \(m)-minute session."
+        case let (nil, v?):
+            return "\(v) is a Premium voice. One credit lets you hear \(v) for this whole session."
+        default:
+            return "One credit unlocks this session."
+        }
+    }
+
+    private var freeTitle: String {
+        switch (minutes, voiceName) {
+        case (_?, _?): return "Do \(Rewards.freeMinuteLimit) minutes with a free voice"
+        case (_?, nil): return "Do \(Rewards.freeMinuteLimit) minutes instead"
+        default: return "Use a free voice this time"
         }
     }
 

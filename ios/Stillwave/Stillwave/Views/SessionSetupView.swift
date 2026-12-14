@@ -9,7 +9,7 @@ struct SessionSetupView: View {
     @State private var config: SessionConfiguration
     @State private var showPhotosensitivityWarning = false
     @State private var showUnlock = false
-    @State private var beginAfterUnlock = false
+    @State private var beginAfterUnlock: Bool?
 
     init(mode: SessionMode, onBegin: @escaping (SessionConfiguration) -> Void) {
         self.mode = mode
@@ -55,11 +55,16 @@ struct SessionSetupView: View {
             }
         }
         .sheet(isPresented: $showUnlock, onDismiss: {
-            if beginAfterUnlock { beginAfterUnlock = false; begin() }
+            guard let unlocked = beginAfterUnlock else { return }
+            beginAfterUnlock = nil
+            begin(unlocked: unlocked)
         }) {
-            LongSessionUnlockView(minutes: config.minutes, tint: mode.tint) { unlocked in
-                if !unlocked { config.minutes = Rewards.freeMinuteLimit }
-                beginAfterUnlock = true
+            LongSessionUnlockView(minutes: needsLongUnlock ? config.minutes : nil,
+                                  voiceName: premiumVoice?.name,
+                                  tint: mode.tint) { unlocked in
+                // Declined: a free session (free length; the free voice plays automatically).
+                if !unlocked { config.minutes = min(config.minutes, Rewards.freeMinuteLimit) }
+                beginAfterUnlock = unlocked
             }
             .environment(model)
             .preferredColorScheme(.dark)
@@ -80,16 +85,28 @@ struct SessionSetupView: View {
 
     /// Free sessions longer than the limit need a credit, a day pass or Premium.
     private var needsUnlock: Bool {
-        config.minutes > Rewards.freeMinuteLimit && !model.hasPremiumAccess
+        !model.hasPremiumAccess && (needsLongUnlock || premiumVoice != nil)
+    }
+
+    private var needsLongUnlock: Bool { config.minutes > Rewards.freeMinuteLimit }
+
+    /// The chosen guide voice, when it's a Premium voice and this session is guided.
+    private var premiumVoice: NaturalVoice? {
+        guard config.guided,
+              let voice = GuideVoiceChoice(storedValue: UserDefaults.standard.string(forKey: Prefs.guideVoice)).naturalVoice,
+              voice.isPremium else { return nil }
+        return voice
     }
 
     private func tryBegin() {
         if needsUnlock { showUnlock = true } else { begin() }
     }
 
-    private func begin() {
+    private func begin(unlocked: Bool = false) {
         config.save()
-        onBegin(config)
+        var session = config
+        session.premiumUnlocked = unlocked ? true : nil
+        onBegin(session)
         dismiss()
     }
 

@@ -40,7 +40,7 @@ struct RootView: View {
             #endif
         }
         .sheet(isPresented: $screenshotUnlock) {
-            LongSessionUnlockView(minutes: 60, tint: SessionMode.sleep.tint) { _ in }
+            LongSessionUnlockView(minutes: 60, voiceName: nil, tint: SessionMode.sleep.tint) { _ in }
                 .environment(model)
                 .preferredColorScheme(.dark)
         }
