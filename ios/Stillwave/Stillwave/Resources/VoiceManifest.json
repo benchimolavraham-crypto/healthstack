@@ -3430,6 +3430,864 @@
       },
       "name": "Iris",
       "premium": true
+    },
+    {
+      "detail": "low, slow",
+      "key": "hazel",
+      "lines": {
+        "deepRelaxation.arrive.00": {
+          "duration": 6.3,
+          "file": "hazel_deepRelaxation_arrive_00",
+          "hash": "6b1dd7cf"
+        },
+        "deepRelaxation.arrive.01": {
+          "duration": 2.327,
+          "file": "hazel_deepRelaxation_arrive_01",
+          "hash": "f808833b"
+        },
+        "deepRelaxation.arrive.02": {
+          "duration": 1.868,
+          "file": "hazel_deepRelaxation_arrive_02",
+          "hash": "eb7487ee"
+        },
+        "deepRelaxation.arrive.03": {
+          "duration": 1.713,
+          "file": "hazel_deepRelaxation_arrive_03",
+          "hash": "41ab20d7"
+        },
+        "deepRelaxation.arrive.04": {
+          "duration": 9.5,
+          "file": "hazel_deepRelaxation_arrive_04",
+          "hash": "566ec18d"
+        },
+        "deepRelaxation.opposites.00": {
+          "duration": 5.7,
+          "file": "hazel_deepRelaxation_opposites_00",
+          "hash": "b66e784b"
+        },
+        "deepRelaxation.opposites.01": {
+          "duration": 5.5,
+          "file": "hazel_deepRelaxation_opposites_01",
+          "hash": "e3de9e63"
+        },
+        "deepRelaxation.opposites.02": {
+          "duration": 6.3,
+          "file": "hazel_deepRelaxation_opposites_02",
+          "hash": "7153e64f"
+        },
+        "deepRelaxation.pmr.00": {
+          "duration": 7.9,
+          "file": "hazel_deepRelaxation_pmr_00",
+          "hash": "d268ff47"
+        },
+        "deepRelaxation.pmr.01": {
+          "duration": 7.8,
+          "file": "hazel_deepRelaxation_pmr_01",
+          "hash": "4fec99e1"
+        },
+        "deepRelaxation.pmr.02": {
+          "duration": 4.5,
+          "file": "hazel_deepRelaxation_pmr_02",
+          "hash": "2f1d9fc9"
+        },
+        "deepRelaxation.pmr.03": {
+          "duration": 3.4,
+          "file": "hazel_deepRelaxation_pmr_03",
+          "hash": "d47ddc98"
+        },
+        "deepRelaxation.pmr.04": {
+          "duration": 6.8,
+          "file": "hazel_deepRelaxation_pmr_04",
+          "hash": "45a7e2ff"
+        },
+        "deepRelaxation.pmr.05": {
+          "duration": 3.9,
+          "file": "hazel_deepRelaxation_pmr_05",
+          "hash": "ba9bf16b"
+        },
+        "deepRelaxation.pmr.06": {
+          "duration": 4.2,
+          "file": "hazel_deepRelaxation_pmr_06",
+          "hash": "baecdbb6"
+        },
+        "deepRelaxation.pmr.07": {
+          "duration": 3.3,
+          "file": "hazel_deepRelaxation_pmr_07",
+          "hash": "f55dd10c"
+        },
+        "deepRelaxation.pmr.08": {
+          "duration": 4.0,
+          "file": "hazel_deepRelaxation_pmr_08",
+          "hash": "004bbb41"
+        },
+        "deepRelaxation.pmr.09": {
+          "duration": 3.6,
+          "file": "hazel_deepRelaxation_pmr_09",
+          "hash": "1d7a244b"
+        },
+        "deepRelaxation.pmr.10": {
+          "duration": 7.4,
+          "file": "hazel_deepRelaxation_pmr_10",
+          "hash": "e2c5908c"
+        },
+        "deepRelaxation.rest.00": {
+          "duration": 4.9,
+          "file": "hazel_deepRelaxation_rest_00",
+          "hash": "7a399f5e"
+        },
+        "deepRelaxation.rest.01": {
+          "duration": 6.4,
+          "file": "hazel_deepRelaxation_rest_01",
+          "hash": "c2de6e0d"
+        },
+        "deepRelaxation.return.00": {
+          "duration": 8.5,
+          "file": "hazel_deepRelaxation_return_00",
+          "hash": "af209110"
+        },
+        "deepRelaxation.return.01": {
+          "duration": 2.406,
+          "file": "hazel_deepRelaxation_return_01",
+          "hash": "1c758d01"
+        },
+        "deepRelaxation.return.02": {
+          "duration": 3.1,
+          "file": "hazel_deepRelaxation_return_02",
+          "hash": "f5351e51"
+        },
+        "deepRelaxation.return.03": {
+          "duration": 4.8,
+          "file": "hazel_deepRelaxation_return_03",
+          "hash": "d43eabb0"
+        },
+        "deepRelaxation.return.04": {
+          "duration": 2.824,
+          "file": "hazel_deepRelaxation_return_04",
+          "hash": "ff4a18b2"
+        },
+        "deepRelaxation.return.05": {
+          "duration": 5.5,
+          "file": "hazel_deepRelaxation_return_05",
+          "hash": "fef111a1"
+        },
+        "deepRelaxation.safe-place.00": {
+          "duration": 9.7,
+          "file": "hazel_deepRelaxation_safe_place_00",
+          "hash": "9d713c6f"
+        },
+        "deepRelaxation.safe-place.01": {
+          "duration": 8.5,
+          "file": "hazel_deepRelaxation_safe_place_01",
+          "hash": "78c7c90f"
+        },
+        "deepRelaxation.safe-place.02": {
+          "duration": 7.6,
+          "file": "hazel_deepRelaxation_safe_place_02",
+          "hash": "490d2e10"
+        },
+        "deepRelaxation.safe-place.03": {
+          "duration": 6.7,
+          "file": "hazel_deepRelaxation_safe_place_03",
+          "hash": "7e973610"
+        },
+        "deepRelaxation.safe-place.04": {
+          "duration": 4.8,
+          "file": "hazel_deepRelaxation_safe_place_04",
+          "hash": "a0f01fa7"
+        },
+        "deepRelaxation.safe-place.05": {
+          "duration": 5.8,
+          "file": "hazel_deepRelaxation_safe_place_05",
+          "hash": "846a1c5a"
+        },
+        "deepRelaxation.staircase.00": {
+          "duration": 11.4,
+          "file": "hazel_deepRelaxation_staircase_00",
+          "hash": "fea67a89"
+        },
+        "deepRelaxation.staircase.01": {
+          "duration": 1.214,
+          "file": "hazel_deepRelaxation_staircase_01",
+          "hash": "4f60b06a"
+        },
+        "deepRelaxation.staircase.02": {
+          "duration": 2.398,
+          "file": "hazel_deepRelaxation_staircase_02",
+          "hash": "70fa5747"
+        },
+        "deepRelaxation.staircase.03": {
+          "duration": 1.796,
+          "file": "hazel_deepRelaxation_staircase_03",
+          "hash": "cef23004"
+        },
+        "deepRelaxation.staircase.04": {
+          "duration": 1.277,
+          "file": "hazel_deepRelaxation_staircase_04",
+          "hash": "7e85355c"
+        },
+        "deepRelaxation.staircase.05": {
+          "duration": 2.998,
+          "file": "hazel_deepRelaxation_staircase_05",
+          "hash": "96991387"
+        },
+        "deepRelaxation.staircase.06": {
+          "duration": 1.242,
+          "file": "hazel_deepRelaxation_staircase_06",
+          "hash": "f9e73029"
+        },
+        "deepRelaxation.staircase.07": {
+          "duration": 2.054,
+          "file": "hazel_deepRelaxation_staircase_07",
+          "hash": "b8a13fb0"
+        },
+        "deepRelaxation.staircase.08": {
+          "duration": 1.388,
+          "file": "hazel_deepRelaxation_staircase_08",
+          "hash": "2d55162f"
+        },
+        "deepRelaxation.staircase.09": {
+          "duration": 2.331,
+          "file": "hazel_deepRelaxation_staircase_09",
+          "hash": "036e9467"
+        },
+        "deepRelaxation.staircase.10": {
+          "duration": 4.6,
+          "file": "hazel_deepRelaxation_staircase_10",
+          "hash": "74d85d37"
+        },
+        "focus.arrive.00": {
+          "duration": 3.7,
+          "file": "hazel_focus_arrive_00",
+          "hash": "030a458d"
+        },
+        "focus.arrive.01": {
+          "duration": 5.6,
+          "file": "hazel_focus_arrive_01",
+          "hash": "0a7fd08a"
+        },
+        "focus.arrive.02": {
+          "duration": 0.821,
+          "file": "hazel_focus_arrive_02",
+          "hash": "07f80fb8"
+        },
+        "focus.arrive.03": {
+          "duration": 5.3,
+          "file": "hazel_focus_arrive_03",
+          "hash": "9610287a"
+        },
+        "focus.arrive.04": {
+          "duration": 4.3,
+          "file": "hazel_focus_arrive_04",
+          "hash": "c97ce904"
+        },
+        "focus.checkins.00": {
+          "duration": 5.7,
+          "file": "hazel_focus_checkins_00",
+          "hash": "0bc85047"
+        },
+        "focus.checkins.01": {
+          "duration": 4.9,
+          "file": "hazel_focus_checkins_01",
+          "hash": "ccab1de1"
+        },
+        "focus.checkins.02": {
+          "duration": 5.0,
+          "file": "hazel_focus_checkins_02",
+          "hash": "5493b5e8"
+        },
+        "focus.checkins.03": {
+          "duration": 6.4,
+          "file": "hazel_focus_checkins_03",
+          "hash": "49df1e06"
+        },
+        "focus.checkins.04": {
+          "duration": 4.0,
+          "file": "hazel_focus_checkins_04",
+          "hash": "a139840b"
+        },
+        "focus.checkins.05": {
+          "duration": 2.134,
+          "file": "hazel_focus_checkins_05",
+          "hash": "9a2108ae"
+        },
+        "focus.close.00": {
+          "duration": 2.63,
+          "file": "hazel_focus_close_00",
+          "hash": "aa0982f7"
+        },
+        "focus.close.01": {
+          "duration": 2.125,
+          "file": "hazel_focus_close_01",
+          "hash": "34089ecb"
+        },
+        "focus.close.02": {
+          "duration": 4.1,
+          "file": "hazel_focus_close_02",
+          "hash": "2588a06c"
+        },
+        "meditate.anchor.00": {
+          "duration": 4.6,
+          "file": "hazel_meditate_anchor_00",
+          "hash": "f52c0398"
+        },
+        "meditate.anchor.01": {
+          "duration": 9.0,
+          "file": "hazel_meditate_anchor_01",
+          "hash": "26f628a8"
+        },
+        "meditate.anchor.02": {
+          "duration": 6.5,
+          "file": "hazel_meditate_anchor_02",
+          "hash": "1c93a3b5"
+        },
+        "meditate.anchor.03": {
+          "duration": 10.6,
+          "file": "hazel_meditate_anchor_03",
+          "hash": "53a3ab51"
+        },
+        "meditate.anchor.04": {
+          "duration": 5.7,
+          "file": "hazel_meditate_anchor_04",
+          "hash": "aae03b95"
+        },
+        "meditate.arrive.00": {
+          "duration": 7.0,
+          "file": "hazel_meditate_arrive_00",
+          "hash": "c7bb5e72"
+        },
+        "meditate.arrive.01": {
+          "duration": 6.3,
+          "file": "hazel_meditate_arrive_01",
+          "hash": "d197b33c"
+        },
+        "meditate.arrive.02": {
+          "duration": 1.826,
+          "file": "hazel_meditate_arrive_02",
+          "hash": "7cc661ff"
+        },
+        "meditate.arrive.03": {
+          "duration": 0.965,
+          "file": "hazel_meditate_arrive_03",
+          "hash": "94d6337c"
+        },
+        "meditate.arrive.04": {
+          "duration": 2.906,
+          "file": "hazel_meditate_arrive_04",
+          "hash": "59937cf0"
+        },
+        "meditate.arrive.05": {
+          "duration": 1.386,
+          "file": "hazel_meditate_arrive_05",
+          "hash": "d79b74b2"
+        },
+        "meditate.close.00": {
+          "duration": 2.839,
+          "file": "hazel_meditate_close_00",
+          "hash": "4bb42d0d"
+        },
+        "meditate.close.01": {
+          "duration": 5.2,
+          "file": "hazel_meditate_close_01",
+          "hash": "b9ac9c5f"
+        },
+        "meditate.close.02": {
+          "duration": 1.94,
+          "file": "hazel_meditate_close_02",
+          "hash": "1b00a34e"
+        },
+        "meditate.close.03": {
+          "duration": 6.7,
+          "file": "hazel_meditate_close_03",
+          "hash": "f1c40d19"
+        },
+        "meditate.kindness.00": {
+          "duration": 5.4,
+          "file": "hazel_meditate_kindness_00",
+          "hash": "7c44619f"
+        },
+        "meditate.kindness.01": {
+          "duration": 1.41,
+          "file": "hazel_meditate_kindness_01",
+          "hash": "8c6159e7"
+        },
+        "meditate.kindness.02": {
+          "duration": 1.884,
+          "file": "hazel_meditate_kindness_02",
+          "hash": "d8a6f8f7"
+        },
+        "meditate.kindness.03": {
+          "duration": 5.1,
+          "file": "hazel_meditate_kindness_03",
+          "hash": "c345a7f2"
+        },
+        "meditate.noting.00": {
+          "duration": 8.9,
+          "file": "hazel_meditate_noting_00",
+          "hash": "7292e84f"
+        },
+        "meditate.noting.01": {
+          "duration": 6.9,
+          "file": "hazel_meditate_noting_01",
+          "hash": "901365e9"
+        },
+        "meditate.noting.02": {
+          "duration": 5.2,
+          "file": "hazel_meditate_noting_02",
+          "hash": "2b5c2a07"
+        },
+        "meditate.open.00": {
+          "duration": 6.9,
+          "file": "hazel_meditate_open_00",
+          "hash": "caca4389"
+        },
+        "meditate.open.01": {
+          "duration": 6.4,
+          "file": "hazel_meditate_open_01",
+          "hash": "ffeeecaf"
+        },
+        "meditate.open.02": {
+          "duration": 8.1,
+          "file": "hazel_meditate_open_02",
+          "hash": "7c4dd176"
+        },
+        "meditate.open.03": {
+          "duration": 4.9,
+          "file": "hazel_meditate_open_03",
+          "hash": "b3b6b19b"
+        },
+        "sleep.arrive.00": {
+          "duration": 1.894,
+          "file": "hazel_sleep_arrive_00",
+          "hash": "ed059550"
+        },
+        "sleep.arrive.01": {
+          "duration": 6.0,
+          "file": "hazel_sleep_arrive_01",
+          "hash": "bc6f2586"
+        },
+        "sleep.arrive.02": {
+          "duration": 8.5,
+          "file": "hazel_sleep_arrive_02",
+          "hash": "ff412b45"
+        },
+        "sleep.arrive.03": {
+          "duration": 2.669,
+          "file": "hazel_sleep_arrive_03",
+          "hash": "a595b3b2"
+        },
+        "sleep.arrive.04": {
+          "duration": 5.8,
+          "file": "hazel_sleep_arrive_04",
+          "hash": "86ab2f73"
+        },
+        "sleep.arrive.05": {
+          "duration": 3.5,
+          "file": "hazel_sleep_arrive_05",
+          "hash": "056a7f4f"
+        },
+        "sleep.arrive.06": {
+          "duration": 3.7,
+          "file": "hazel_sleep_arrive_06",
+          "hash": "70b3baf8"
+        },
+        "sleep.arrive.07": {
+          "duration": 4.8,
+          "file": "hazel_sleep_arrive_07",
+          "hash": "4e5d9cbf"
+        },
+        "sleep.countdown.00": {
+          "duration": 7.0,
+          "file": "hazel_sleep_countdown_00",
+          "hash": "a3fc8b0a"
+        },
+        "sleep.countdown.01": {
+          "duration": 2.344,
+          "file": "hazel_sleep_countdown_01",
+          "hash": "25667eef"
+        },
+        "sleep.countdown.02": {
+          "duration": 2.448,
+          "file": "hazel_sleep_countdown_02",
+          "hash": "4d12396b"
+        },
+        "sleep.countdown.03": {
+          "duration": 1.185,
+          "file": "hazel_sleep_countdown_03",
+          "hash": "b5ce0a76"
+        },
+        "sleep.countdown.04": {
+          "duration": 2.582,
+          "file": "hazel_sleep_countdown_04",
+          "hash": "4b2c7501"
+        },
+        "sleep.countdown.05": {
+          "duration": 1.2,
+          "file": "hazel_sleep_countdown_05",
+          "hash": "c4aba5d7"
+        },
+        "sleep.countdown.06": {
+          "duration": 2.378,
+          "file": "hazel_sleep_countdown_06",
+          "hash": "0c761468"
+        },
+        "sleep.countdown.07": {
+          "duration": 1.177,
+          "file": "hazel_sleep_countdown_07",
+          "hash": "0e122819"
+        },
+        "sleep.countdown.08": {
+          "duration": 2.152,
+          "file": "hazel_sleep_countdown_08",
+          "hash": "881ed476"
+        },
+        "sleep.countdown.09": {
+          "duration": 1.301,
+          "file": "hazel_sleep_countdown_09",
+          "hash": "f3e6b76d"
+        },
+        "sleep.countdown.10": {
+          "duration": 2.844,
+          "file": "hazel_sleep_countdown_10",
+          "hash": "be3426de"
+        },
+        "sleep.descent.00": {
+          "duration": 8.1,
+          "file": "hazel_sleep_descent_00",
+          "hash": "9b8b10e8"
+        },
+        "sleep.descent.01": {
+          "duration": 8.6,
+          "file": "hazel_sleep_descent_01",
+          "hash": "2f9684c3"
+        },
+        "sleep.descent.02": {
+          "duration": 8.6,
+          "file": "hazel_sleep_descent_02",
+          "hash": "15ae84cd"
+        },
+        "sleep.descent.03": {
+          "duration": 6.5,
+          "file": "hazel_sleep_descent_03",
+          "hash": "923a6369"
+        },
+        "sleep.descent.04": {
+          "duration": 6.1,
+          "file": "hazel_sleep_descent_04",
+          "hash": "5168770a"
+        },
+        "sleep.descent.05": {
+          "duration": 7.7,
+          "file": "hazel_sleep_descent_05",
+          "hash": "61a3e68c"
+        },
+        "sleep.goodnight.00": {
+          "duration": 2.611,
+          "file": "hazel_sleep_goodnight_00",
+          "hash": "367e5b89"
+        },
+        "sleep.goodnight.01": {
+          "duration": 5.0,
+          "file": "hazel_sleep_goodnight_01",
+          "hash": "b1c702ac"
+        },
+        "sleep.goodnight.02": {
+          "duration": 0.724,
+          "file": "hazel_sleep_goodnight_02",
+          "hash": "81fae550"
+        },
+        "sleep.heavy-warm.00": {
+          "duration": 7.7,
+          "file": "hazel_sleep_heavy_warm_00",
+          "hash": "3621e7bc"
+        },
+        "sleep.heavy-warm.01": {
+          "duration": 8.8,
+          "file": "hazel_sleep_heavy_warm_01",
+          "hash": "b2425706"
+        },
+        "sleep.heavy-warm.02": {
+          "duration": 10.7,
+          "file": "hazel_sleep_heavy_warm_02",
+          "hash": "67a5f871"
+        },
+        "sleep.rotation.00": {
+          "duration": 10.3,
+          "file": "hazel_sleep_rotation_00",
+          "hash": "00ad099f"
+        },
+        "sleep.rotation.01": {
+          "duration": 13.2,
+          "file": "hazel_sleep_rotation_01",
+          "hash": "43312840"
+        },
+        "sleep.rotation.02": {
+          "duration": 8.4,
+          "file": "hazel_sleep_rotation_02",
+          "hash": "fcec01a4"
+        },
+        "sleep.rotation.03": {
+          "duration": 14.6,
+          "file": "hazel_sleep_rotation_03",
+          "hash": "3b4cf38e"
+        },
+        "sleep.rotation.04": {
+          "duration": 13.7,
+          "file": "hazel_sleep_rotation_04",
+          "hash": "83609f41"
+        },
+        "sleep.rotation.05": {
+          "duration": 8.7,
+          "file": "hazel_sleep_rotation_05",
+          "hash": "fcbea4ae"
+        },
+        "sleep.rotation.06": {
+          "duration": 14.2,
+          "file": "hazel_sleep_rotation_06",
+          "hash": "5623fc83"
+        },
+        "sleep.rotation.07": {
+          "duration": 9.3,
+          "file": "hazel_sleep_rotation_07",
+          "hash": "6544e9a7"
+        },
+        "sleep.rotation.08": {
+          "duration": 16.3,
+          "file": "hazel_sleep_rotation_08",
+          "hash": "dfd368c0"
+        },
+        "sleep.rotation.09": {
+          "duration": 6.2,
+          "file": "hazel_sleep_rotation_09",
+          "hash": "6c1215aa"
+        },
+        "sleep.settle.00": {
+          "duration": 14.6,
+          "file": "hazel_sleep_settle_00",
+          "hash": "978a28ea"
+        },
+        "sleep.settle.01": {
+          "duration": 4.5,
+          "file": "hazel_sleep_settle_01",
+          "hash": "57459e10"
+        },
+        "sleep.settle.02": {
+          "duration": 8.3,
+          "file": "hazel_sleep_settle_02",
+          "hash": "359d94c9"
+        },
+        "sleep.settle.03": {
+          "duration": 7.7,
+          "file": "hazel_sleep_settle_03",
+          "hash": "45f95f09"
+        },
+        "sleep.shuffle.00": {
+          "duration": 10.3,
+          "file": "hazel_sleep_shuffle_00",
+          "hash": "c24be7ed"
+        },
+        "sleep.shuffle.01": {
+          "duration": 1.607,
+          "file": "hazel_sleep_shuffle_01",
+          "hash": "bf488f0b"
+        },
+        "sleep.shuffle.02": {
+          "duration": 0.936,
+          "file": "hazel_sleep_shuffle_02",
+          "hash": "34a2f3d0"
+        },
+        "sleep.shuffle.03": {
+          "duration": 1.811,
+          "file": "hazel_sleep_shuffle_03",
+          "hash": "71673e19"
+        },
+        "sleep.shuffle.04": {
+          "duration": 1.664,
+          "file": "hazel_sleep_shuffle_04",
+          "hash": "ca3e1d20"
+        },
+        "sleep.shuffle.05": {
+          "duration": 1.44,
+          "file": "hazel_sleep_shuffle_05",
+          "hash": "92c9b4bc"
+        },
+        "sleep.shuffle.06": {
+          "duration": 1.556,
+          "file": "hazel_sleep_shuffle_06",
+          "hash": "2773c58c"
+        },
+        "sleep.shuffle.07": {
+          "duration": 1.093,
+          "file": "hazel_sleep_shuffle_07",
+          "hash": "17048134"
+        },
+        "sleep.shuffle.08": {
+          "duration": 1.057,
+          "file": "hazel_sleep_shuffle_08",
+          "hash": "795dee91"
+        },
+        "sleep.shuffle.09": {
+          "duration": 1.473,
+          "file": "hazel_sleep_shuffle_09",
+          "hash": "fe859805"
+        },
+        "sleep.shuffle.10": {
+          "duration": 0.865,
+          "file": "hazel_sleep_shuffle_10",
+          "hash": "90c4d25d"
+        },
+        "sleep.shuffle.11": {
+          "duration": 1.809,
+          "file": "hazel_sleep_shuffle_11",
+          "hash": "4b2c896f"
+        },
+        "stressRelief.arrive.00": {
+          "duration": 5.2,
+          "file": "hazel_stressRelief_arrive_00",
+          "hash": "4976fb88"
+        },
+        "stressRelief.arrive.01": {
+          "duration": 4.2,
+          "file": "hazel_stressRelief_arrive_01",
+          "hash": "dca8780f"
+        },
+        "stressRelief.close.00": {
+          "duration": 5.4,
+          "file": "hazel_stressRelief_close_00",
+          "hash": "6dbedac4"
+        },
+        "stressRelief.close.01": {
+          "duration": 3.2,
+          "file": "hazel_stressRelief_close_01",
+          "hash": "de116e33"
+        },
+        "stressRelief.close.02": {
+          "duration": 3.4,
+          "file": "hazel_stressRelief_close_02",
+          "hash": "8bce6fd8"
+        },
+        "stressRelief.close.03": {
+          "duration": 5.0,
+          "file": "hazel_stressRelief_close_03",
+          "hash": "37faf19d"
+        },
+        "stressRelief.grounding.00": {
+          "duration": 11.2,
+          "file": "hazel_stressRelief_grounding_00",
+          "hash": "fa2eb9de"
+        },
+        "stressRelief.grounding.01": {
+          "duration": 6.0,
+          "file": "hazel_stressRelief_grounding_01",
+          "hash": "0240160e"
+        },
+        "stressRelief.grounding.02": {
+          "duration": 5.4,
+          "file": "hazel_stressRelief_grounding_02",
+          "hash": "678b1843"
+        },
+        "stressRelief.grounding.03": {
+          "duration": 5.7,
+          "file": "hazel_stressRelief_grounding_03",
+          "hash": "a3743d10"
+        },
+        "stressRelief.long-exhale.00": {
+          "duration": 8.8,
+          "file": "hazel_stressRelief_long_exhale_00",
+          "hash": "d8f8e1f9"
+        },
+        "stressRelief.long-exhale.01": {
+          "duration": 5.2,
+          "file": "hazel_stressRelief_long_exhale_01",
+          "hash": "870c3bcc"
+        },
+        "stressRelief.long-exhale.02": {
+          "duration": 7.0,
+          "file": "hazel_stressRelief_long_exhale_02",
+          "hash": "9a84d088"
+        },
+        "stressRelief.long-exhale.03": {
+          "duration": 5.1,
+          "file": "hazel_stressRelief_long_exhale_03",
+          "hash": "870c3bcc"
+        },
+        "stressRelief.long-exhale.04": {
+          "duration": 7.7,
+          "file": "hazel_stressRelief_long_exhale_04",
+          "hash": "9a84d088"
+        },
+        "stressRelief.long-exhale.05": {
+          "duration": 7.2,
+          "file": "hazel_stressRelief_long_exhale_05",
+          "hash": "5d264dc0"
+        },
+        "stressRelief.rain.00": {
+          "duration": 4.5,
+          "file": "hazel_stressRelief_rain_00",
+          "hash": "5e32a52d"
+        },
+        "stressRelief.rain.01": {
+          "duration": 7.6,
+          "file": "hazel_stressRelief_rain_01",
+          "hash": "27f65cb8"
+        },
+        "stressRelief.rain.02": {
+          "duration": 6.5,
+          "file": "hazel_stressRelief_rain_02",
+          "hash": "87721489"
+        },
+        "stressRelief.rain.03": {
+          "duration": 10.2,
+          "file": "hazel_stressRelief_rain_03",
+          "hash": "646b0fa1"
+        },
+        "stressRelief.rain.04": {
+          "duration": 8.7,
+          "file": "hazel_stressRelief_rain_04",
+          "hash": "0f4e23ed"
+        },
+        "stressRelief.sighs.00": {
+          "duration": 8.8,
+          "file": "hazel_stressRelief_sighs_00",
+          "hash": "8deed006"
+        },
+        "stressRelief.sighs.01": {
+          "duration": 2.576,
+          "file": "hazel_stressRelief_sighs_01",
+          "hash": "81fddeba"
+        },
+        "stressRelief.sighs.02": {
+          "duration": 4.9,
+          "file": "hazel_stressRelief_sighs_02",
+          "hash": "0843eab3"
+        },
+        "stressRelief.sighs.03": {
+          "duration": 2.784,
+          "file": "hazel_stressRelief_sighs_03",
+          "hash": "c74c731d"
+        },
+        "stressRelief.sighs.04": {
+          "duration": 3.6,
+          "file": "hazel_stressRelief_sighs_04",
+          "hash": "6bbbc21b"
+        },
+        "stressRelief.sighs.05": {
+          "duration": 2.772,
+          "file": "hazel_stressRelief_sighs_05",
+          "hash": "9623ba0e"
+        },
+        "stressRelief.soothe.00": {
+          "duration": 6.1,
+          "file": "hazel_stressRelief_soothe_00",
+          "hash": "40e0d761"
+        },
+        "stressRelief.soothe.01": {
+          "duration": 5.4,
+          "file": "hazel_stressRelief_soothe_01",
+          "hash": "d044e7ca"
+        }
+      },
+      "name": "Hazel",
+      "premium": true
     }
   ]
 }
