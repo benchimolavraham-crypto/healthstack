@@ -141,8 +141,17 @@ def load_audio(path):
     return np.frombuffer(raw, dtype=np.float32).copy()
 
 
+NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+           "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+           "nineteen", "twenty"]
+
+
 def words(text):
+    # Whisper writes counted numbers as digits ("10. Letting go.") and may split "goodnight";
+    # normalise both so the check compares what was said, not how it was spelled.
     text = text.lower().replace("’", "'").replace("-", " ")
+    text = re.sub(r"\b(\d+)\b", lambda m: NUMBERS[int(m.group(1))] if int(m.group(1)) < len(NUMBERS) else m.group(1), text)
+    text = re.sub(r"\bgood night\b", "goodnight", text)
     text = re.sub(r"[^a-z0-9' ]+", " ", text)
     return [w.strip("'") for w in text.split() if w.strip("'")]
 
@@ -327,6 +336,9 @@ def main():
             encoded[line["id"]] = stamp
         with open(meta) as f:
             take = json.load(f)
+        # Re-score the stored transcript, so a normaliser fix applies without re-rendering.
+        take["wer"] = round(wer(line["text"], take["heard"]), 3)
+        take["ok"] = take["wer"] <= MAX_WER and MIN_RATIO <= take["ratio"] <= MAX_RATIO
         ratio = entry["lines"][line["id"]]["duration"] / ref[line["id"]]["duration"]
         if not take["ok"] or not MIN_RATIO <= ratio <= MAX_RATIO:
             report.append(f"{line['id']}: wer {take['wer']}, {ratio:.2f}x Willow, heard [{take['heard']}]")
