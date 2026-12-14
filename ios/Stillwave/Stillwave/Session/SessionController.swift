@@ -493,7 +493,8 @@ final class SessionController {
         speechRate = min(max(Prefs.double(Prefs.speechRate, default: Prefs.defaultSpeechRate), 0.6), 1.1)
         voice.rateMultiplier = Float(speechRate)
         voice.voiceIdentifier = UserDefaults.standard.string(forKey: Prefs.voiceIdentifier)
-        naturalVoice = GuideVoiceChoice(storedValue: UserDefaults.standard.string(forKey: Prefs.guideVoice)).naturalVoice
+        naturalVoice = GuideVoiceChoice(storedValue: UserDefaults.standard.string(forKey: Prefs.guideVoice))
+            .usableVoice(premiumActive: UserDefaults.standard.bool(forKey: Store.premiumCacheKey))
     }
 
     // MARK: System notifications

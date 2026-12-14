@@ -1,0 +1,107 @@
+{
+  "identifier" : "5A1C0F1E",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "59.99",
+      "familyShareable" : true,
+      "internalID" : "5A1C0F11",
+      "localizations" : [
+        {
+          "description" : "Every voice, sound and future update, forever. No ads.",
+          "displayName" : "Stillwave Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "stillwave.lifetime",
+      "referenceName" : "Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "5A1C0F00",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "5A1C0F20",
+      "localizations" : [
+
+      ],
+      "name" : "Stillwave Premium",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "19.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "5A1C0F21",
+          "introductoryOffer" : {
+            "internalID" : "5A1C0F23",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
+          "localizations" : [
+            {
+              "description" : "All premium voices and sounds. No ads.",
+              "displayName" : "Stillwave Premium (Yearly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "stillwave.premium.annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Premium Yearly",
+          "subscriptionGroupID" : "5A1C0F20",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "3.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "5A1C0F22",
+          "localizations" : [
+            {
+              "description" : "All premium voices and sounds. No ads.",
+              "displayName" : "Stillwave Premium (Monthly)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "stillwave.premium.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Premium Monthly",
+          "subscriptionGroupID" : "5A1C0F20",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

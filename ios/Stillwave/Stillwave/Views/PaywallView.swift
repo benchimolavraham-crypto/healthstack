@@ -1,0 +1,157 @@
+import StoreKit
+import SwiftUI
+
+struct PaywallView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var selected = Store.lifetimeID
+    @State private var working = false
+    @State private var legal: LegalPage?
+
+    private enum LegalPage: String, Identifiable {
+        case terms, privacy
+        var id: String { rawValue }
+    }
+
+    var body: some View {
+        let store = model.store
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Stillwave Premium")
+                            .font(Theme.display(34))
+                            .foregroundStyle(Theme.primaryText)
+                        Text("Pay once, keep it forever. Or try it free for a week.")
+                            .font(Theme.body(15))
+                            .foregroundStyle(Theme.secondaryText)
+                    }
+                    .padding(.top, 8)
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        perk("nosign", "No ads, ever")
+                        perk("waveform", "Every guide voice, including premium natural voices")
+                        perk("lock.shield", "Still private: no account, nothing leaves your iPhone")
+                        perk("heart", "Supports an independent app")
+                    }
+
+                    VStack(spacing: 10) {
+                        option(Store.lifetimeID, title: "Lifetime", badge: "Best value",
+                               price: price(Store.lifetimeID, fallback: "$59.99"),
+                               detail: "One payment. Yours forever. Family Sharing included.")
+                        option(Store.annualID, title: "Yearly", badge: "7 days free",
+                               price: price(Store.annualID, fallback: "$19.99") + " / year",
+                               detail: "Free for 7 days, then billed yearly. Cancel anytime.")
+                        option(Store.monthlyID, title: "Monthly", badge: nil,
+                               price: price(Store.monthlyID, fallback: "$3.99") + " / month",
+                               detail: "Billed monthly. Cancel anytime.")
+                    }
+
+                    if let error = store.lastError {
+                        Text(error).font(Theme.body(13)).foregroundStyle(Theme.warning)
+                    }
+
+                    Button(buttonTitle) { buy() }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(working || store.product(selected) == nil)
+                        .opacity(store.product(selected) == nil ? 0.5 : 1)
+                    if store.products.isEmpty && !store.isLoading {
+                        Text("Prices aren't available right now. Purchases need an internet connection and the App Store.")
+                            .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+                    }
+
+                    HStack(spacing: 18) {
+                        Button("Restore purchases") { Task { working = true; await store.restore(); working = false; if store.isPremium { dismiss() } } }
+                        Button("Terms") { legal = .terms }
+                        Button("Privacy") { legal = .privacy }
+                    }
+                    .font(Theme.label(13))
+                    .foregroundStyle(Theme.accent)
+                    .frame(maxWidth: .infinity)
+
+                    Text("Subscriptions renew automatically at the price shown unless cancelled at least 24 hours before the end of the current period. Your Apple ID is charged at confirmation of purchase, or when the free trial ends. Manage or cancel in Settings › Apple ID › Subscriptions. Lifetime is a one-time purchase.")
+                        .font(Theme.body(11))
+                        .foregroundStyle(Theme.tertiaryText)
+                }
+                .padding(20)
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Not now") { dismiss() }.foregroundStyle(Theme.secondaryText)
+                }
+            }
+            .sheet(item: $legal) { page in
+                NavigationStack {
+                    LegalDocumentView(title: page == .terms ? "Terms of Use" : "Privacy Policy",
+                                      markdown: page == .terms ? LegalText.terms : LegalText.privacy)
+                }
+                .preferredColorScheme(.dark)
+            }
+        }
+        .task { if store.products.isEmpty { await store.loadProducts() } }
+    }
+
+    private var buttonTitle: String {
+        if working { return "Working…" }
+        switch selected {
+        case Store.annualID: return "Start 7-day free trial"
+        case Store.lifetimeID: return "Unlock forever"
+        default: return "Subscribe"
+        }
+    }
+
+    private func price(_ id: String, fallback: String) -> String {
+        model.store.product(id)?.displayPrice ?? fallback
+    }
+
+    private func buy() {
+        guard let product = model.store.product(selected) else { return }
+        working = true
+        Task {
+            let ok = await model.store.purchase(product)
+            working = false
+            if ok { dismiss() }
+        }
+    }
+
+    private func perk(_ symbol: String, _ text: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).foregroundStyle(Theme.accent).frame(width: 22)
+            Text(text).font(Theme.body(15)).foregroundStyle(Theme.primaryText)
+        }
+    }
+
+    private func option(_ id: String, title: String, badge: String?, price: String, detail: String) -> some View {
+        let isSelected = selected == id
+        return Button { selected = id } label: {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
+                    .font(.system(size: 20))
+                    .foregroundStyle(isSelected ? Theme.accent : Theme.tertiaryText)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(title).font(Theme.label(16)).foregroundStyle(Theme.primaryText)
+                        if let badge {
+                            Text(badge)
+                                .font(Theme.label(10))
+                                .padding(.horizontal, 7).padding(.vertical, 3)
+                                .background(Capsule().fill(Theme.accent.opacity(0.2)))
+                                .foregroundStyle(Theme.accent)
+                        }
+                        Spacer()
+                        Text(price).font(Theme.label(15)).foregroundStyle(Theme.primaryText)
+                    }
+                    Text(detail).font(Theme.body(12)).foregroundStyle(Theme.secondaryText)
+                }
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(isSelected ? Theme.accent.opacity(0.10) : Theme.surface)
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(isSelected ? Theme.accent.opacity(0.6) : Theme.stroke))
+            )
+        }
+        .buttonStyle(.plain)
+    }
+}

@@ -77,6 +77,7 @@ jobs:
           xcrun simctl launch "$UDID" "$BID" $OK; shot 2-home 5
           xcrun simctl launch "$UDID" "$BID" $OK -screenshotTab 1; shot 3-evidence 5
           xcrun simctl launch "$UDID" "$BID" $OK -screenshotTab 2; shot 4-settings 5
+          xcrun simctl launch "$UDID" "$BID" $OK -screenshotPaywall; shot 4b-paywall 6
           xcrun simctl launch "$UDID" "$BID" $OK -screenshotPlayer; shot 5-player 25
           # Smallest supported screen: iPhone SE (4.7"), if the runner has one.
           SE=$(xcrun simctl list devices available | grep -m1 "iPhone SE" | grep -oE "[0-9A-F-]{36}" || true)

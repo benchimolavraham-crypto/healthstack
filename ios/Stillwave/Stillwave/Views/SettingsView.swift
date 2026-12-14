@@ -18,10 +18,12 @@ struct SettingsView: View {
     @State private var preview = GuideVoice()
     @State private var recordedPreview: AVAudioPlayer?
     @State private var confirmClearHistory = false
+    @State private var showPaywall = false
 
     var body: some View {
         NavigationStack {
             Form {
+                premiumSection
                 voiceSection
                 safetySection
                 sessionSection
@@ -36,8 +38,43 @@ struct SettingsView: View {
         .onAppear {
             if voices.isEmpty { voices = GuideVoice.englishVoices() }
         }
+        .sheet(isPresented: $showPaywall) {
+            PaywallView().environment(model).preferredColorScheme(.dark)
+        }
+        .onChange(of: guideVoice) { old, new in
+            // Premium voices need Premium: show the paywall and keep the previous voice.
+            if let voice = GuideVoiceChoice(storedValue: new).naturalVoice, voice.isPremium, !model.store.isPremium {
+                guideVoice = old
+                showPaywall = true
+            }
+        }
         .confirmationDialog("Delete all practice history?", isPresented: $confirmClearHistory, titleVisibility: .visible) {
             Button("Delete history", role: .destructive) { model.history.clear() }
+        }
+    }
+
+    private var premiumSection: some View {
+        Section {
+            if model.store.isPremium {
+                Label("Premium is active. Thank you!", systemImage: "checkmark.seal")
+            } else {
+                Button("Get Premium: no ads, every voice") { showPaywall = true }
+            }
+            Button("Restore purchases") { Task { await model.store.restore() } }
+            #if DEBUG
+            Toggle("Owner unlock (personal builds only)", isOn: Binding(
+                get: { UserDefaults.standard.bool(forKey: Store.ownerUnlockKey) },
+                set: { model.store.setOwnerUnlock($0) }
+            ))
+            #endif
+        } header: {
+            Text("Stillwave Premium")
+        } footer: {
+            #if DEBUG
+            Text("Owner unlock exists only in builds you install from Xcode, so you get Premium on your own phone. It is compiled out of App Store builds.")
+            #else
+            Text("Purchases are handled by Apple. Stillwave never sees your payment details.")
+            #endif
         }
     }
 
@@ -48,7 +85,8 @@ struct SettingsView: View {
             if !VoiceCatalog.voices.isEmpty {
                 Picker("Guide", selection: $guideVoice) {
                     ForEach(VoiceCatalog.voices) { voice in
-                        Text("\(voice.name) · \(voice.detail)").tag(GuideVoiceChoice.natural(voice.key).storedValue)
+                        Text("\(voice.name) · \(voice.detail)\(voice.isPremium && !model.store.isPremium ? " · Premium" : "")")
+                            .tag(GuideVoiceChoice.natural(voice.key).storedValue)
                     }
                     Text("iPhone voice").tag(GuideVoiceChoice.system.storedValue)
                 }

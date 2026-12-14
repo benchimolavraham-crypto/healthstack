@@ -4,6 +4,16 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @State private var selectedMode: SessionMode?
     @State private var pendingStart: SessionConfiguration?
+    @State private var showPaywall = HomeView.paywallOnLaunch
+
+    private static var paywallOnLaunch: Bool {
+        #if DEBUG
+        // Debug-only hook used by CI to screenshot the paywall.
+        return ProcessInfo.processInfo.arguments.contains("-screenshotPaywall")
+        #else
+        return false
+        #endif
+    }
 
     var body: some View {
         NavigationStack {
@@ -18,6 +28,10 @@ struct HomeView: View {
                                 .buttonStyle(.plain)
                         }
                     }
+                    if !model.store.isPremium {
+                        premiumCard
+                    }
+                    AdSlot()
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
@@ -30,6 +44,30 @@ struct HomeView: View {
                 pendingStart = config
             }
             .environment(model)
+        }
+    }
+
+    private var premiumCard: some View {
+        Button { showPaywall = true } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 22, weight: .light))
+                    .foregroundStyle(Theme.accent)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Stillwave Premium").font(Theme.label(15)).foregroundStyle(Theme.primaryText)
+                    Text("No ads and every voice. Pay once, or try a week free.")
+                        .font(Theme.body(13)).foregroundStyle(Theme.secondaryText)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(Theme.tertiaryText)
+            }
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 20).fill(Theme.surface)
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.stroke)))
+        }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $showPaywall) {
+            PaywallView().environment(model).preferredColorScheme(.dark)
         }
     }
 

@@ -146,6 +146,7 @@ phone. For a more natural one, open **Settings › Accessibility › Spoken Cont
 ios/Stillwave/
 ├── Stillwave.xcodeproj        Xcode project (folder-synchronised; new files are picked up automatically)
 ├── Info.plist                 Background audio + dark appearance
+├── Stillwave.storekit         Local StoreKit products for testing purchases
 ├── project.yml                XcodeGen fallback
 └── Stillwave/
     ├── App/                   App entry point and object graph
@@ -154,6 +155,7 @@ ios/Stillwave/
     ├── Light/                 LightSafety (hard limits), TorchController
     ├── Safety/                Thermal/battery monitor, shake-to-stop
     ├── Session/               SessionController: clock, fades, cues, light, interruptions, lock screen
+    ├── Store/                 StoreKit 2 purchases (Store) and the optional ad banner (AdSlot)
     ├── Models/                Modes, configuration, scripts and cue planner, evidence, history
     ├── Resources/             Scripts.json (all guidance text), voice recordings + manifest
     └── Views/                 SwiftUI screens and components
@@ -187,9 +189,37 @@ tools/
   modulation, 60% maximum depth, a slew-rate limit, a 50% brightness ceiling, a 30-minute
   maximum on-time, and a 15% battery cut-off. No setting can override them.
 
+### Free with ads, or Premium
+
+The app is free to use. Premium removes ads and unlocks the premium voices. Prices are set
+in App Store Connect; the app shows whatever Apple returns.
+
+| Product ID | Type | Price |
+| --- | --- | --- |
+| `stillwave.lifetime` | Non-consumable, Family Sharing on | $59.99 |
+| `stillwave.premium.annual` | Auto-renewing, 1 year, 7-day free trial | $19.99 |
+| `stillwave.premium.monthly` | Auto-renewing, 1 month | $3.99 |
+
+Both subscriptions go in one subscription group called "Stillwave Premium".
+
+* **Testing purchases in Xcode:** the scheme uses `Stillwave.storekit`, so the paywall works
+  in the simulator and on your phone with fake purchases. If the paywall shows no prices,
+  open **Product › Scheme › Edit Scheme › Run › Options** and pick `Stillwave.storekit`
+  under **StoreKit Configuration**.
+* **Your own phone:** Debug builds have an **Owner unlock** switch under Settings ›
+  Premium. It is compiled out of Release builds.
+* **Ads:** ads are switched off until three things exist. You need the Google Mobile Ads
+  package (File › Add Package Dependencies ›
+  `https://github.com/googleads/swift-package-manager-google-mobile-ads`), plus
+  `GADApplicationIdentifier` and `StillwaveAdUnitID` in `Info.plist` from your AdMob account.
+  With all three in place, a banner shows on the Home screen and the session summary.
+  Ads never show during a session, never play sound and are always non-personalised.
+  Before you ship ads, update `legal/PRIVACY.md` (then run `tools/legal_source.py`) and the
+  App Store privacy label, and add Google's consent form (UMP) for the EEA and UK.
+
 ### Privacy
 
-The app makes no network requests and asks for no permissions. Torch control doesn't need
+Without ads, the app makes no network requests and asks for no permissions. Torch control doesn't need
 camera access. Settings and your practice log are stored only in the app's local
 `UserDefaults`.
 

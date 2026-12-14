@@ -17,8 +17,11 @@ struct NaturalVoice: Identifiable, Decodable {
     let name: String
     let detail: String
     let lines: [String: Line]
+    /// Premium voices need Stillwave Premium. Missing in the manifest = free.
+    let premium: Bool?
 
     var id: String { key }
+    var isPremium: Bool { premium ?? false }
 
     /// The recording for a script line, if present and recorded from the current text.
     func recording(for line: ScriptLine) -> (url: URL, duration: Double)? {
@@ -78,5 +81,15 @@ enum GuideVoiceChoice: Equatable {
     var naturalVoice: NaturalVoice? {
         if case .natural(let key) = self { return VoiceCatalog.voice(key: key) }
         return nil
+    }
+
+    /// The voice to actually use: a premium voice falls back to the first free voice
+    /// when Premium isn't active.
+    func usableVoice(premiumActive: Bool) -> NaturalVoice? {
+        guard let voice = naturalVoice else { return nil }
+        if voice.isPremium && !premiumActive {
+            return VoiceCatalog.voices.first { !$0.isPremium }
+        }
+        return voice
     }
 }

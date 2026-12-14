@@ -18,13 +18,15 @@ struct StillwaveApp: App {
     }
 }
 
-/// App-wide object graph. Everything is local; there is no networking code in the app.
+/// App-wide object graph. Everything is local; the only network use is Apple's StoreKit
+/// for purchases (and ads for free users, once an ad SDK is added).
 @MainActor
 @Observable
 final class AppModel {
     let safety: SafetyMonitor
     let history: SessionHistory
     let session: SessionController
+    let store: Store
 
     init() {
         let safety = SafetyMonitor()
@@ -32,6 +34,7 @@ final class AppModel {
         self.safety = safety
         self.history = history
         self.session = SessionController(safety: safety, history: history)
+        self.store = Store()
         safety.start()
     }
 }

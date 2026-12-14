@@ -288,7 +288,8 @@ struct SessionSummaryView: View {
             Button("Done", action: onDone)
                 .buttonStyle(PrimaryButtonStyle(tint: mode.tint))
                 .padding(.horizontal, 24)
-                .padding(.bottom, 32)
+            AdSlot()
+                .padding(.bottom, 24)
         }
     }
 
