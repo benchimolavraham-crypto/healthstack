@@ -37,13 +37,13 @@ struct PaywallView: View {
 
                     VStack(spacing: 10) {
                         option(Store.lifetimeID, title: "Lifetime", badge: "Best value",
-                               price: price(Store.lifetimeID, fallback: "$59.99"),
+                               price: price(Store.lifetimeID, fallback: "$69.99"),
                                detail: "One payment. Yours forever. Family Sharing included.")
                         option(Store.annualID, title: "Yearly", badge: "7 days free",
-                               price: price(Store.annualID, fallback: "$19.99") + " / year",
+                               price: price(Store.annualID, fallback: "$29.99") + " / year",
                                detail: "Free for 7 days, then billed yearly. Cancel anytime.")
                         option(Store.monthlyID, title: "Monthly", badge: nil,
-                               price: price(Store.monthlyID, fallback: "$3.99") + " / month",
+                               price: price(Store.monthlyID, fallback: "$7.99") + " / month",
                                detail: "Billed monthly. Cancel anytime.")
                     }
 

@@ -196,9 +196,9 @@ in App Store Connect; the app shows whatever Apple returns.
 
 | Product ID | Type | Price |
 | --- | --- | --- |
-| `stillwave.lifetime` | Non-consumable, Family Sharing on | $59.99 |
-| `stillwave.premium.annual` | Auto-renewing, 1 year, 7-day free trial | $19.99 |
-| `stillwave.premium.monthly` | Auto-renewing, 1 month | $3.99 |
+| `stillwave.lifetime` | Non-consumable, Family Sharing on | $69.99 |
+| `stillwave.premium.annual` | Auto-renewing, 1 year, 7-day free trial | $29.99 |
+| `stillwave.premium.monthly` | Auto-renewing, 1 month | $7.99 |
 
 Both subscriptions go in one subscription group called "Stillwave Premium".
 
