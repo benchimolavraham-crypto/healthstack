@@ -1,0 +1,32 @@
+name: iOS build (Stillwave)
+
+on:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Build for iOS device (unsigned)
+        working-directory: ios/Stillwave
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Stillwave.xcodeproj \
+            -scheme Stillwave \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee build.log
+      - name: Show compiler errors and warnings
+        if: always()
+        working-directory: ios/Stillwave
+        run: grep -E "(error|warning): " build.log | sort -u | head -200 || true

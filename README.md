@@ -34,3 +34,10 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## iOS app: Stillwave
+
+The `ios/Stillwave` folder contains **Stillwave**, a fully offline native iOS meditation and
+sleep app (SwiftUI + AVFoundation). See [`ios/Stillwave/README.md`](ios/Stillwave/README.md)
+for features and step-by-step instructions to install it on your iPhone with a free Apple ID,
+and [`ios/Stillwave/SCIENCE.md`](ios/Stillwave/SCIENCE.md) for the literature review behind it.

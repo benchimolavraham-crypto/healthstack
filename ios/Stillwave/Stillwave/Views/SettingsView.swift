@@ -1,0 +1,147 @@
+import AVFoundation
+import SwiftUI
+
+struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+
+    @AppStorage(Prefs.voiceIdentifier) private var voiceIdentifier = ""
+    @AppStorage(Prefs.speechRate) private var speechRate = Prefs.defaultSpeechRate
+    @AppStorage(Prefs.showCaptions) private var showCaptions = true
+    @AppStorage(Prefs.shakeToStop) private var shakeToStop = true
+    @AppStorage(Prefs.torchMaxLevel) private var torchMaxLevel = Prefs.defaultTorchMaxLevel
+    @AppStorage(Prefs.torchAutoOffMinutes) private var torchAutoOffMinutes = Prefs.defaultTorchAutoOffMinutes
+    @AppStorage(Prefs.bellIntervalMinutes) private var bellIntervalMinutes = Prefs.defaultBellIntervalMinutes
+    @AppStorage(Prefs.photosensitivityAckVersion) private var ackVersion = 0
+
+    @State private var voices: [AVSpeechSynthesisVoice] = []
+    @State private var preview = GuideVoice()
+    @State private var confirmClearHistory = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                voiceSection
+                safetySection
+                sessionSection
+                dataSection
+                aboutSection
+            }
+            .scrollContentBackground(.hidden)
+            .background(Theme.background.ignoresSafeArea())
+            .navigationTitle("Settings")
+        }
+        .onAppear {
+            if voices.isEmpty { voices = GuideVoice.englishVoices() }
+        }
+        .confirmationDialog("Delete all practice history?", isPresented: $confirmClearHistory, titleVisibility: .visible) {
+            Button("Delete history", role: .destructive) { model.history.clear() }
+        }
+    }
+
+    private var voiceSection: some View {
+        Section {
+            Picker("Voice", selection: $voiceIdentifier) {
+                Text("Automatic (best installed)").tag("")
+                ForEach(voices, id: \.identifier) { voice in
+                    Text("\(voice.name) · \(voice.language) · \(voice.quality.label)").tag(voice.identifier)
+                }
+            }
+            VStack(alignment: .leading) {
+                Text("Speaking pace: \(Int(speechRate * 100))%")
+                Slider(value: $speechRate, in: 0.6...1.1, step: 0.05)
+            }
+            Toggle("Show guidance text on screen", isOn: $showCaptions)
+            Button("Preview voice") { previewVoice() }
+        } header: {
+            Text("Guide voice")
+        } footer: {
+            Text("For a much more natural voice, download an Enhanced or Premium English voice in iOS Settings › Accessibility › Spoken Content › Voices. It's free and works offline.")
+        }
+    }
+
+    private var safetySection: some View {
+        Section {
+            Toggle("Shake iPhone to stop", isOn: $shakeToStop)
+            VStack(alignment: .leading) {
+                Text("Flashlight brightness limit: \(Int(torchMaxLevel * 100))%")
+                Slider(value: $torchMaxLevel, in: 0.05...Double(LightSafety.absoluteMaxTorchLevel), step: 0.05)
+            }
+            VStack(alignment: .leading) {
+                Text("Flashlight auto-off after \(Int(torchAutoOffMinutes)) min")
+                Slider(value: $torchAutoOffMinutes, in: 5...LightSafety.maxContinuousTorchMinutes, step: 1)
+            }
+            LabeledContent("Device temperature", value: model.safety.thermalDescription)
+            if ackVersion > 0 {
+                Button("Show photosensitivity warning again") { ackVersion = 0 }
+            }
+            NavigationLink("Safety information") { SafetyInfoView() }
+        } header: {
+            Text("Safety")
+        } footer: {
+            Text("The flashlight never flashes or strobes, is capped at \(Int(LightSafety.absoluteMaxTorchLevel * 100))% brightness, and turns off automatically when the iPhone is warm, the battery is below \(Int(LightSafety.lowBatteryCutoff * 100))%, the app leaves the screen, or the time limit is reached.")
+        }
+    }
+
+    private var sessionSection: some View {
+        Section("Sessions") {
+            Stepper(value: $bellIntervalMinutes, in: 1...30, step: 1) {
+                Text("Interval bell every \(Int(bellIntervalMinutes)) min")
+            }
+        }
+    }
+
+    private var dataSection: some View {
+        Section {
+            LabeledContent("Sessions logged", value: "\(model.history.records.count)")
+            Button("Delete practice history", role: .destructive) { confirmClearHistory = true }
+        } header: {
+            Text("Your data")
+        } footer: {
+            Text("Everything stays on this iPhone. Stillwave has no accounts, analytics, advertising or network code.")
+        }
+    }
+
+    private var aboutSection: some View {
+        Section("About") {
+            LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
+            Text("Stillwave is a personal relaxation tool, not a medical device.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func previewVoice() {
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [])
+        try? AVAudioSession.sharedInstance().setActive(true)
+        preview.stop()
+        preview.voiceIdentifier = voiceIdentifier.isEmpty ? nil : voiceIdentifier
+        preview.rateMultiplier = Float(speechRate)
+        preview.speak("Take a slow breath in... and let it go. This is how your guide will sound.", volume: 0.9)
+    }
+}
+
+struct SafetyInfoView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                block("Emergency stop", "Tap End at the bottom of the session screen, or shake your iPhone. Light switches off first, then sound fades out in about a third of a second. The lock screen's pause and stop controls also work. Sessions pause automatically if headphones are unplugged or a call comes in.")
+                block("Light", "The flashlight effect is capped in brightness, changes no faster than one smooth swell every 5 seconds, and never switches abruptly on and off. iOS can also disable the torch when the device is hot. Don't use light effects if you have epilepsy, a history of seizures, or light-sensitive migraines. Point the light at a wall or ceiling.")
+                block("Heat & battery", "The torch turns off at the 'serious' thermal state and is limited to half brightness at 'fair'. It also turns off below 15% battery unless charging, and after your chosen time limit (maximum 30 minutes).")
+                block("Hearing", "Long listening at high volume can damage hearing. Keep sounds quiet, below conversation level, especially when falling asleep with headphones. Sleep sessions fade to silence and then stop.")
+                block("Mental health", "Meditation can sometimes bring up difficult feelings. That's common and usually passes, but if practice makes you feel worse, stop and consider talking to a professional. If you are in crisis, contact local emergency services.")
+                block("Not medical advice", "Stillwave doesn't diagnose, treat or prevent any condition. Binaural beats, noise and light are offered for comfort and relaxation, not as treatments.")
+            }
+            .padding(20)
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .navigationTitle("Safety")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func block(_ title: String, _ text: String) -> some View {
+        Card {
+            Text(title).font(Theme.title(19)).foregroundStyle(Theme.primaryText)
+            Text(text).font(Theme.body(14)).foregroundStyle(Theme.secondaryText).lineSpacing(2)
+        }
+    }
+}

@@ -1,0 +1,311 @@
+import SwiftUI
+
+struct SessionSetupView: View {
+    let mode: SessionMode
+    let onBegin: (SessionConfiguration) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var model
+    @State private var config: SessionConfiguration
+    @State private var showPhotosensitivityWarning = false
+
+    init(mode: SessionMode, onBegin: @escaping (SessionConfiguration) -> Void) {
+        self.mode = mode
+        self.onBegin = onBegin
+        _config = State(initialValue: SessionConfiguration.load(for: mode))
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    header
+                    guidanceCard
+                    durationCard
+                    soundCard
+                    breathCard
+                    lightCard
+                    fadeCard
+                    Button("Begin") { begin() }
+                        .buttonStyle(PrimaryButtonStyle(tint: mode.tint))
+                        .padding(.top, 6)
+                    Button("Restore defaults") { config = .defaults(for: mode) }
+                        .font(Theme.body(13))
+                        .foregroundStyle(Theme.tertiaryText)
+                        .frame(maxWidth: .infinity)
+                }
+                .padding(20)
+            }
+            .background(
+                ZStack {
+                    Theme.background
+                    LinearGradient(colors: [mode.tint.opacity(0.22), .clear], startPoint: .top, endPoint: .center)
+                }
+                .ignoresSafeArea()
+            )
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }.foregroundStyle(Theme.secondaryText)
+                }
+            }
+        }
+        .sheet(isPresented: $showPhotosensitivityWarning) {
+            PhotosensitivityWarningView(
+                onAccept: {
+                    UserDefaults.standard.set(Prefs.currentPhotosensitivityAckVersion, forKey: Prefs.photosensitivityAckVersion)
+                    showPhotosensitivityWarning = false
+                },
+                onDecline: {
+                    config.light = .screen
+                    showPhotosensitivityWarning = false
+                }
+            )
+        }
+    }
+
+    private func begin() {
+        config.save()
+        onBegin(config)
+        dismiss()
+    }
+
+    // MARK: Sections
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: mode.symbol)
+                .font(.system(size: 26, weight: .light))
+                .foregroundStyle(mode.tint)
+            Text(mode.title).font(Theme.display(34)).foregroundStyle(Theme.primaryText)
+            Text(mode.subtitle).font(Theme.body(15)).foregroundStyle(Theme.secondaryText)
+        }
+        .padding(.top, 8)
+    }
+
+    private var guidanceCard: some View {
+        Card {
+            SectionLabel(text: "Guidance")
+            Picker("Guidance", selection: $config.guided) {
+                Text("Guided voice").tag(true)
+                Text("Unguided").tag(false)
+            }
+            .pickerStyle(.segmented)
+            if config.guided {
+                Text("Original guidance spoken by your iPhone's built-in voice, with long silences between prompts.")
+                    .font(Theme.body(13)).foregroundStyle(Theme.tertiaryText)
+            } else {
+                Toggle(isOn: $config.intervalBells) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Interval bells").font(Theme.body(15)).foregroundStyle(Theme.primaryText)
+                        Text("A soft bell at regular intervals (set the spacing in Settings).")
+                            .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+                    }
+                }
+            }
+        }
+    }
+
+    private var durationCard: some View {
+        Card {
+            HStack {
+                SectionLabel(text: "Duration")
+                Spacer()
+                Text("\(config.minutes) min").font(Theme.label(14)).foregroundStyle(Theme.primaryText)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(mode.durationOptions, id: \.self) { minutes in
+                        Button { config.minutes = minutes } label: {
+                            Text("\(minutes)")
+                                .font(Theme.label(14))
+                                .frame(minWidth: 44)
+                                .padding(.vertical, 10)
+                                .padding(.horizontal, 6)
+                                .background(Capsule().fill(config.minutes == minutes ? mode.tint.opacity(0.85) : Theme.surfaceStrong))
+                                .foregroundStyle(config.minutes == minutes ? Color.black.opacity(0.85) : Theme.primaryText)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            Stepper(value: $config.minutes, in: 1...180) {
+                Text("Fine-tune").font(Theme.body(14)).foregroundStyle(Theme.secondaryText)
+            }
+        }
+    }
+
+    private var soundCard: some View {
+        Card {
+            SectionLabel(text: "Sound")
+            Toggle(isOn: $config.binauralEnabled) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Binaural beats").font(Theme.body(15)).foregroundStyle(Theme.primaryText)
+                    Text("Needs headphones. Evidence is mixed: treat it as a pleasant tone, not a brain switch.")
+                        .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+                }
+            }
+            if config.binauralEnabled {
+                LabeledSlider(title: "Beat frequency", value: $config.beatHz, range: 1...30, step: 0.5,
+                              valueText: String(format: "%.1f Hz · %@", config.beatHz, BeatBand.name(for: config.beatHz)))
+                LabeledSlider(title: "Carrier tone", value: $config.carrierHz, range: 120...400, step: 5,
+                              valueText: "\(Int(config.carrierHz)) Hz")
+                LabeledSlider(title: "Tone level", value: $config.toneLevel,
+                              valueText: "\(Int(config.toneLevel * 100))%")
+            }
+            Divider().overlay(Theme.stroke)
+            Text("Noise").font(Theme.body(15)).foregroundStyle(Theme.primaryText)
+            Picker("Noise", selection: $config.noise) {
+                ForEach(NoiseColor.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            Text(config.noise.detail).font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+            if config.noise != .off {
+                LabeledSlider(title: "Noise level", value: $config.noiseLevel,
+                              valueText: "\(Int(config.noiseLevel * 100))%")
+            }
+        }
+    }
+
+    private var breathCard: some View {
+        Card {
+            SectionLabel(text: "Breathing pace")
+            Picker("Breathing pace", selection: $config.breath) {
+                ForEach(BreathPattern.all) { pattern in
+                    Text(pattern.name).tag(pattern)
+                }
+            }
+            .pickerStyle(.segmented)
+            Text("\(config.breath.shortLabel) seconds · \(String(format: "%.1f", config.breath.breathsPerMinute)) breaths per minute. The orb and any light follow this pace.")
+                .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+        }
+    }
+
+    private var lightCard: some View {
+        Card {
+            SectionLabel(text: "Ambient light")
+            Picker("Light", selection: $config.light) {
+                ForEach(availableLightOptions) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: config.light) { _, newValue in
+                if newValue == .flashlight && !Prefs.hasAcknowledgedPhotosensitivity {
+                    showPhotosensitivityWarning = true
+                }
+            }
+
+            switch config.light {
+            case .off:
+                Text("Audio only. The screen can lock; sound continues in the background.")
+                    .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+            case .screen:
+                Text("A dim colour glow on screen that swells slowly with your breath. Keeps the screen on.")
+                    .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+            case .flashlight:
+                Picker("Pattern", selection: $config.lightPattern) {
+                    ForEach(LightPattern.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Never flashes: at most one slow swell every 5 seconds.", systemImage: "checkmark.shield")
+                    Label("Point the light at a wall or ceiling, not at your eyes.", systemImage: "lightbulb")
+                    Label("Turns off automatically if the iPhone gets warm, the battery is low, after a time limit, or when you leave the app.", systemImage: "thermometer")
+                    Label("Bright white light before bed can delay sleep. Prefer Screen glow for Sleep.", systemImage: "moon")
+                }
+                .font(Theme.body(12))
+                .foregroundStyle(Theme.secondaryText)
+                if model.safety.isWarm {
+                    Label("Your iPhone is warm, so the flashlight is unavailable right now.", systemImage: "exclamationmark.triangle")
+                        .font(Theme.body(12)).foregroundStyle(Theme.warning)
+                }
+            }
+        }
+    }
+
+    private var availableLightOptions: [LightOption] {
+        TorchController.isSupported ? LightOption.allCases : [.off, .screen]
+    }
+
+    private var fadeCard: some View {
+        Card {
+            SectionLabel(text: "Fade-out")
+            LabeledSlider(title: mode == .sleep ? "Fade sound and light before the end" : "Fade before the end",
+                          value: $config.fadeMinutes, range: 0...mode.maxFadeMinutes, step: 0.5,
+                          valueText: fadeText)
+            Text(mode == .sleep
+                 ? "Sound and light fade gradually to silence and darkness, then everything stops."
+                 : "Sound eases out before a closing bell.")
+                .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+        }
+    }
+
+    private var fadeText: String {
+        let effective = min(config.fadeMinutes, Double(config.minutes) / 2)
+        if effective <= 0 { return "None" }
+        return effective < 1 ? "\(Int(effective * 60)) s" : String(format: "%.1f min", effective)
+    }
+}
+
+struct PhotosensitivityWarningView: View {
+    let onAccept: () -> Void
+    let onDecline: () -> Void
+    @State private var confirmed = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.system(size: 34, weight: .light))
+                    .foregroundStyle(Theme.warning)
+                    .padding(.top, 28)
+                Text("Photosensitivity warning")
+                    .font(Theme.display(30))
+                    .foregroundStyle(Theme.primaryText)
+                Text("A small percentage of people can have seizures triggered by light patterns, sometimes without any previous history. Stillwave's flashlight effect is designed to stay far below known trigger rates: it changes slowly and smoothly and never flashes or strobes. Even so, please do not use it if any of the following apply:")
+                    .font(Theme.body(15))
+                    .foregroundStyle(Theme.secondaryText)
+                    .lineSpacing(3)
+                VStack(alignment: .leading, spacing: 10) {
+                    bullet("You have epilepsy or have ever had a seizure.")
+                    bullet("You have a family history of epilepsy or photosensitivity.")
+                    bullet("You get migraines triggered by light.")
+                    bullet("You have a condition or take medication that makes you sensitive to light.")
+                    bullet("You are pregnant, or the light would be seen by a child, without first checking with a clinician.")
+                }
+                Text("Stop immediately and seek medical advice if you notice dizziness, altered vision, eye or muscle twitching, disorientation, or any involuntary movement. Tap End or shake your iPhone to stop.")
+                    .font(Theme.body(15))
+                    .foregroundStyle(Theme.secondaryText)
+                    .lineSpacing(3)
+
+                Button { confirmed.toggle() } label: {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: confirmed ? "checkmark.square.fill" : "square")
+                            .font(.system(size: 20))
+                            .foregroundStyle(confirmed ? Theme.warning : Theme.secondaryText)
+                        Text("I have read this warning, none of the above applies to me, and I'll point the light away from my eyes.")
+                            .font(Theme.body(15))
+                            .foregroundStyle(Theme.primaryText)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+                .buttonStyle(.plain)
+
+                Button("Enable flashlight") { onAccept() }
+                    .buttonStyle(PrimaryButtonStyle(tint: Theme.warning))
+                    .disabled(!confirmed)
+                    .opacity(confirmed ? 1 : 0.4)
+                Button("Use screen glow instead") { onDecline() }
+                    .buttonStyle(GhostButtonStyle())
+            }
+            .padding(24)
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .interactiveDismissDisabled()
+    }
+
+    private func bullet(_ text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Circle().fill(Theme.warning).frame(width: 5, height: 5).padding(.top, 7)
+            Text(text).font(Theme.body(15)).foregroundStyle(Theme.primaryText)
+        }
+    }
+}

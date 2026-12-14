@@ -1,0 +1,119 @@
+import SwiftUI
+
+struct HomeView: View {
+    @Environment(AppModel.self) private var model
+    @State private var selectedMode: SessionMode?
+    @State private var pendingStart: SessionConfiguration?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    header
+                    stats
+                    VStack(alignment: .leading, spacing: 14) {
+                        SectionLabel(text: "Practices")
+                        ForEach(SessionMode.allCases) { mode in
+                            Button { selectedMode = mode } label: { ModeCard(mode: mode) }
+                                .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 32)
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .sheet(item: $selectedMode, onDismiss: startPendingSession) { mode in
+            SessionSetupView(mode: mode) { config in
+                pendingStart = config
+            }
+            .environment(model)
+        }
+    }
+
+    private func startPendingSession() {
+        guard let config = pendingStart else { return }
+        pendingStart = nil
+        model.session.start(config)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
+                .font(Theme.label(12))
+                .foregroundStyle(Theme.tertiaryText)
+                .textCase(.uppercase)
+            Text(greeting)
+                .font(Theme.display(36))
+                .foregroundStyle(Theme.primaryText)
+        }
+        .padding(.top, 24)
+    }
+
+    private var greeting: String {
+        switch Calendar.current.component(.hour, from: Date()) {
+        case 5..<12: return "Good morning"
+        case 12..<17: return "Good afternoon"
+        case 17..<22: return "Good evening"
+        default: return "Rest well"
+        }
+    }
+
+    private var stats: some View {
+        let history = model.history
+        return HStack(spacing: 12) {
+            stat(value: "\(history.minutesThisWeek)", label: "min this week")
+            stat(value: "\(history.streakDays)", label: history.streakDays == 1 ? "day streak" : "days streak")
+            stat(value: "\(history.totalMinutes)", label: "min total")
+        }
+    }
+
+    private func stat(value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(value).font(Theme.numeric(28)).foregroundStyle(Theme.primaryText)
+            Text(label).font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.surface))
+    }
+}
+
+struct ModeCard: View {
+    let mode: SessionMode
+
+    var body: some View {
+        HStack(spacing: 16) {
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: mode.gradient, center: UnitPoint(x: 0.35, y: 0.3),
+                                         startRadius: 2, endRadius: 34))
+                    .frame(width: 52, height: 52)
+                    .shadow(color: mode.tint.opacity(0.45), radius: 14)
+                Image(systemName: mode.symbol)
+                    .font(.system(size: 19, weight: .light))
+                    .foregroundStyle(.white.opacity(0.92))
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(mode.title).font(Theme.title(20)).foregroundStyle(Theme.primaryText)
+                Text(mode.subtitle).font(Theme.body(13)).foregroundStyle(Theme.secondaryText)
+            }
+            Spacer(minLength: 8)
+            Text("\(SessionConfiguration.load(for: mode).minutes) min")
+                .font(Theme.label(12))
+                .foregroundStyle(Theme.tertiaryText)
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(LinearGradient(colors: [mode.tint.opacity(0.16), Theme.surface],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.stroke, lineWidth: 0.5))
+        )
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens session setup")
+    }
+}
