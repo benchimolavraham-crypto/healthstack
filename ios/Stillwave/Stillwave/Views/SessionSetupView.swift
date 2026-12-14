@@ -39,6 +39,7 @@ struct SessionSetupView: View {
                     breathCard
                     lightCard
                     fadeCard
+                    if mode == .sleep { GentleWakeCard(tint: mode.tint) }
                     Button("Begin") { tryBegin() }
                         .buttonStyle(PrimaryButtonStyle(tint: mode.tint))
                         .padding(.top, 6)

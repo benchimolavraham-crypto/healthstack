@@ -11,9 +11,11 @@ struct StillwaveApp: App {
                 .environment(model)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
+                .onOpenURL { url in model.handleOpenURL(url) }
         }
         .onChange(of: scenePhase) { _, newPhase in
             model.session.handleScenePhase(newPhase)
+            if newPhase == .active { model.syncSystemIntegration() }
         }
     }
 }
@@ -45,5 +47,12 @@ final class AppModel {
         self.ads = FullScreenAds()
         self.favorites = Favorites()
         safety.start()
+        connectSystemIntegration()
     }
+
+    /// A practice asked for by Siri, Shortcuts, a widget or a link (see SystemIntegration.swift).
+    /// Home opens its setup and clears this.
+    var pendingLaunch: SessionMode? = nil
+    /// Goes up with each such request, so the tab view can return to Practice.
+    var launchRequestCount = 0
 }

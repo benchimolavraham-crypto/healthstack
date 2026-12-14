@@ -25,9 +25,26 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>StillwaveAppGroup</key>
+	<string>group.$(STILLWAVE_BUNDLE_ID)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(STILLWAVE_BUNDLE_ID)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>stillwave</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>If you turn on "Save to Apple Health", Stillwave adds the length of each finished session to Apple Health as Mindful Minutes. Nothing is sent anywhere.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Stillwave does not read your health data. It only adds Mindful Minutes when you turn on "Save to Apple Health".</string>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>If you turn on "Wake me gently", Stillwave sets an alarm for the wake time you chose, so you wake up even if the app was closed overnight.</string>
 </dict>
 </plist>

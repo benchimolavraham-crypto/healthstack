@@ -143,6 +143,7 @@ The App stores the following **only on your iPhone**, in the App's private stora
 - your practice history (date, practice, length, whether it finished or was ended early), and any optional mood check-in or note you add after a session;
 - which days of a program you have finished, and when;
 - your optional daily reminder setting and time;
+- your optional "Wake me gently" setting and wake time;
 - your age confirmation, health screening answers, and the date and version of the Terms you accepted.
 
 None of this ever leaves your device through the App. Your device may include it in your own iCloud or iTunes device backup if you have backups turned on. Apple handles those backups under its own privacy policy. Deleting the App deletes this data, and you can also clear your practice history in Settings.
@@ -166,6 +167,18 @@ If you turn on "Save to Apple Health" in Settings, the App asks for permission t
 ### Reminders (optional)
 
 If you turn on a daily reminder, the App asks once whether it may send you notifications, and your iPhone schedules and delivers the reminder itself. Nothing is sent to us.
+
+### Wake-up alarm (optional)
+
+If you turn on "Wake me gently", the App asks once whether it may set alarms (on iOS 26 and later) or send notifications. Your iPhone then schedules the wake-up alarm or notification itself, at the time you chose. Nothing is sent to us.
+
+### Widgets, Lock Screen and Siri (optional)
+
+If you add a Stillwave widget, the App shares your current streak and recent minutes with it through storage that stays on your iPhone. While a session plays, the App can show a countdown on the Lock Screen and in the Dynamic Island; you can turn this off in Settings. If you use Siri or the Shortcuts app to start a practice, the request is handled by Apple under its own privacy policy, and the App only learns which practice to open. Nothing is sent to us.
+
+### Apple Watch (optional)
+
+The Stillwave app on Apple Watch remembers only the breathing pattern and length you last chose, on the watch itself. It does not exchange data with your iPhone, does not use Apple Health, and sends nothing to us.
 
 ## Children
 

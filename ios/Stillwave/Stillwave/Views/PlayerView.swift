@@ -14,6 +14,8 @@ struct PlayerView: View {
 
         ZStack {
             Theme.background.ignoresSafeArea()
+            // "Wake me gently": a slow, warm sunrise glow (only during the sunrise).
+            SunriseGlowLayer(runner: session.gentleWake)
 
             if session.isActive {
                 // Background glow (full screen, behind everything).
@@ -92,6 +94,7 @@ struct PlayerView: View {
                     session.dismiss()
                     showBetweenSessionsAd(after: mode)
                 }
+                .safeAreaInset(edge: .top) { GentleWakeNightBanner(runner: session.gentleWake) }
             }
         }
         .statusBarHidden(dimmed)

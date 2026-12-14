@@ -54,9 +54,11 @@ final class SessionController {
     private let voice = GuideVoice()
     private let torch = TorchController()
     /// Lock Screen / Dynamic Island countdown (see SessionLiveActivity.swift).
-    @ObservationIgnored private let liveActivity = SessionActivityController()
+    private let liveActivity = SessionActivityController()
     private let safety: SafetyMonitor
     private let history: SessionHistory
+    /// "Wake me gently": the sunrise and backup alarm after Sleep (see GentleWake.swift).
+    let gentleWake: GentleWakeRunner
 
     // MARK: Internal state
 
@@ -94,6 +96,8 @@ final class SessionController {
     init(safety: SafetyMonitor, history: SessionHistory) {
         self.safety = safety
         self.history = history
+        self.gentleWake = GentleWakeRunner()
+        gentleWake.attach(engine: engine)
         voice.onSpeakingChanged = { [weak self] speaking in
             MainActor.assumeIsolated { self?.speakingChanged(speaking) }
         }
@@ -149,6 +153,7 @@ final class SessionController {
         pomodoroBed = 1
         config = configuration
         loadPreferences()
+        gentleWake.sessionWillStart(mode: configuration.mode)
 
         clockBase = 0
         segmentStart = uptime
@@ -262,6 +267,7 @@ final class SessionController {
         notice = nil
         torchStatus = .notUsed
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        gentleWake.endNight()
     }
 
     private func finish(as outcome: SessionPhase) {
@@ -300,12 +306,16 @@ final class SessionController {
                                       seconds: t, completed: outcome == .completed)
             history.record(entry)
             lastRecordID = entry.id
+            WidgetBridge.publish(history)
         }
+        liveActivity.end()
         if outcome == .completed, let programDay = config.programDay {
             ProgramProgress.shared.markCompleted(programDay)
         }
         phase = outcome
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        // After a completed Sleep session the wake-up may keep a soft sound going.
+        gentleWake.sessionDidFinish(completed: outcome == .completed)
     }
 
     // MARK: Timer

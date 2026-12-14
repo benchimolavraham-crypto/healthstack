@@ -54,6 +54,7 @@ struct RootView: View {
 }
 
 struct MainTabView: View {
+    @Environment(AppModel.self) private var model
     @State private var tab = MainTabView.initialTab
 
     var body: some View {
@@ -68,6 +69,8 @@ struct MainTabView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
                 .tag(2)
         }
+        // Siri, a widget or a link asked for a practice: show Practice, where its setup opens.
+        .onChange(of: model.launchRequestCount) { _, _ in tab = 0 }
     }
 
     private static var initialTab: Int {

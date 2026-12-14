@@ -52,6 +52,17 @@ struct HomeView: View {
             }
             .environment(model)
         }
+        // Siri, Shortcuts, a widget or a link asked for a practice: open its setup.
+        .onAppear { openPendingLaunch() }
+        .onChange(of: model.pendingLaunch) { _, _ in openPendingLaunch() }
+    }
+
+    private func openPendingLaunch() {
+        guard let mode = model.pendingLaunch else { return }
+        model.pendingLaunch = nil
+        // A session already playing is never interrupted.
+        guard !model.session.isPresentingPlayer else { return }
+        selectedMode = mode
     }
 
     private var premiumCard: some View {

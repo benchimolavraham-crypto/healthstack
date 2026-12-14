@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.torchAutoOffMinutes) private var torchAutoOffMinutes = Prefs.defaultTorchAutoOffMinutes
     @AppStorage(Prefs.bellIntervalMinutes) private var bellIntervalMinutes = Prefs.defaultBellIntervalMinutes
     @AppStorage(Prefs.photosensitivityAckVersion) private var ackVersion = 0
+    @AppStorage(GentleWake.enabledKey) private var wakeEnabled = false
 
     @State private var voices: [AVSpeechSynthesisVoice] = []
     @State private var preview = GuideVoice()
@@ -29,6 +30,7 @@ struct SettingsView: View {
                 sessionSection
                 ReminderSettingsSection()
                 HealthSettingsSection()
+                SystemSettingsSection()
                 dataSection
                 legalSection
                 aboutSection
@@ -169,6 +171,9 @@ struct SettingsView: View {
             Stepper(value: $bellIntervalMinutes, in: 1...30, step: 1) {
                 Text("Interval bell every \(Int(bellIntervalMinutes)) min")
             }
+            NavigationLink { GentleWakeSettingsView() } label: {
+                LabeledContent("Wake me gently (Sleep)", value: wakeEnabled ? "On" : "Off")
+            }
             NavigationLink("Retake quiz") { RetakeQuizView() }
         }
     }
@@ -240,7 +245,7 @@ struct SafetyInfoView: View {
                 block("Emergency stop", "Tap End at the bottom of the session screen, or shake your iPhone. Light switches off first, then sound fades out in about a third of a second. The lock screen's pause and stop controls also work. Sessions pause automatically if headphones are unplugged or a call comes in.")
                 block("Light", "The flashlight effect is capped in brightness, changes no faster than one smooth swell every 5 seconds, and never switches abruptly on and off. iOS can also disable the torch when the device is hot. Don't use light effects if you have epilepsy, a history of seizures, or light-sensitive migraines. Point the light at a wall or ceiling.")
                 block("Heat & battery", "The torch turns off at the 'serious' thermal state and is limited to half brightness at 'fair'. It also turns off below 15% battery unless charging, and after your chosen time limit (maximum 30 minutes).")
-                block("Hearing", "Long listening at high volume can damage hearing. Keep sounds quiet, below conversation level, especially when falling asleep with headphones. Sleep sessions fade to silence and then stop.")
+                block("Hearing", "Long listening at high volume can damage hearing. Keep sounds quiet, below conversation level, especially when falling asleep with headphones. Sleep sessions fade to silence and then stop, unless you turn on Wake me gently's soft sound, which stays very quiet until the sunrise.")
                 block("Mental health", "Meditation can sometimes bring up difficult feelings. That's common and usually passes, but if practice makes you feel worse, stop and consider talking to a professional. If you are in crisis, contact local emergency services.")
                 block("Not medical advice", "Stillwave doesn't diagnose, treat or prevent any condition. Binaural beats, noise and light are offered for comfort and relaxation, not as treatments.")
             }

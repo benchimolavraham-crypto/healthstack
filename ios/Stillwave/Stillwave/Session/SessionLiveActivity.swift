@@ -6,13 +6,15 @@ import ActivityKit
 /// Starts, updates and ends the session's Live Activity (Lock Screen and Dynamic Island).
 /// Updates are local only (no push), and only at start, pause, resume and the end: the
 /// countdown itself is drawn by the system from the end time.
-@MainActor
 final class SessionActivityController {
     #if canImport(ActivityKit)
     private var activity: Activity<SessionActivityAttributes>?
     #endif
 
+    init() {}
+
     /// Brings the Live Activity in line with the session: starts one if needed, or updates it.
+    @MainActor
     func sync(with session: SessionController) {
         #if canImport(ActivityKit)
         guard session.isActive, SystemIntegrationPrefs.liveActivityEnabled else {
@@ -43,6 +45,7 @@ final class SessionActivityController {
     }
 
     /// Removes the Live Activity straight away.
+    @MainActor
     func end() {
         #if canImport(ActivityKit)
         guard let current = activity else { return }
@@ -60,6 +63,7 @@ final class SessionActivityController {
         #endif
     }
 
+    @MainActor
     private static func detail(for session: SessionController) -> String {
         let config = session.config
         var parts: [String] = [session.playerSubtitle]

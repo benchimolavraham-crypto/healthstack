@@ -73,9 +73,31 @@ supports (see [SCIENCE.md](SCIENCE.md)) and **it never strobes**.
   an optional short note, kept with that session in History. Never required.
 * **Daily reminder (optional):** Settings › Reminders schedules a gentle "Time to unwind"
   local notification at the time you choose.
+* **Wake me gently (optional, off by default):** on the Sleep setup screen (or Settings ›
+  Sessions), pick a wake time. Over the last 10–20 minutes, singing bowls and soft bells
+  rise slowly and, if the screen is on, a warm glow brightens (never flashing; off when the
+  health check restricts light). An optional very quiet brown noise keeps the app awake after
+  the session so the sunrise can play. A backup alarm is set too: an AlarmKit alarm on iOS 26+,
+  otherwise a time-sensitive notification with two repeats. Changing or turning off the time
+  replaces or cancels it (`Session/GentleWake.swift`, `Views/GentleWakeViews.swift`).
 * **Apple Health (optional):** Settings › Apple Health › "Save to Apple Health" writes each
   finished session as Mindful Minutes. Write-only; permission is asked only when you turn
   it on (HealthKit entitlement in `Stillwave/Stillwave.entitlements`).
+* **Siri, Shortcuts, widgets and the Lock Screen:** "Start sleep in Stillwave" (and Start
+  Stress Relief, Focus, Meditate, Deep Relaxation) in Siri, Spotlight and the Shortcuts
+  app; a quick-start widget for the Home Screen and Lock Screen showing your streak and
+  opening the practice you pick; a Lock Screen / Dynamic Island countdown while a session
+  plays (Settings › "Countdown on Lock Screen"); and on iOS 18 a **Start Sleep** control for
+  Control Center. Each opens that practice's setup with your last settings, one tap from
+  starting; a session already playing is never interrupted. Links work too:
+  `stillwave://start?mode=sleep`. The widgets read the streak from the app's App Group on
+  the iPhone; nothing is sent anywhere.
+* **Apple Watch breathing:** a small watch app (watchOS 10+) installed alongside the
+  iPhone app. Pick one of the same four patterns (Relaxed, Sleep, Resonance, Box) and
+  1–20 minutes; a ring swells and settles with each breath and the watch taps your wrist
+  at every change, so you can follow it with the wrist down or eyes closed (it keeps
+  running through a mindfulness session). It works on its own: no iPhone connection,
+  account or network, and it's free.
 * **Fair billing:** a plain "How billing works" note on the paywall, an optional on-device
   reminder 2 days before a free trial ends, the trial end date in Settings, one-tap
   "Manage or cancel subscription", Family Sharing on every plan, and a "Can't afford
@@ -109,10 +131,15 @@ Apple ID.
 2. In the left sidebar click the blue **Stillwave** project icon, then select the
    **Stillwave** target, then the **Signing & Capabilities** tab.
 3. Tick **Automatically manage signing**.
-4. Set **Team** to *Your Name (Personal Team)*.
-5. Change **Bundle Identifier** from `com.yourname.stillwave` to something unique, for
-   example `com.janedoe.stillwave`. Free accounts can't reuse an identifier that someone
-   else has registered. If Xcode shows a red error here, change the identifier again.
+4. Set **Team** to *Your Name (Personal Team)*. Do the same for the **StillwaveWidgets**
+   target (the widgets, Live Activity and Control Center control) and the
+   **Stillwave Watch** target (the Apple Watch app; its identifier adds `.watchkitapp`).
+5. Choose a unique identifier, for example `com.janedoe.stillwave`. Free accounts can't
+   reuse an identifier that someone else has registered. Set it once: select the blue
+   **Stillwave** project (not a target) › **Build Settings**, search for
+   `STILLWAVE_BUNDLE_ID` and replace `com.yourname.stillwave`. The app uses it as is, the
+   widgets add `.widgets`, and both share the App Group `group.<your identifier>`. If Xcode
+   shows a red error, change the identifier again.
 
 ### 4. Prepare the iPhone
 
@@ -192,6 +219,13 @@ ios/Stillwave/
 ├── Info.plist                 Background audio + dark appearance
 ├── Stillwave.storekit         Local StoreKit products for testing purchases
 ├── project.yml                XcodeGen fallback
+├── Shared/                    Compiled into the app and the widgets: links, App Group store,
+│                              "Start …" App Intents, Live Activity attributes, Start Sleep control
+├── StillwaveWidgets/          Widget extension: quick-start widget, Live Activity / Dynamic Island
+├── StillwaveWidgets-Info.plist, StillwaveWidgets.entitlements
+├── StillwaveWatch/            Apple Watch app: pattern and length, breathing ring, wrist taps,
+│                              mindfulness runtime session (standalone, embedded in the iOS app)
+├── StillwaveWatch-Info.plist  WKApplication, mindfulness background mode
 └── Stillwave/
     ├── App/                   App entry point and object graph
     ├── Audio/                 SynthCore (tones/noise), MusicCore (generative music), SoundEngine,
@@ -290,7 +324,8 @@ subscriptions and hides it once it has been used.
 
 Without ads, the app makes no network requests and asks for no permissions up front.
 Notification permission is requested only when you start a free trial (for the reminder) or turn on the
-daily reminder, and Apple Health access (write-only, Mindful Minutes) only when you turn on "Save to Apple
+daily reminder; alarm (or notification) permission only when you turn on Wake me gently;
+and Apple Health access (write-only, Mindful Minutes) only when you turn on "Save to Apple
 Health". Health data is never read or sent anywhere. Torch control doesn't need
 camera access. Settings and your practice log are stored only in the app's local
 `UserDefaults`.
