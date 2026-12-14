@@ -31,7 +31,7 @@ loudnorm I=-19, 24 kHz mono AAC 40 kbps, faststart).
 
 Quality check: every rendered line is transcribed with Whisper base.en (openai/whisper-base.en via
 transformers) and compared word by word with the script. A line is re-rendered with a different
-seed (up to 4 more times, 12 for one- and two-word lines, keeping the best take) if the word error rate is above 0.15, or its length
+seed (up to 4 more times, 12 for lines made only of one- and two-word chunks, keeping the best take) if the word error rate is above 0.15, or its length
 is under 0.5x or over 1.8x the same line in the "willow" voice.
 
 Pacing: each mode gets one ffmpeg atempo factor (never below 0.85) so its total length lands near
@@ -254,7 +254,7 @@ def main():
             wav, meta = cache_paths(line)
             target = ref.get(line["id"], {}).get("duration")
             best = None
-            tries = SHORT_RETRIES if len(words(line["text"])) <= 2 else RETRIES
+            tries = SHORT_RETRIES if max(len(c.split()) for c, _ in chunks(line["text"])) <= 2 else RETRIES
             for attempt in range(tries + 1):
                 # Seed fixed per line (from its id), so a resumed run reproduces the same takes.
                 seed = int(fnv1a32(line["id"]), 16) % 1_000_003 + attempt * 7919
