@@ -139,7 +139,14 @@ def duration(path):
 def words(text):
     text = text.lower().replace("’", "'").replace("-", " ")
     text = re.sub(r"[^a-z0-9' ]+", " ", text)
-    return [w.strip("'") for w in text.split() if w.strip("'")]
+    out = [w.strip("'") for w in text.split() if w.strip("'")]
+    # Whisper writes numbers as digits ("Ten" -> "10").
+    return [NUMBERS.get(w, w) for w in out]
+
+
+NUMBERS = dict(enumerate("zero one two three four five six seven eight nine ten eleven twelve "
+                         "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split()))
+NUMBERS = {str(k): v for k, v in NUMBERS.items()}
 
 
 def wer(ref, hyp):
