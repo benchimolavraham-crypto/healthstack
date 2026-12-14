@@ -27,6 +27,21 @@
    "file": "maya_deepRelaxation_arrive_04",
    "hash": "566ec18d"
   },
+  "deepRelaxation.opposites.00": {
+   "duration": 5.4,
+   "file": "maya_deepRelaxation_opposites_00",
+   "hash": "b66e784b"
+  },
+  "deepRelaxation.opposites.01": {
+   "duration": 6.1,
+   "file": "maya_deepRelaxation_opposites_01",
+   "hash": "e3de9e63"
+  },
+  "deepRelaxation.opposites.02": {
+   "duration": 6.2,
+   "file": "maya_deepRelaxation_opposites_02",
+   "hash": "7153e64f"
+  },
   "deepRelaxation.pmr.00": {
    "duration": 7.5,
    "file": "maya_deepRelaxation_pmr_00",
@@ -51,6 +66,291 @@
    "duration": 7.4,
    "file": "maya_deepRelaxation_pmr_04",
    "hash": "45a7e2ff"
+  },
+  "deepRelaxation.pmr.05": {
+   "duration": 6.1,
+   "file": "maya_deepRelaxation_pmr_05",
+   "hash": "ba9bf16b"
+  },
+  "deepRelaxation.pmr.06": {
+   "duration": 4.0,
+   "file": "maya_deepRelaxation_pmr_06",
+   "hash": "baecdbb6"
+  },
+  "deepRelaxation.pmr.07": {
+   "duration": 2.768,
+   "file": "maya_deepRelaxation_pmr_07",
+   "hash": "f55dd10c"
+  },
+  "deepRelaxation.pmr.08": {
+   "duration": 4.0,
+   "file": "maya_deepRelaxation_pmr_08",
+   "hash": "004bbb41"
+  },
+  "deepRelaxation.pmr.09": {
+   "duration": 3.8,
+   "file": "maya_deepRelaxation_pmr_09",
+   "hash": "1d7a244b"
+  },
+  "deepRelaxation.pmr.10": {
+   "duration": 8.5,
+   "file": "maya_deepRelaxation_pmr_10",
+   "hash": "e2c5908c"
+  },
+  "deepRelaxation.rest.00": {
+   "duration": 7.2,
+   "file": "maya_deepRelaxation_rest_00",
+   "hash": "7a399f5e"
+  },
+  "deepRelaxation.rest.01": {
+   "duration": 6.1,
+   "file": "maya_deepRelaxation_rest_01",
+   "hash": "c2de6e0d"
+  },
+  "deepRelaxation.return.00": {
+   "duration": 8.3,
+   "file": "maya_deepRelaxation_return_00",
+   "hash": "af209110"
+  },
+  "deepRelaxation.return.01": {
+   "duration": 2.512,
+   "file": "maya_deepRelaxation_return_01",
+   "hash": "1c758d01"
+  },
+  "deepRelaxation.return.02": {
+   "duration": 3.1,
+   "file": "maya_deepRelaxation_return_02",
+   "hash": "f5351e51"
+  },
+  "deepRelaxation.return.03": {
+   "duration": 5.1,
+   "file": "maya_deepRelaxation_return_03",
+   "hash": "d43eabb0"
+  },
+  "deepRelaxation.return.04": {
+   "duration": 3.2,
+   "file": "maya_deepRelaxation_return_04",
+   "hash": "ff4a18b2"
+  },
+  "deepRelaxation.return.05": {
+   "duration": 6.4,
+   "file": "maya_deepRelaxation_return_05",
+   "hash": "fef111a1"
+  },
+  "deepRelaxation.safe-place.00": {
+   "duration": 11.6,
+   "file": "maya_deepRelaxation_safe_place_00",
+   "hash": "9d713c6f"
+  },
+  "deepRelaxation.safe-place.01": {
+   "duration": 7.8,
+   "file": "maya_deepRelaxation_safe_place_01",
+   "hash": "78c7c90f"
+  },
+  "deepRelaxation.safe-place.02": {
+   "duration": 8.3,
+   "file": "maya_deepRelaxation_safe_place_02",
+   "hash": "490d2e10"
+  },
+  "deepRelaxation.safe-place.03": {
+   "duration": 6.2,
+   "file": "maya_deepRelaxation_safe_place_03",
+   "hash": "7e973610"
+  },
+  "deepRelaxation.safe-place.04": {
+   "duration": 6.2,
+   "file": "maya_deepRelaxation_safe_place_04",
+   "hash": "a0f01fa7"
+  },
+  "deepRelaxation.safe-place.05": {
+   "duration": 4.9,
+   "file": "maya_deepRelaxation_safe_place_05",
+   "hash": "846a1c5a"
+  },
+  "deepRelaxation.staircase.00": {
+   "duration": 12.0,
+   "file": "maya_deepRelaxation_staircase_00",
+   "hash": "fea67a89"
+  },
+  "deepRelaxation.staircase.01": {
+   "duration": 1.253,
+   "file": "maya_deepRelaxation_staircase_01",
+   "hash": "4f60b06a"
+  },
+  "deepRelaxation.staircase.02": {
+   "duration": 2.476,
+   "file": "maya_deepRelaxation_staircase_02",
+   "hash": "70fa5747"
+  },
+  "deepRelaxation.staircase.03": {
+   "duration": 2.192,
+   "file": "maya_deepRelaxation_staircase_03",
+   "hash": "cef23004"
+  },
+  "deepRelaxation.staircase.04": {
+   "duration": 1.381,
+   "file": "maya_deepRelaxation_staircase_04",
+   "hash": "7e85355c"
+  },
+  "deepRelaxation.staircase.05": {
+   "duration": 2.674,
+   "file": "maya_deepRelaxation_staircase_05",
+   "hash": "96991387"
+  },
+  "deepRelaxation.staircase.06": {
+   "duration": 1.416,
+   "file": "maya_deepRelaxation_staircase_06",
+   "hash": "f9e73029"
+  },
+  "deepRelaxation.staircase.07": {
+   "duration": 2.322,
+   "file": "maya_deepRelaxation_staircase_07",
+   "hash": "b8a13fb0"
+  },
+  "deepRelaxation.staircase.08": {
+   "duration": 1.256,
+   "file": "maya_deepRelaxation_staircase_08",
+   "hash": "2d55162f"
+  },
+  "deepRelaxation.staircase.09": {
+   "duration": 2.595,
+   "file": "maya_deepRelaxation_staircase_09",
+   "hash": "036e9467"
+  },
+  "deepRelaxation.staircase.10": {
+   "duration": 5.4,
+   "file": "maya_deepRelaxation_staircase_10",
+   "hash": "74d85d37"
+  },
+  "meditate.anchor.00": {
+   "duration": 4.9,
+   "file": "maya_meditate_anchor_00",
+   "hash": "f52c0398"
+  },
+  "meditate.anchor.01": {
+   "duration": 10.4,
+   "file": "maya_meditate_anchor_01",
+   "hash": "26f628a8"
+  },
+  "meditate.anchor.02": {
+   "duration": 7.0,
+   "file": "maya_meditate_anchor_02",
+   "hash": "1c93a3b5"
+  },
+  "meditate.anchor.03": {
+   "duration": 9.6,
+   "file": "maya_meditate_anchor_03",
+   "hash": "53a3ab51"
+  },
+  "meditate.anchor.04": {
+   "duration": 5.2,
+   "file": "maya_meditate_anchor_04",
+   "hash": "aae03b95"
+  },
+  "meditate.arrive.00": {
+   "duration": 7.1,
+   "file": "maya_meditate_arrive_00",
+   "hash": "c7bb5e72"
+  },
+  "meditate.arrive.01": {
+   "duration": 6.6,
+   "file": "maya_meditate_arrive_01",
+   "hash": "d197b33c"
+  },
+  "meditate.arrive.02": {
+   "duration": 2.063,
+   "file": "maya_meditate_arrive_02",
+   "hash": "7cc661ff"
+  },
+  "meditate.arrive.03": {
+   "duration": 0.947,
+   "file": "maya_meditate_arrive_03",
+   "hash": "94d6337c"
+  },
+  "meditate.arrive.04": {
+   "duration": 2.901,
+   "file": "maya_meditate_arrive_04",
+   "hash": "59937cf0"
+  },
+  "meditate.arrive.05": {
+   "duration": 1.336,
+   "file": "maya_meditate_arrive_05",
+   "hash": "d79b74b2"
+  },
+  "meditate.close.00": {
+   "duration": 3.5,
+   "file": "maya_meditate_close_00",
+   "hash": "4bb42d0d"
+  },
+  "meditate.close.01": {
+   "duration": 6.5,
+   "file": "maya_meditate_close_01",
+   "hash": "b9ac9c5f"
+  },
+  "meditate.close.02": {
+   "duration": 2.018,
+   "file": "maya_meditate_close_02",
+   "hash": "1b00a34e"
+  },
+  "meditate.close.03": {
+   "duration": 6.0,
+   "file": "maya_meditate_close_03",
+   "hash": "f1c40d19"
+  },
+  "meditate.kindness.00": {
+   "duration": 6.1,
+   "file": "maya_meditate_kindness_00",
+   "hash": "7c44619f"
+  },
+  "meditate.kindness.01": {
+   "duration": 1.312,
+   "file": "maya_meditate_kindness_01",
+   "hash": "8c6159e7"
+  },
+  "meditate.kindness.02": {
+   "duration": 1.923,
+   "file": "maya_meditate_kindness_02",
+   "hash": "d8a6f8f7"
+  },
+  "meditate.kindness.03": {
+   "duration": 4.6,
+   "file": "maya_meditate_kindness_03",
+   "hash": "c345a7f2"
+  },
+  "meditate.noting.00": {
+   "duration": 8.9,
+   "file": "maya_meditate_noting_00",
+   "hash": "7292e84f"
+  },
+  "meditate.noting.01": {
+   "duration": 8.0,
+   "file": "maya_meditate_noting_01",
+   "hash": "901365e9"
+  },
+  "meditate.noting.02": {
+   "duration": 5.2,
+   "file": "maya_meditate_noting_02",
+   "hash": "2b5c2a07"
+  },
+  "meditate.open.00": {
+   "duration": 7.0,
+   "file": "maya_meditate_open_00",
+   "hash": "caca4389"
+  },
+  "meditate.open.01": {
+   "duration": 6.8,
+   "file": "maya_meditate_open_01",
+   "hash": "ffeeecaf"
+  },
+  "meditate.open.02": {
+   "duration": 9.6,
+   "file": "maya_meditate_open_02",
+   "hash": "7c4dd176"
+  },
+  "meditate.open.03": {
+   "duration": 4.5,
+   "file": "maya_meditate_open_03",
+   "hash": "b3b6b19b"
   },
   "sleep.arrive.00": {
    "duration": 2.293,
@@ -336,6 +636,71 @@
    "duration": 2.159,
    "file": "maya_sleep_shuffle_11",
    "hash": "4b2c896f"
+  },
+  "stressRelief.arrive.00": {
+   "duration": 3.9,
+   "file": "maya_stressRelief_arrive_00",
+   "hash": "4976fb88"
+  },
+  "stressRelief.arrive.01": {
+   "duration": 4.0,
+   "file": "maya_stressRelief_arrive_01",
+   "hash": "dca8780f"
+  },
+  "stressRelief.grounding.00": {
+   "duration": 11.7,
+   "file": "maya_stressRelief_grounding_00",
+   "hash": "fa2eb9de"
+  },
+  "stressRelief.grounding.01": {
+   "duration": 7.4,
+   "file": "maya_stressRelief_grounding_01",
+   "hash": "0240160e"
+  },
+  "stressRelief.grounding.02": {
+   "duration": 6.3,
+   "file": "maya_stressRelief_grounding_02",
+   "hash": "678b1843"
+  },
+  "stressRelief.grounding.03": {
+   "duration": 7.5,
+   "file": "maya_stressRelief_grounding_03",
+   "hash": "a3743d10"
+  },
+  "stressRelief.long-exhale.00": {
+   "duration": 9.4,
+   "file": "maya_stressRelief_long_exhale_00",
+   "hash": "d8f8e1f9"
+  },
+  "stressRelief.sighs.00": {
+   "duration": 8.4,
+   "file": "maya_stressRelief_sighs_00",
+   "hash": "8deed006"
+  },
+  "stressRelief.sighs.01": {
+   "duration": 2.802,
+   "file": "maya_stressRelief_sighs_01",
+   "hash": "81fddeba"
+  },
+  "stressRelief.sighs.02": {
+   "duration": 4.7,
+   "file": "maya_stressRelief_sighs_02",
+   "hash": "0843eab3"
+  },
+  "stressRelief.sighs.03": {
+   "duration": 2.742,
+   "file": "maya_stressRelief_sighs_03",
+   "hash": "c74c731d"
+  },
+  "stressRelief.sighs.04": {
+   "duration": 4.0,
+   "file": "maya_stressRelief_sighs_04",
+   "hash": "6bbbc21b"
+  },
+  "stressRelief.sighs.05": {
+   "duration": 3.2,
+   "file": "maya_stressRelief_sighs_05",
+   "hash": "9623ba0e"
   }
  },
  "name": "Maya",
