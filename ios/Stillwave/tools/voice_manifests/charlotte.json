@@ -1,0 +1,98 @@
+{
+ "detail": "soft, British",
+ "key": "charlotte",
+ "lines": {
+  "sleep.arrive.00": {
+   "duration": 1.918,
+   "file": "charlotte_sleep_arrive_00",
+   "hash": "ed059550"
+  },
+  "sleep.arrive.01": {
+   "duration": 6.2,
+   "file": "charlotte_sleep_arrive_01",
+   "hash": "bc6f2586"
+  },
+  "sleep.arrive.02": {
+   "duration": 8.0,
+   "file": "charlotte_sleep_arrive_02",
+   "hash": "ff412b45"
+  },
+  "sleep.arrive.03": {
+   "duration": 2.981,
+   "file": "charlotte_sleep_arrive_03",
+   "hash": "a595b3b2"
+  },
+  "sleep.arrive.04": {
+   "duration": 4.4,
+   "file": "charlotte_sleep_arrive_04",
+   "hash": "86ab2f73"
+  },
+  "sleep.arrive.05": {
+   "duration": 3.6,
+   "file": "charlotte_sleep_arrive_05",
+   "hash": "056a7f4f"
+  },
+  "sleep.arrive.06": {
+   "duration": 4.0,
+   "file": "charlotte_sleep_arrive_06",
+   "hash": "70b3baf8"
+  },
+  "sleep.arrive.07": {
+   "duration": 6.0,
+   "file": "charlotte_sleep_arrive_07",
+   "hash": "4e5d9cbf"
+  },
+  "sleep.rotation.00": {
+   "duration": 11.0,
+   "file": "charlotte_sleep_rotation_00",
+   "hash": "00ad099f"
+  },
+  "sleep.rotation.01": {
+   "duration": 12.9,
+   "file": "charlotte_sleep_rotation_01",
+   "hash": "43312840"
+  },
+  "sleep.rotation.02": {
+   "duration": 7.8,
+   "file": "charlotte_sleep_rotation_02",
+   "hash": "fcec01a4"
+  },
+  "sleep.rotation.03": {
+   "duration": 12.6,
+   "file": "charlotte_sleep_rotation_03",
+   "hash": "3b4cf38e"
+  },
+  "sleep.rotation.04": {
+   "duration": 12.9,
+   "file": "charlotte_sleep_rotation_04",
+   "hash": "83609f41"
+  },
+  "sleep.rotation.05": {
+   "duration": 7.7,
+   "file": "charlotte_sleep_rotation_05",
+   "hash": "fcbea4ae"
+  },
+  "sleep.settle.00": {
+   "duration": 12.9,
+   "file": "charlotte_sleep_settle_00",
+   "hash": "978a28ea"
+  },
+  "sleep.settle.01": {
+   "duration": 5.3,
+   "file": "charlotte_sleep_settle_01",
+   "hash": "57459e10"
+  },
+  "sleep.settle.02": {
+   "duration": 9.9,
+   "file": "charlotte_sleep_settle_02",
+   "hash": "359d94c9"
+  },
+  "sleep.settle.03": {
+   "duration": 7.2,
+   "file": "charlotte_sleep_settle_03",
+   "hash": "45f95f09"
+  }
+ },
+ "name": "Charlotte",
+ "premium": true
+}
