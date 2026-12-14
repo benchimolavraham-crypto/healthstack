@@ -31,7 +31,7 @@ loudnorm I=-19, 24 kHz mono AAC 40 kbps, faststart).
 
 Quality check: every rendered line is transcribed with Whisper base.en (openai/whisper-base.en via
 transformers) and compared word by word with the script. A line is re-rendered with a different
-seed (up to 4 more times, keeping the best take) if the word error rate is above 0.15, or its length
+seed (up to 4 more times, 12 for one- and two-word lines, keeping the best take) if the word error rate is above 0.15, or its length
 is under 0.5x or over 1.8x the same line in the "willow" voice.
 
 Pacing: each mode gets one ffmpeg atempo factor (never below 0.85) so its total length lands near
@@ -73,6 +73,7 @@ MIN_TEMPO = 0.85          # never slow speech more than this
 MAX_WER = 0.15
 MIN_RATIO, MAX_RATIO = 0.5, 1.8
 RETRIES = 4
+SHORT_RETRIES = 12       # one- and two-word lines are cheap and the model is flakier on them
 
 
 def fnv1a32(text: str) -> str:
@@ -171,6 +172,10 @@ class Chatterbox:
         import numpy as np
         pieces = []
         for k, (chunk, pause) in enumerate(chunks(text)):
+            if len(chunk.split()) == 1:
+                # Chatterbox often mumbles a lone word ending in a comma ("Eight,"); a full stop
+                # reads far more reliably. The pause after it is still the explicit silence.
+                chunk = chunk.rstrip(",") + "." if chunk[-1] not in ".?!" else chunk
             piece = trim(self.chunk(chunk, seed * 100 + k))
             if len(piece) == 0:
                 continue
@@ -193,6 +198,7 @@ def main():
     parser.add_argument("--force", action="store_true", help="re-render even if hashes match")
     parser.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     parser.add_argument("--cache", default=os.path.expanduser("~/.cache/stillwave/chatterbox_hazel"))
+    parser.add_argument("--retry-failed", action="store_true", help="re-render cached takes that failed the check")
     parser.add_argument("--encode-only", action="store_true", help="skip rendering; encode cached takes")
     args = parser.parse_args()
 
@@ -231,6 +237,9 @@ def main():
         old = entry["lines"].get(line["id"])
         shipped = old and old["hash"] == fnv1a32(line["text"]) and \
             os.path.exists(os.path.join(VOICE_DIR, file_name(line) + ".m4a"))
+        if done and args.retry_failed:
+            with open(meta) as f:
+                done = json.load(f)["ok"]
         if args.force or not (done or shipped):
             todo.append((mode, line))
 
@@ -245,7 +254,8 @@ def main():
             wav, meta = cache_paths(line)
             target = ref.get(line["id"], {}).get("duration")
             best = None
-            for attempt in range(RETRIES + 1):
+            tries = SHORT_RETRIES if len(words(line["text"])) <= 2 else RETRIES
+            for attempt in range(tries + 1):
                 # Seed fixed per line (from its id), so a resumed run reproduces the same takes.
                 seed = int(fnv1a32(line["id"]), 16) % 1_000_003 + attempt * 7919
                 audio = model.render_line(line["text"], seed=seed)
