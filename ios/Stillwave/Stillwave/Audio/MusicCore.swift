@@ -363,8 +363,8 @@ final class MusicCore: @unchecked Sendable {
         drumBeat += 1
         drumFreq = 118
         drumPhase = 0
-        drumAmp = (accent ? 0.30 : 0.22) * (0.92 + 0.16 * random())
-        drumNoise = accent ? 0.10 : 0.07
+        drumAmp = 0.6 * (accent ? 0.30 : 0.22) * (0.92 + 0.16 * random())
+        drumNoise = accent ? 0.06 : 0.042
         // ~3.9 beats per second with tiny human timing variation.
         let period = 1.0 / 3.9 + Double(random() - 0.5) * 0.008
         nextDrumAt = sampleClock + seconds(period)
@@ -520,7 +520,7 @@ final class MusicCore: @unchecked Sendable {
             // Gentle whole-bus breathing (one swell every ~20 s) keeps the texture alive.
             busLFOPhase += 0.05 * invSR
             if busLFOPhase > 1 { busLFOPhase -= 1 }
-            let bus = 0.75 * currentLevel * (0.92 + 0.08 * lookup(sineTable, busLFOPhase))
+            let bus = 2.2 * currentLevel * (0.92 + 0.08 * lookup(sineTable, busLFOPhase))
 
             l = max(-1, min(1, l * bus))
             r = max(-1, min(1, r * bus))

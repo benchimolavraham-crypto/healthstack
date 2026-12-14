@@ -26,7 +26,7 @@ struct SessionConfiguration: Codable, Equatable {
             binauralEnabled: mode != .meditate,
             beatHz: mode.defaultBeatHz,
             carrierHz: mode.defaultCarrierHz,
-            toneLevel: 0.5,
+            toneLevel: 0.35,
             noise: mode.defaultNoise,
             noiseLevel: mode.defaultNoiseLevel,
             light: .off,

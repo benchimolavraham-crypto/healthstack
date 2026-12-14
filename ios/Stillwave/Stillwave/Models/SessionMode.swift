@@ -152,7 +152,7 @@ enum SessionMode: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    var defaultMusicLevel: Double { self == .sleep ? 0.4 : 0.5 }
+    var defaultMusicLevel: Double { self == .sleep ? 0.55 : 0.65 }
 
     /// Root note (MIDI) for the generated music; each mode gets its own key.
     var musicRootMidi: Int32 {

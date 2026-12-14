@@ -65,6 +65,19 @@ final class SoundEngine {
         engine.connect(voicePlayer, to: engine.mainMixerNode, format: voiceFormat)
         self.voiceFormat = voiceFormat
 
+        // Apple's peak limiter between the mix and the output, so the sum of voice, music,
+        // tones and bells can never clip, whatever the slider positions.
+        let limiterDescription = AudioComponentDescription(
+            componentType: kAudioUnitType_Effect,
+            componentSubType: kAudioUnitSubType_PeakLimiter,
+            componentManufacturer: kAudioUnitManufacturer_Apple,
+            componentFlags: 0, componentFlagsMask: 0)
+        let limiter = AVAudioUnitEffect(audioComponentDescription: limiterDescription)
+        engine.attach(limiter)
+        engine.disconnectNodeOutput(engine.mainMixerNode)
+        engine.connect(engine.mainMixerNode, to: limiter, format: format)
+        engine.connect(limiter, to: engine.outputNode, format: format)
+
         engine.mainMixerNode.outputVolume = 1
         engine.prepare()
 
