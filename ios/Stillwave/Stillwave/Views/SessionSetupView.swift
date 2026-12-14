@@ -22,6 +22,7 @@ struct SessionSetupView: View {
                     header
                     guidanceCard
                     durationCard
+                    musicCard
                     soundCard
                     breathCard
                     lightCard
@@ -91,7 +92,7 @@ struct SessionSetupView: View {
             }
             .pickerStyle(.segmented)
             if config.guided {
-                Text("Original guidance spoken by your iPhone's built-in voice, with long silences between prompts.")
+                Text(guidanceDescription)
                     .font(Theme.body(13)).foregroundStyle(Theme.tertiaryText)
             } else {
                 Toggle(isOn: $config.intervalBells) {
@@ -101,6 +102,40 @@ struct SessionSetupView: View {
                             .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
                     }
                 }
+            }
+        }
+    }
+
+    private var guidanceDescription: String {
+        let choice = GuideVoiceChoice(storedValue: UserDefaults.standard.string(forKey: Prefs.guideVoice))
+        if let voice = choice.naturalVoice {
+            return "Original guidance read by \(voice.name), with silences that lengthen as you settle. Change the voice in Settings."
+        }
+        return "Original guidance spoken by your iPhone's built-in voice, with silences that lengthen as you settle."
+    }
+
+    private var musicCard: some View {
+        Card {
+            SectionLabel(text: "Music")
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(mode.musicStyles) { style in
+                        Button { config.music = style } label: {
+                            Text(style.title)
+                                .font(Theme.label(14))
+                                .padding(.vertical, 10)
+                                .padding(.horizontal, 14)
+                                .background(Capsule().fill(config.music == style ? mode.tint.opacity(0.85) : Theme.surfaceStrong))
+                                .foregroundStyle(config.music == style ? Color.black.opacity(0.85) : Theme.primaryText)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            Text(config.music.detail).font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
+            if config.music != .off {
+                LabeledSlider(title: "Music level", value: $config.musicLevel,
+                              valueText: "\(Int(config.musicLevel * 100))%")
             }
         }
     }

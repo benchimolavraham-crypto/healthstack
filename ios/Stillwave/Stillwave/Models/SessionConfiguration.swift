@@ -15,6 +15,8 @@ struct SessionConfiguration: Codable, Equatable {
     var fadeMinutes: Double
     var intervalBells: Bool
     var breath: BreathPattern
+    var music: MusicStyle
+    var musicLevel: Double
 
     static func defaults(for mode: SessionMode) -> SessionConfiguration {
         SessionConfiguration(
@@ -31,7 +33,9 @@ struct SessionConfiguration: Codable, Equatable {
             lightPattern: .breathing,
             fadeMinutes: mode.defaultFadeMinutes,
             intervalBells: false,
-            breath: mode.defaultBreath
+            breath: mode.defaultBreath,
+            music: mode.defaultMusic,
+            musicLevel: mode.defaultMusicLevel
         )
     }
 
@@ -42,7 +46,7 @@ struct SessionConfiguration: Codable, Equatable {
 
     // MARK: Persistence (last-used settings per mode)
 
-    private static func key(for mode: SessionMode) -> String { "config.v1.\(mode.rawValue)" }
+    private static func key(for mode: SessionMode) -> String { "config.v2.\(mode.rawValue)" }
 
     static func load(for mode: SessionMode) -> SessionConfiguration {
         guard let data = UserDefaults.standard.data(forKey: key(for: mode)),
@@ -50,6 +54,7 @@ struct SessionConfiguration: Codable, Equatable {
         else { return defaults(for: mode) }
         // Never restore the flashlight automatically; it must be chosen deliberately each time.
         if config.light == .flashlight { config.light = .off }
+        if !mode.musicStyles.contains(config.music) { config.music = mode.defaultMusic }
         return config
     }
 

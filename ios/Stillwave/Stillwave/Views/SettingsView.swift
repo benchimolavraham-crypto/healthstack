@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
 
     @AppStorage(Prefs.voiceIdentifier) private var voiceIdentifier = ""
+    @AppStorage(Prefs.guideVoice) private var guideVoice = GuideVoiceChoice(storedValue: nil).storedValue
     @AppStorage(Prefs.speechRate) private var speechRate = Prefs.defaultSpeechRate
     @AppStorage(Prefs.showCaptions) private var showCaptions = true
     @AppStorage(Prefs.shakeToStop) private var shakeToStop = true
@@ -15,6 +16,7 @@ struct SettingsView: View {
 
     @State private var voices: [AVSpeechSynthesisVoice] = []
     @State private var preview = GuideVoice()
+    @State private var recordedPreview: AVAudioPlayer?
     @State private var confirmClearHistory = false
 
     var body: some View {
@@ -38,24 +40,40 @@ struct SettingsView: View {
         }
     }
 
+    private var usesSystemVoice: Bool { GuideVoiceChoice(storedValue: guideVoice) == .system }
+
     private var voiceSection: some View {
         Section {
-            Picker("Voice", selection: $voiceIdentifier) {
-                Text("Automatic").tag("")
-                ForEach(voices, id: \.identifier) { voice in
-                    Text("\(voice.name) · \(voice.language) · \(voice.quality.label)").tag(voice.identifier)
+            if !VoiceCatalog.voices.isEmpty {
+                Picker("Guide", selection: $guideVoice) {
+                    ForEach(VoiceCatalog.voices) { voice in
+                        Text("\(voice.name) · \(voice.detail)").tag(GuideVoiceChoice.natural(voice.key).storedValue)
+                    }
+                    Text("iPhone voice").tag(GuideVoiceChoice.system.storedValue)
                 }
             }
-            VStack(alignment: .leading) {
-                Text("Speaking pace: \(Int(speechRate * 100))%")
-                Slider(value: $speechRate, in: 0.6...1.1, step: 0.05)
+            if usesSystemVoice {
+                Picker("iPhone voice", selection: $voiceIdentifier) {
+                    Text("Automatic").tag("")
+                    ForEach(voices, id: \.identifier) { voice in
+                        Text("\(voice.name) · \(voice.language) · \(voice.quality.label)").tag(voice.identifier)
+                    }
+                }
+                VStack(alignment: .leading) {
+                    Text("Speaking pace: \(Int(speechRate * 100))%")
+                    Slider(value: $speechRate, in: 0.6...1.1, step: 0.05)
+                }
             }
             Toggle("Show guidance text on screen", isOn: $showCaptions)
             Button("Preview voice") { previewVoice() }
         } header: {
             Text("Guide voice")
         } footer: {
-            Text("Automatic picks the best installed English voice. For a much more natural voice, download an Enhanced or Premium English voice in iOS Settings › Accessibility › Spoken Content › Voices. It's free and works offline.")
+            if usesSystemVoice {
+                Text("Automatic picks the best installed English voice. For a more natural iPhone voice, download an Enhanced or Premium English voice in iOS Settings › Accessibility › Spoken Content › Voices. It's free and works offline.")
+            } else {
+                Text("Recorded voices are generated offline with Kokoro, an open-source neural voice model, and are stored in the app. Any line without a recording is read by the iPhone voice instead.")
+            }
         }
     }
 
@@ -111,9 +129,19 @@ struct SettingsView: View {
     }
 
     private func previewVoice() {
+        guard !model.session.isActive else { return }
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [])
         try? AVAudioSession.sharedInstance().setActive(true)
         preview.stop()
+        recordedPreview?.stop()
+        if let voice = GuideVoiceChoice(storedValue: guideVoice).naturalVoice,
+           let line = ScriptLibrary.firstLine(for: .meditate),
+           let recording = voice.recording(for: line),
+           let player = try? AVAudioPlayer(contentsOf: recording.url) {
+            recordedPreview = player
+            player.play()
+            return
+        }
         preview.voiceIdentifier = voiceIdentifier.isEmpty ? nil : voiceIdentifier
         preview.rateMultiplier = Float(speechRate)
         preview.speak("Take a slow breath in... and let it go. This is how your guide will sound.", volume: 0.9)

@@ -1,0 +1,1092 @@
+{
+ "version": 2,
+ "modes": {
+  "sleep": {
+   "segments": [
+    {
+     "name": "arrive",
+     "section": "opening",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "sleep.arrive.00",
+       "text": "Hello. And welcome.",
+       "pause": 3
+      },
+      {
+       "id": "sleep.arrive.01",
+       "text": "This is your time to rest. There is nothing you need to do... and nothing you need to get right.",
+       "pause": 4
+      },
+      {
+       "id": "sleep.arrive.02",
+       "text": "Let yourself lie down in whatever way feels most comfortable... and when you're ready, let your eyes gently close.",
+       "pause": 6
+      },
+      {
+       "id": "sleep.arrive.03",
+       "text": "Take a slow breath in through your nose...",
+       "pause": 3
+      },
+      {
+       "id": "sleep.arrive.04",
+       "text": "and let it go... slowly... through your mouth.",
+       "pause": 6
+      },
+      {
+       "id": "sleep.arrive.05",
+       "text": "Once more. A long, easy breath in...",
+       "pause": 3
+      },
+      {
+       "id": "sleep.arrive.06",
+       "text": "and a long, soft breath out... like a sigh.",
+       "pause": 7
+      },
+      {
+       "id": "sleep.arrive.07",
+       "text": "And now let your breathing find its own rhythm. You don't need to control it at all.",
+       "pause": 8
+      }
+     ]
+    },
+    {
+     "name": "settle",
+     "section": "opening",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "sleep.settle.00",
+       "text": "You might notice the places where your body is resting on the bed... the back of your head on the pillow... your shoulders... your back... your legs... your heels.",
+       "pause": 8
+      },
+      {
+       "id": "sleep.settle.01",
+       "text": "And with every breath out, you can let the bed take just a little more of your weight.",
+       "pause": 8
+      },
+      {
+       "id": "sleep.settle.02",
+       "text": "Any sounds you hear, near or far, can simply become part of this. They don't need anything from you. They can even help you settle a little deeper.",
+       "pause": 9
+      },
+      {
+       "id": "sleep.settle.03",
+       "text": "And if thoughts drift through... that's alright. They can come and go, like clouds passing across a night sky.",
+       "pause": 9
+      }
+     ]
+    },
+    {
+     "name": "rotation",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "sleep.rotation.00",
+       "text": "In a moment, I'll name different parts of the body. Simply let your attention rest on each place as you hear it... and let it soften. There's no need to move.",
+       "pause": 5
+      },
+      {
+       "id": "sleep.rotation.01",
+       "text": "Your right hand... the thumb... the first finger... the second... the third... the little finger... the palm of the hand... the back of the hand.",
+       "pause": 5
+      },
+      {
+       "id": "sleep.rotation.02",
+       "text": "The right wrist... the forearm... the elbow... the upper arm... the right shoulder.",
+       "pause": 5
+      },
+      {
+       "id": "sleep.rotation.03",
+       "text": "The right side of the chest... the right hip... the thigh... the knee... the calf... the ankle... the right foot... and all of the toes.",
+       "pause": 6
+      },
+      {
+       "id": "sleep.rotation.04",
+       "text": "Your left hand... the thumb... the first finger... the second... the third... the little finger... the palm of the hand... the back of the hand.",
+       "pause": 5
+      },
+      {
+       "id": "sleep.rotation.05",
+       "text": "The left wrist... the forearm... the elbow... the upper arm... the left shoulder.",
+       "pause": 5
+      },
+      {
+       "id": "sleep.rotation.06",
+       "text": "The left side of the chest... the left hip... the thigh... the knee... the calf... the ankle... the left foot... and all of the toes.",
+       "pause": 6
+      },
+      {
+       "id": "sleep.rotation.07",
+       "text": "The back of the head... the back of the neck... the space between the shoulder blades... the whole of your back, sinking down.",
+       "pause": 6
+      },
+      {
+       "id": "sleep.rotation.08",
+       "text": "The forehead... smooth and soft. The eyebrows... the eyelids, heavy... the cheeks... the jaw, loose... the lips... the tongue, resting.",
+       "pause": 7
+      },
+      {
+       "id": "sleep.rotation.09",
+       "text": "The whole body... heavy... and still... and resting.",
+       "pause": 10
+      }
+     ]
+    },
+    {
+     "name": "heavy-warm",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "sleep.heavy-warm.00",
+       "text": "Now you might notice a pleasant heaviness... as if your whole body were made of something soft, and warm, and heavy.",
+       "pause": 8
+      },
+      {
+       "id": "sleep.heavy-warm.01",
+       "text": "Your arms... heavy. Your legs... heavy. Your whole body, sinking comfortably into the bed.",
+       "pause": 9
+      },
+      {
+       "id": "sleep.heavy-warm.02",
+       "text": "And a gentle warmth... spreading slowly through your hands... and your feet... comfortable... and easy.",
+       "pause": 10
+      }
+     ]
+    },
+    {
+     "name": "countdown",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "sleep.countdown.00",
+       "text": "Now, if you like, you can count your breaths backwards, from ten down to one. Each number on a breath out.",
+       "pause": 5
+      },
+      {
+       "id": "sleep.countdown.01",
+       "text": "Ten... letting go.",
+       "pause": 7
+      },
+      {
+       "id": "sleep.countdown.02",
+       "text": "Nine... a little deeper.",
+       "pause": 7
+      },
+      {
+       "id": "sleep.countdown.03",
+       "text": "Eight...",
+       "pause": 7
+      },
+      {
+       "id": "sleep.countdown.04",
+       "text": "Seven... softer still.",
+       "pause": 8
+      },
+      {
+       "id": "sleep.countdown.05",
+       "text": "Six...",
+       "pause": 8
+      },
+      {
+       "id": "sleep.countdown.06",
+       "text": "Five... deeper.",
+       "pause": 8
+      },
+      {
+       "id": "sleep.countdown.07",
+       "text": "Four...",
+       "pause": 9
+      },
+      {
+       "id": "sleep.countdown.08",
+       "text": "Three... drifting.",
+       "pause": 9
+      },
+      {
+       "id": "sleep.countdown.09",
+       "text": "Two...",
+       "pause": 10
+      },
+      {
+       "id": "sleep.countdown.10",
+       "text": "One... and let the numbers go.",
+       "pause": 12
+      }
+     ]
+    },
+    {
+     "name": "descent",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "sleep.descent.00",
+       "text": "Now imagine a still lake at night... the surface smooth and dark... a few soft stars reflected in the water.",
+       "pause": 9
+      },
+      {
+       "id": "sleep.descent.01",
+       "text": "A single leaf is resting on the water... and slowly... very slowly... it begins to sink.",
+       "pause": 9
+      },
+      {
+       "id": "sleep.descent.02",
+       "text": "Drifting down... through cool, quiet water... deeper... and deeper... with no effort at all.",
+       "pause": 11
+      },
+      {
+       "id": "sleep.descent.03",
+       "text": "And as the leaf drifts down, you can let yourself drift down with it... into a deeper, quieter rest.",
+       "pause": 11
+      },
+      {
+       "id": "sleep.descent.04",
+       "text": "The deeper it goes, the stiller the water becomes... and the more easily you can let go.",
+       "pause": 13
+      },
+      {
+       "id": "sleep.descent.05",
+       "text": "Sleep can come in its own time... deeper... and softer... with every breath.",
+       "pause": 15
+      }
+     ]
+    },
+    {
+     "name": "shuffle",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "sleep.shuffle.00",
+       "text": "If your mind is still busy, you can give it something simple to do. I'll name a few ordinary things. Just picture each one loosely... and let it go.",
+       "pause": 7
+      },
+      {
+       "id": "sleep.shuffle.01",
+       "text": "A soft blue blanket.",
+       "pause": 8
+      },
+      {
+       "id": "sleep.shuffle.02",
+       "text": "A teacup.",
+       "pause": 8
+      },
+      {
+       "id": "sleep.shuffle.03",
+       "text": "A pine tree in the snow.",
+       "pause": 9
+      },
+      {
+       "id": "sleep.shuffle.04",
+       "text": "A small sailing boat.",
+       "pause": 9
+      },
+      {
+       "id": "sleep.shuffle.05",
+       "text": "A bowl of oranges.",
+       "pause": 9
+      },
+      {
+       "id": "sleep.shuffle.06",
+       "text": "A wooden garden gate.",
+       "pause": 10
+      },
+      {
+       "id": "sleep.shuffle.07",
+       "text": "A white feather.",
+       "pause": 10
+      },
+      {
+       "id": "sleep.shuffle.08",
+       "text": "A sleeping cat.",
+       "pause": 11
+      },
+      {
+       "id": "sleep.shuffle.09",
+       "text": "A quiet beach at dusk.",
+       "pause": 12
+      },
+      {
+       "id": "sleep.shuffle.10",
+       "text": "A candle.",
+       "pause": 13
+      },
+      {
+       "id": "sleep.shuffle.11",
+       "text": "A field of long grass.",
+       "pause": 15
+      }
+     ]
+    },
+    {
+     "name": "goodnight",
+     "section": "closing",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "sleep.goodnight.00",
+       "text": "I'll leave you now... to drift.",
+       "pause": 6
+      },
+      {
+       "id": "sleep.goodnight.01",
+       "text": "Let the sound carry you... deeper... into sleep.",
+       "pause": 8
+      },
+      {
+       "id": "sleep.goodnight.02",
+       "text": "Goodnight.",
+       "pause": 4
+      }
+     ]
+    }
+   ]
+  },
+  "deepRelaxation": {
+   "segments": [
+    {
+     "name": "arrive",
+     "section": "opening",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "deepRelaxation.arrive.00",
+       "text": "Welcome. Find a comfortable position, sitting or lying down, where your body can be fully supported.",
+       "pause": 4
+      },
+      {
+       "id": "deepRelaxation.arrive.01",
+       "text": "Let your eyes close whenever you're ready.",
+       "pause": 4
+      },
+      {
+       "id": "deepRelaxation.arrive.02",
+       "text": "Take a deep breath in...",
+       "pause": 3
+      },
+      {
+       "id": "deepRelaxation.arrive.03",
+       "text": "and let it all the way out.",
+       "pause": 6
+      },
+      {
+       "id": "deepRelaxation.arrive.04",
+       "text": "In this practice we'll gently tense, and then release, different groups of muscles. Only tense softly. Never to the point of pain. And skip any area that's injured or sore.",
+       "pause": 6
+      }
+     ]
+    },
+    {
+     "name": "pmr",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "deepRelaxation.pmr.00",
+       "text": "Begin with your hands. Make two gentle fists... notice the tension... and hold it...",
+       "pause": 5
+      },
+      {
+       "id": "deepRelaxation.pmr.01",
+       "text": "and release. Let your fingers uncurl. Notice the difference between tension... and ease.",
+       "pause": 9
+      },
+      {
+       "id": "deepRelaxation.pmr.02",
+       "text": "Now draw your shoulders up towards your ears... hold them there...",
+       "pause": 5
+      },
+      {
+       "id": "deepRelaxation.pmr.03",
+       "text": "and let them drop. Feel the release flowing down your arms.",
+       "pause": 9
+      },
+      {
+       "id": "deepRelaxation.pmr.04",
+       "text": "Gently scrunch up the muscles of your face... eyes, nose, forehead... hold...",
+       "pause": 4
+      },
+      {
+       "id": "deepRelaxation.pmr.05",
+       "text": "and let it all go soft. Your forehead smooth. Your jaw loose.",
+       "pause": 9
+      },
+      {
+       "id": "deepRelaxation.pmr.06",
+       "text": "Now tighten your stomach muscles a little... hold...",
+       "pause": 4
+      },
+      {
+       "id": "deepRelaxation.pmr.07",
+       "text": "and release, letting your breath flow freely again.",
+       "pause": 9
+      },
+      {
+       "id": "deepRelaxation.pmr.08",
+       "text": "Press your heels down and tense your legs... hold...",
+       "pause": 5
+      },
+      {
+       "id": "deepRelaxation.pmr.09",
+       "text": "and release. Let your legs become heavy and still.",
+       "pause": 10
+      },
+      {
+       "id": "deepRelaxation.pmr.10",
+       "text": "Now scan through your whole body. If any place is still holding on, breathe into it... and on the out-breath, let it soften.",
+       "pause": 12
+      }
+     ]
+    },
+    {
+     "name": "staircase",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "deepRelaxation.staircase.00",
+       "text": "In a moment I'll count down from ten to one. You might imagine walking slowly down a wide, softly lit staircase... and with each number, you can let yourself relax a little more deeply.",
+       "pause": 5
+      },
+      {
+       "id": "deepRelaxation.staircase.01",
+       "text": "Ten...",
+       "pause": 5
+      },
+      {
+       "id": "deepRelaxation.staircase.02",
+       "text": "Nine... stepping down.",
+       "pause": 5
+      },
+      {
+       "id": "deepRelaxation.staircase.03",
+       "text": "Eight... loosening.",
+       "pause": 5
+      },
+      {
+       "id": "deepRelaxation.staircase.04",
+       "text": "Seven...",
+       "pause": 5
+      },
+      {
+       "id": "deepRelaxation.staircase.05",
+       "text": "Six... deeper and calmer.",
+       "pause": 6
+      },
+      {
+       "id": "deepRelaxation.staircase.06",
+       "text": "Five...",
+       "pause": 6
+      },
+      {
+       "id": "deepRelaxation.staircase.07",
+       "text": "Four... letting go.",
+       "pause": 6
+      },
+      {
+       "id": "deepRelaxation.staircase.08",
+       "text": "Three...",
+       "pause": 6
+      },
+      {
+       "id": "deepRelaxation.staircase.09",
+       "text": "Two... almost there.",
+       "pause": 7
+      },
+      {
+       "id": "deepRelaxation.staircase.10",
+       "text": "One. Deeply relaxed... and completely at ease.",
+       "pause": 9
+      }
+     ]
+    },
+    {
+     "name": "safe-place",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "deepRelaxation.safe-place.00",
+       "text": "At the bottom of the stairs, there's a doorway... and beyond it, a place where you feel completely safe and at ease. It can be somewhere you know... or somewhere new.",
+       "pause": 9
+      },
+      {
+       "id": "deepRelaxation.safe-place.01",
+       "text": "Step into it now... and take a look around. Notice the colours... the light... the shapes.",
+       "pause": 11
+      },
+      {
+       "id": "deepRelaxation.safe-place.02",
+       "text": "Notice the sounds of this place. Perhaps water, or wind, or birdsong... or a deep, comfortable quiet.",
+       "pause": 11
+      },
+      {
+       "id": "deepRelaxation.safe-place.03",
+       "text": "Notice the air on your skin... its temperature... and anything you can smell.",
+       "pause": 11
+      },
+      {
+       "id": "deepRelaxation.safe-place.04",
+       "text": "And notice how your body feels here. Safe. Unhurried. Welcome.",
+       "pause": 13
+      },
+      {
+       "id": "deepRelaxation.safe-place.05",
+       "text": "Find somewhere to rest in this place... and let yourself settle completely.",
+       "pause": 15
+      }
+     ]
+    },
+    {
+     "name": "opposites",
+     "section": "core",
+     "priority": 2,
+     "lines": [
+      {
+       "id": "deepRelaxation.opposites.00",
+       "text": "Now notice a feeling of heaviness in your body... as if you were sinking down into the ground.",
+       "pause": 9
+      },
+      {
+       "id": "deepRelaxation.opposites.01",
+       "text": "And now a feeling of lightness... as if you could float up, gently, like a cloud.",
+       "pause": 9
+      },
+      {
+       "id": "deepRelaxation.opposites.02",
+       "text": "Heavy... and light. And now let both go... and simply rest.",
+       "pause": 12
+      }
+     ]
+    },
+    {
+     "name": "rest",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "deepRelaxation.rest.00",
+       "text": "Stay here for a while. There's nothing to do. Just rest, and let the body restore itself.",
+       "pause": 20
+      },
+      {
+       "id": "deepRelaxation.rest.01",
+       "text": "If your mind wanders, that's fine. Let it drift back to your safe place... and rest.",
+       "pause": 20
+      }
+     ]
+    },
+    {
+     "name": "return",
+     "section": "closing",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "deepRelaxation.return.00",
+       "text": "In a moment, I'll count from one to five. With each number, you'll become a little more awake... bringing this calm back with you.",
+       "pause": 4
+      },
+      {
+       "id": "deepRelaxation.return.01",
+       "text": "One... beginning to return.",
+       "pause": 4
+      },
+      {
+       "id": "deepRelaxation.return.02",
+       "text": "Two... feeling the surface beneath you.",
+       "pause": 4
+      },
+      {
+       "id": "deepRelaxation.return.03",
+       "text": "Three... breathing a little deeper... moving your fingers and toes.",
+       "pause": 5
+      },
+      {
+       "id": "deepRelaxation.return.04",
+       "text": "Four... aware of the room around you.",
+       "pause": 4
+      },
+      {
+       "id": "deepRelaxation.return.05",
+       "text": "Five. Opening your eyes when you're ready... calm, clear, and refreshed.",
+       "pause": 4
+      }
+     ]
+    }
+   ]
+  },
+  "meditate": {
+   "segments": [
+    {
+     "name": "arrive",
+     "section": "opening",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "meditate.arrive.00",
+       "text": "Welcome. Find a posture that lets you feel both relaxed and awake... upright, but not stiff.",
+       "pause": 4
+      },
+      {
+       "id": "meditate.arrive.01",
+       "text": "Let your hands rest... and let your eyes close, or rest your gaze softly on the floor in front of you.",
+       "pause": 5
+      },
+      {
+       "id": "meditate.arrive.02",
+       "text": "Take a full breath in...",
+       "pause": 3
+      },
+      {
+       "id": "meditate.arrive.03",
+       "text": "and let it go.",
+       "pause": 5
+      },
+      {
+       "id": "meditate.arrive.04",
+       "text": "Once more... breathing in...",
+       "pause": 3
+      },
+      {
+       "id": "meditate.arrive.05",
+       "text": "and slowly out.",
+       "pause": 6
+      }
+     ]
+    },
+    {
+     "name": "anchor",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "meditate.anchor.00",
+       "text": "Now let the breath return to its natural rhythm. There's nothing to control.",
+       "pause": 6
+      },
+      {
+       "id": "meditate.anchor.01",
+       "text": "See where you can feel the breath most clearly. Maybe the cool air at the nostrils... the rise and fall of the chest... or the belly gently expanding.",
+       "pause": 8
+      },
+      {
+       "id": "meditate.anchor.02",
+       "text": "Let your attention rest there... feeling each breath from its very beginning... to its very end.",
+       "pause": 12
+      },
+      {
+       "id": "meditate.anchor.03",
+       "text": "And when you notice that your mind has wandered... and it will... that moment of noticing is the practice. Gently come back to the next breath.",
+       "pause": 15
+      },
+      {
+       "id": "meditate.anchor.04",
+       "text": "No need to judge how it's going. Just this breath... and then the next one.",
+       "pause": 18
+      }
+     ]
+    },
+    {
+     "name": "noting",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "meditate.noting.00",
+       "text": "If it helps, you can use a soft mental note. When you notice thinking, silently note, thinking... and return to the breath.",
+       "pause": 10
+      },
+      {
+       "id": "meditate.noting.01",
+       "text": "If a sound pulls you away, note, hearing. If a sensation, note, feeling. Then come back.",
+       "pause": 12
+      },
+      {
+       "id": "meditate.noting.02",
+       "text": "Light and quick. Just a gentle label... and back to the breath.",
+       "pause": 20
+      }
+     ]
+    },
+    {
+     "name": "open",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "meditate.open.00",
+       "text": "Now, let your attention widen... beyond the breath... to include the whole body, sitting here.",
+       "pause": 10
+      },
+      {
+       "id": "meditate.open.01",
+       "text": "And widen again... to include the sounds around you, arriving and fading, all on their own.",
+       "pause": 12
+      },
+      {
+       "id": "meditate.open.02",
+       "text": "Thoughts, too, can come and go in this open space... like weather passing through a wide sky. You are the sky. Not the weather.",
+       "pause": 15
+      },
+      {
+       "id": "meditate.open.03",
+       "text": "Simply resting... aware... and at ease.",
+       "pause": 25
+      }
+     ]
+    },
+    {
+     "name": "kindness",
+     "section": "core",
+     "priority": 2,
+     "lines": [
+      {
+       "id": "meditate.kindness.00",
+       "text": "Before we finish, you might offer yourself a few words of kindness. Silently, in your own time.",
+       "pause": 5
+      },
+      {
+       "id": "meditate.kindness.01",
+       "text": "May I be at ease.",
+       "pause": 7
+      },
+      {
+       "id": "meditate.kindness.02",
+       "text": "May I be kind to myself.",
+       "pause": 7
+      },
+      {
+       "id": "meditate.kindness.03",
+       "text": "And, if you like, extend that to someone else. May you be at ease.",
+       "pause": 12
+      }
+     ]
+    },
+    {
+     "name": "close",
+     "section": "closing",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "meditate.close.00",
+       "text": "In a moment, we'll bring this practice to a close.",
+       "pause": 4
+      },
+      {
+       "id": "meditate.close.01",
+       "text": "Take a slightly deeper breath... and notice how you feel right now, without needing to change anything.",
+       "pause": 6
+      },
+      {
+       "id": "meditate.close.02",
+       "text": "Gently move your fingers and toes.",
+       "pause": 4
+      },
+      {
+       "id": "meditate.close.03",
+       "text": "And when you're ready, open your eyes... and carry a little of this steadiness into the rest of your day.",
+       "pause": 3
+      }
+     ]
+    }
+   ]
+  },
+  "stressRelief": {
+   "segments": [
+    {
+     "name": "arrive",
+     "section": "opening",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "stressRelief.arrive.00",
+       "text": "Welcome. Let's take a few minutes to help your body shift gears.",
+       "pause": 3
+      },
+      {
+       "id": "stressRelief.arrive.01",
+       "text": "Sit or lie comfortably, and let your shoulders drop away from your ears.",
+       "pause": 4
+      }
+     ]
+    },
+    {
+     "name": "sighs",
+     "section": "opening",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "stressRelief.sighs.00",
+       "text": "We'll start with a few sighing breaths. Breathe in through the nose... then take a second, short sip of air on top...",
+       "pause": 2
+      },
+      {
+       "id": "stressRelief.sighs.01",
+       "text": "and then a long, slow breath out through the mouth.",
+       "pause": 7
+      },
+      {
+       "id": "stressRelief.sighs.02",
+       "text": "Again. In through the nose... and top it up...",
+       "pause": 2
+      },
+      {
+       "id": "stressRelief.sighs.03",
+       "text": "and slowly... all the way out.",
+       "pause": 7
+      },
+      {
+       "id": "stressRelief.sighs.04",
+       "text": "One more. In... a little more...",
+       "pause": 2
+      },
+      {
+       "id": "stressRelief.sighs.05",
+       "text": "and let it go... long and slow.",
+       "pause": 8
+      }
+     ]
+    },
+    {
+     "name": "grounding",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "stressRelief.grounding.00",
+       "text": "Now let's bring you into this moment, using your senses. Notice a few things you can see, even with your eyes nearly closed... light... shapes... colours.",
+       "pause": 9
+      },
+      {
+       "id": "stressRelief.grounding.01",
+       "text": "Now notice a few things you can feel. Your feet on the floor. Your hands. The air on your skin.",
+       "pause": 9
+      },
+      {
+       "id": "stressRelief.grounding.02",
+       "text": "And now, a few things you can hear. The furthest sound... and the closest.",
+       "pause": 9
+      },
+      {
+       "id": "stressRelief.grounding.03",
+       "text": "You're here. In this room. In this moment. And right now, in this moment, you are okay.",
+       "pause": 10
+      }
+     ]
+    },
+    {
+     "name": "long-exhale",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "stressRelief.long-exhale.00",
+       "text": "Now let's lengthen the out-breath. Breathe in gently for a count of four... and out for a count of six. Follow the light if it helps.",
+       "pause": 4
+      },
+      {
+       "id": "stressRelief.long-exhale.01",
+       "text": "In... two... three... four...",
+       "pause": 1
+      },
+      {
+       "id": "stressRelief.long-exhale.02",
+       "text": "and out... two... three... four... five... six.",
+       "pause": 3
+      },
+      {
+       "id": "stressRelief.long-exhale.03",
+       "text": "In... two... three... four...",
+       "pause": 1
+      },
+      {
+       "id": "stressRelief.long-exhale.04",
+       "text": "and out... two... three... four... five... six.",
+       "pause": 3
+      },
+      {
+       "id": "stressRelief.long-exhale.05",
+       "text": "Keep going at your own pace. Long, slow exhales tend to help the body settle. There's no need to force anything.",
+       "pause": 30
+      }
+     ]
+    },
+    {
+     "name": "rain",
+     "section": "core",
+     "priority": 1,
+     "lines": [
+      {
+       "id": "stressRelief.rain.00",
+       "text": "If there's a feeling of stress or worry here, let's meet it gently, in four small steps.",
+       "pause": 5
+      },
+      {
+       "id": "stressRelief.rain.01",
+       "text": "First, recognise it. Silently name what's here... maybe tension, or worry, or overwhelm.",
+       "pause": 9
+      },
+      {
+       "id": "stressRelief.rain.02",
+       "text": "Then, allow it. You don't have to like it, or fix it right now. Just let it be here, for a few breaths.",
+       "pause": 10
+      },
+      {
+       "id": "stressRelief.rain.03",
+       "text": "Now, investigate it, kindly. Where do you feel it in your body? Is it tight... heavy... buzzing? Breathe gently around it.",
+       "pause": 12
+      },
+      {
+       "id": "stressRelief.rain.04",
+       "text": "And finally, nurture. Ask yourself, what do I need right now? And offer yourself that... even if it's simply a kind word.",
+       "pause": 12
+      }
+     ]
+    },
+    {
+     "name": "soothe",
+     "section": "core",
+     "priority": 2,
+     "lines": [
+      {
+       "id": "stressRelief.soothe.00",
+       "text": "If you'd like, place a hand on your chest, or your belly... and feel its warmth.",
+       "pause": 6
+      },
+      {
+       "id": "stressRelief.soothe.01",
+       "text": "Breathe into the hand. This is a simple way of telling yourself: I'm here. I've got you.",
+       "pause": 12
+      }
+     ]
+    },
+    {
+     "name": "close",
+     "section": "closing",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "stressRelief.close.00",
+       "text": "Let's take one final sighing breath together. In... top it up...",
+       "pause": 2
+      },
+      {
+       "id": "stressRelief.close.01",
+       "text": "and slowly, all the way out.",
+       "pause": 6
+      },
+      {
+       "id": "stressRelief.close.02",
+       "text": "Notice how your body feels now, compared to when we began.",
+       "pause": 5
+      },
+      {
+       "id": "stressRelief.close.03",
+       "text": "Whenever you're ready, open your eyes, and return to your day... a little lighter.",
+       "pause": 3
+      }
+     ]
+    }
+   ]
+  },
+  "focus": {
+   "segments": [
+    {
+     "name": "arrive",
+     "section": "opening",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "focus.arrive.00",
+       "text": "Welcome. This session is for steady, relaxed focus.",
+       "pause": 3
+      },
+      {
+       "id": "focus.arrive.01",
+       "text": "Sit comfortably upright. Let your shoulders soften, and take one full breath in...",
+       "pause": 3
+      },
+      {
+       "id": "focus.arrive.02",
+       "text": "and out.",
+       "pause": 4
+      },
+      {
+       "id": "focus.arrive.03",
+       "text": "Now choose one task to give your attention to. Just one. Picture the very first step.",
+       "pause": 6
+      },
+      {
+       "id": "focus.arrive.04",
+       "text": "Let the sound become a quiet background for your work. I'll check in only now and then.",
+       "pause": 120
+      }
+     ]
+    },
+    {
+     "name": "checkins",
+     "section": "core",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "focus.checkins.00",
+       "text": "A gentle check-in. Where is your attention right now? If it's drifted, simply bring it back to your task.",
+       "pause": 240
+      },
+      {
+       "id": "focus.checkins.01",
+       "text": "Notice your posture. Let your jaw unclench, and your shoulders drop. Then carry on.",
+       "pause": 240
+      },
+      {
+       "id": "focus.checkins.02",
+       "text": "Take one slow breath... and return to the next small step.",
+       "pause": 240
+      },
+      {
+       "id": "focus.checkins.03",
+       "text": "If you feel the pull of a distraction, notice it... and let it pass without following it.",
+       "pause": 240
+      },
+      {
+       "id": "focus.checkins.04",
+       "text": "If your eyes feel tired, look into the distance for a moment. Then return.",
+       "pause": 240
+      },
+      {
+       "id": "focus.checkins.05",
+       "text": "One thing at a time. You're doing well.",
+       "pause": 240
+      }
+     ]
+    },
+    {
+     "name": "close",
+     "section": "closing",
+     "priority": 0,
+     "lines": [
+      {
+       "id": "focus.close.00",
+       "text": "This focus session is coming to an end.",
+       "pause": 3
+      },
+      {
+       "id": "focus.close.01",
+       "text": "Take a breath, and notice what you've done.",
+       "pause": 4
+      },
+      {
+       "id": "focus.close.02",
+       "text": "Consider a short break now. Stand up, stretch, or drink some water.",
+       "pause": 2
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

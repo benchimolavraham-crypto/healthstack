@@ -5,6 +5,8 @@ enum Prefs {
     static let onboardingComplete = "onboardingComplete"
     static let photosensitivityAckVersion = "photosensitivityAckVersion"
     static let voiceIdentifier = "voiceIdentifier"
+    /// "natural:<key>" for a bundled recorded voice, or "system" for the iPhone's own voice.
+    static let guideVoice = "guideVoice"
     static let speechRate = "speechRate"
     static let showCaptions = "showCaptions"
     static let shakeToStop = "shakeToStop"

@@ -233,6 +233,14 @@ struct MixerSheet: View {
                 Text("Mixer").font(Theme.display(26)).foregroundStyle(Theme.primaryText)
                 LabeledSlider(title: "Volume", value: $session.masterVolume,
                               valueText: "\(Int(session.masterVolume * 100))%")
+                Picker("Music", selection: $session.config.music) {
+                    ForEach(session.config.mode.musicStyles) { Text($0.shortTitle).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                if session.config.music != .off {
+                    LabeledSlider(title: "Music level", value: $session.config.musicLevel,
+                                  valueText: "\(Int(session.config.musicLevel * 100))%")
+                }
                 Toggle("Binaural beats", isOn: $session.config.binauralEnabled)
                     .font(Theme.body(15))
                 if session.config.binauralEnabled {

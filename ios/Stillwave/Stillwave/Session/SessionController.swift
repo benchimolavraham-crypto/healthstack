@@ -71,6 +71,7 @@ final class SessionController {
     @ObservationIgnored private var torchAutoOffSeconds: TimeInterval = Prefs.defaultTorchAutoOffMinutes * 60
     @ObservationIgnored private var bellInterval: TimeInterval = Prefs.defaultBellIntervalMinutes * 60
     @ObservationIgnored private var speechRate: Double = Prefs.defaultSpeechRate
+    @ObservationIgnored private var naturalVoice: NaturalVoice?
     @ObservationIgnored private var appIsActive = true
     @ObservationIgnored private var resumeAfterInterruption = false
     @ObservationIgnored private var lastNowPlayingUpdate: TimeInterval = -100
@@ -143,7 +144,12 @@ final class SessionController {
         appIsActive = UIApplication.shared.applicationState != .background
         resumeAfterInterruption = false
 
-        let plan = CuePlanner.plan(for: configuration, rateMultiplier: speechRate)
+        let recordedVoice = naturalVoice
+        let rate = speechRate * Double(configuration.mode.speechRateScale)
+        let plan = CuePlanner.plan(for: configuration) { line in
+            recordedVoice?.recording(for: line)?.duration
+                ?? CuePlanner.estimatedSpeechSeconds(line.text, rateMultiplier: rate)
+        }
         cues = configuration.guided ? plan.cues : []
         closingStart = configuration.guided ? plan.closingStart : .infinity
         nextBellAt = configuration.mode.endsWithBell ? 1.5 : firstIntervalBell()
@@ -157,6 +163,7 @@ final class SessionController {
             notice = "Audio could not start. Check that another app isn't using audio exclusively."
         }
         engine.set(.bell, 0.6)
+        engine.setMusicLevel(0)
         applyMix(gainRamp: 0)
 
         UIApplication.shared.isIdleTimerDisabled = configuration.light != .off
@@ -246,6 +253,7 @@ final class SessionController {
         torchLevel = 0
         if config.light == .flashlight, torchStatus == .active { torchStatus = .off("Session ended") }
         voice.stop()
+        engine.stopVoice()
         voiceSpeaking = false
         caption = nil
         cues = []
@@ -320,6 +328,9 @@ final class SessionController {
         engine.set(.pink, config.noise == .pink ? config.noiseLevel : 0)
         engine.set(.brown, config.noise == .brown ? config.noiseLevel : 0)
         engine.set(.duck, voiceSpeaking ? 0.6 : 1)
+        engine.setMusic(style: config.music, rootMidi: config.mode.musicRootMidi, calm: config.mode == .sleep)
+        let musicDuck = voiceSpeaking ? 0.7 : 1
+        engine.setMusicLevel(config.music == .off ? 0 : config.musicLevel * masterVolume * gainRamp * musicDuck)
     }
 
     // MARK: Guidance
@@ -327,9 +338,9 @@ final class SessionController {
     private func processCues(at t: TimeInterval) {
         guard !cues.isEmpty else { return }
         if t >= closingStart {
-            cues.removeAll { $0.section == .body }
+            cues.removeAll { $0.section == .core }
         }
-        guard !voice.isBusy, let next = cues.first else { return }
+        guard !voice.isBusy, !engine.isVoicePlaying, let next = cues.first else { return }
         guard t >= next.earliest, t - lastSpeechEnd >= next.gap else { return }
         cues.removeFirst()
 
@@ -339,10 +350,18 @@ final class SessionController {
             let progress = min(1, t / max(1, closingStart))
             volume = Float(0.9 - 0.4 * progress)
         }
-        voice.speak(next.text, volume: volume, rateScale: config.mode.speechRateScale)
+        let line = next.line
+        if let recording = naturalVoice?.recording(for: line),
+           engine.playVoice(url: recording.url, volume: volume, completion: { [weak self] in
+               self?.speakingChanged(false)
+           }) {
+            // Playing the recorded voice.
+        } else {
+            voice.speak(line.text, volume: volume, rateScale: config.mode.speechRateScale)
+        }
         voiceSpeaking = true
         lastSpeechEnd = t
-        caption = next.text
+        caption = line.text
     }
 
     private func speakingChanged(_ speaking: Bool) {
@@ -457,6 +476,7 @@ final class SessionController {
         speechRate = min(max(Prefs.double(Prefs.speechRate, default: Prefs.defaultSpeechRate), 0.6), 1.1)
         voice.rateMultiplier = Float(speechRate)
         voice.voiceIdentifier = UserDefaults.standard.string(forKey: Prefs.voiceIdentifier)
+        naturalVoice = GuideVoiceChoice(storedValue: UserDefaults.standard.string(forKey: Prefs.guideVoice)).naturalVoice
     }
 
     // MARK: System notifications

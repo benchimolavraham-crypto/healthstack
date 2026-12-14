@@ -1,13 +1,26 @@
 import AVFoundation
 
-/// Owns the `AVAudioEngine` graph and the audio session. All sound is generated
-/// on-device by `SynthCore`; there are no audio files and no network access.
+/// Owns the `AVAudioEngine` graph and the audio session.
+///
+///     SynthCore (tones, noise, bell) ───────────────┐
+///     MusicCore (generative music) → hall reverb ───┼─→ main mixer → output
+///     recorded guide voice (AVAudioPlayerNode) ─────┘
+///
+/// Tones, noise and music are generated on the device in real time; the only audio files
+/// are the bundled voice recordings. Nothing uses the network.
 @MainActor
 final class SoundEngine {
     private let engine = AVAudioEngine()
     private var core: SynthCore?
+    private var music: MusicCore?
+    private let reverb = AVAudioUnitReverb()
+    private let voicePlayer = AVAudioPlayerNode()
+    private var voiceFormat: AVAudioFormat?
     private var shouldRun = false
     private var generation = 0
+    private var voiceGeneration = 0
+    private var voicePlaying = false
+    private var voicePaused = false
     private var configObserver: NSObjectProtocol?
 
     /// Activates a `.playback` session (keeps playing with the screen locked and
@@ -20,19 +33,40 @@ final class SoundEngine {
         try session.setActive(true)
         if core == nil { buildGraph() }
         if !engine.isRunning { try engine.start() }
+        if voicePaused {
+            voicePaused = false
+            voicePlayer.play()
+        }
     }
 
     private func buildGraph() {
         let hardware = engine.outputNode.outputFormat(forBus: 0)
         let sampleRate = hardware.sampleRate > 0 ? hardware.sampleRate : 48_000
         guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2) else { return }
+
         let core = SynthCore(sampleRate: sampleRate)
         let node = core.makeSourceNode(format: format)
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)
+        self.core = core
+
+        let music = MusicCore(sampleRate: sampleRate)
+        let musicNode = music.makeSourceNode(format: format)
+        reverb.loadFactoryPreset(.largeHall2)
+        reverb.wetDryMix = 45
+        engine.attach(musicNode)
+        engine.attach(reverb)
+        engine.connect(musicNode, to: reverb, format: format)
+        engine.connect(reverb, to: engine.mainMixerNode, format: format)
+        self.music = music
+
+        let voiceFormat = AVAudioFormat(standardFormatWithSampleRate: VoiceCatalog.sampleRate, channels: 1)
+        engine.attach(voicePlayer)
+        engine.connect(voicePlayer, to: engine.mainMixerNode, format: voiceFormat)
+        self.voiceFormat = voiceFormat
+
         engine.mainMixerNode.outputVolume = 1
         engine.prepare()
-        self.core = core
 
         configObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange,
@@ -46,7 +80,10 @@ final class SoundEngine {
     private func restartAfterConfigurationChange() {
         guard shouldRun, !engine.isRunning else { return }
         try? engine.start()
+        if voicePlaying && !voicePaused { voicePlayer.play() }
     }
+
+    // MARK: Synth and music
 
     func set(_ param: SynthCore.Param, _ value: Double) {
         core?.setTarget(param, Float(value))
@@ -56,8 +93,68 @@ final class SoundEngine {
         core?.ringBell()
     }
 
+    func setMusic(style: MusicStyle, rootMidi: Int32, calm: Bool) {
+        music?.setStyle(style)
+        music?.setKey(rootMidi: rootMidi, calm: calm)
+    }
+
+    func setMusicLevel(_ level: Double) {
+        music?.setLevel(Float(level))
+    }
+
+    // MARK: Recorded voice
+
+    var isVoicePlaying: Bool { voicePlaying }
+
+    /// Plays a bundled recording. Returns false if it cannot be played, so the caller can
+    /// fall back to text-to-speech. `completion` runs on the main actor when the line has
+    /// finished (not when it was stopped or replaced).
+    @discardableResult
+    func playVoice(url: URL, volume: Float, completion: @escaping @MainActor () -> Void) -> Bool {
+        guard engine.isRunning, let file = try? AVAudioFile(forReading: url) else { return false }
+        if voiceFormat != file.processingFormat {
+            voicePlayer.stop()
+            engine.disconnectNodeOutput(voicePlayer)
+            engine.connect(voicePlayer, to: engine.mainMixerNode, format: file.processingFormat)
+            voiceFormat = file.processingFormat
+        }
+        voiceGeneration &+= 1
+        let gen = voiceGeneration
+        voicePlayer.stop()
+        voicePlayer.volume = max(0, min(1, volume))
+        voicePlayer.scheduleFile(file, at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let self, self.voiceGeneration == gen else { return }
+                    self.voicePlaying = false
+                    completion()
+                }
+            }
+        }
+        voicePlaying = true
+        voicePaused = false
+        voicePlayer.play()
+        return true
+    }
+
+    func pauseVoice() {
+        guard voicePlaying else { return }
+        voicePaused = true
+        voicePlayer.pause()
+    }
+
+    func stopVoice() {
+        voiceGeneration &+= 1
+        voicePlaying = false
+        voicePaused = false
+        voicePlayer.stop()
+    }
+
+    // MARK: Lifecycle
+
     /// Pauses the engine once the gain ramp has had time to reach silence.
     func pause(after delay: TimeInterval) {
+        pauseVoice()
         let gen = generation
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             MainActor.assumeIsolated {
@@ -71,11 +168,14 @@ final class SoundEngine {
     /// session has started in the meantime.
     func stop(after delay: TimeInterval) {
         shouldRun = false
+        stopVoice()
+        music?.setLevel(0)
         let gen = generation
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, self.generation == gen else { return }
                 self.engine.stop()
+                self.music?.setStyle(.off)
                 try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
             }
         }

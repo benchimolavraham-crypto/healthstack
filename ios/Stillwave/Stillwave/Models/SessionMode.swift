@@ -131,15 +131,43 @@ enum SessionMode: String, CaseIterable, Identifiable, Codable {
     /// Speech is slowed a little more for sleep.
     var speechRateScale: Float { self == .sleep ? 0.92 : 1.0 }
 
-    /// Minimum seconds between body prompts.
-    var minimumCueSpacing: TimeInterval {
+    /// How far the pauses in the middle of a guided script may stretch in long sessions.
+    /// Beyond this, the remaining time is left as silence (with sound) after the guidance,
+    /// rather than leaving the listener in ever longer gaps between sentences.
+    var maximumPauseStretch: Double {
         switch self {
-        case .sleep: return 55
-        case .deepRelaxation: return 40
-        case .stressRelief: return 35
-        case .focus: return 240
-        case .meditate: return 45
+        case .sleep: return 2.0
+        case .deepRelaxation: return 2.5
+        case .meditate: return 4.0
+        case .stressRelief: return 2.5
+        case .focus: return 3.0
         }
+    }
+
+    var defaultMusic: MusicStyle {
+        switch self {
+        case .meditate: return .bowls
+        case .stressRelief: return .melodic
+        default: return .ambient
+        }
+    }
+
+    var defaultMusicLevel: Double { self == .sleep ? 0.4 : 0.5 }
+
+    /// Root note (MIDI) for the generated music; each mode gets its own key.
+    var musicRootMidi: Int32 {
+        switch self {
+        case .sleep: return 50           // D3
+        case .deepRelaxation: return 53  // F3
+        case .meditate: return 49        // C#3
+        case .stressRelief: return 52    // E3
+        case .focus: return 55           // G3
+        }
+    }
+
+    /// The trance drum is too activating for falling asleep.
+    var musicStyles: [MusicStyle] {
+        self == .sleep ? MusicStyle.allCases.filter { $0 != .trance } : MusicStyle.allCases
     }
 }
 
