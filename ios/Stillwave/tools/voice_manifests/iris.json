@@ -1,0 +1,28 @@
+{
+ "detail": "airy, calm",
+ "key": "iris",
+ "lines": {
+  "sleep.arrive.00": {
+   "duration": 1.815,
+   "file": "iris_sleep_arrive_00",
+   "hash": "ed059550"
+  },
+  "sleep.arrive.01": {
+   "duration": 6.3,
+   "file": "iris_sleep_arrive_01",
+   "hash": "bc6f2586"
+  },
+  "sleep.arrive.02": {
+   "duration": 7.3,
+   "file": "iris_sleep_arrive_02",
+   "hash": "ff412b45"
+  },
+  "sleep.arrive.03": {
+   "duration": 2.969,
+   "file": "iris_sleep_arrive_03",
+   "hash": "a595b3b2"
+  }
+ },
+ "name": "Iris",
+ "premium": true
+}
