@@ -210,11 +210,11 @@ per group, and none on one-time purchases, so the paywall offers the trial on th
 subscriptions and hides it once it has been used.
 
 * **Free tier and credits:** free sessions run up to 30 minutes, with every mode, sound
-  and safety feature. Watching an optional rewarded video earns a credit (up to 6 a day,
-  10 banked). One credit unlocks one longer session; 3 credits buy a 24-hour day pass
-  (no ads, every voice, any length). New users start with one credit. Limits live in
+  and safety feature. Watching an optional rewarded video earns a credit (up to 30 a day,
+  40 banked). 3 credits unlock one Premium session; 20 credits buy a 24-hour day pass
+  (no ads, every voice, any length). New users start with 3 credits. Limits live in
   `Store/Rewards.swift`. Debug builds without the ad SDK show a 5-second test ad, and
-  Settings has "Add 3 test credits".
+  Settings has "Add 10 test credits".
 * **Testing purchases in Xcode:** the scheme uses `Stillwave.storekit`, so the paywall works
   in the simulator and on your phone with fake purchases. If the paywall shows no prices,
   open **Product › Scheme › Edit Scheme › Run › Options** and pick `Stillwave.storekit`

@@ -42,7 +42,7 @@ struct SettingsView: View {
             PaywallView().environment(model).preferredColorScheme(.dark)
         }
         .onChange(of: guideVoice) { old, new in
-            // Premium voices need Premium, or a credit per session where rewarded videos exist.
+            // Premium voices need Premium, or credits per session where rewarded videos exist.
             if let voice = GuideVoiceChoice(storedValue: new).naturalVoice, voice.isPremium,
                !model.hasPremiumAccess, !model.ads.rewardedAvailable {
                 guideVoice = old
@@ -69,7 +69,7 @@ struct SettingsView: View {
                 }
             }
             #if DEBUG
-            Button("Add 3 test credits") { model.rewards.debugAddCredits(3) }
+            Button("Add 10 test credits") { model.rewards.debugAddCredits(10) }
             Toggle("Owner unlock (personal builds only)", isOn: Binding(
                 get: { UserDefaults.standard.bool(forKey: Store.ownerUnlockKey) },
                 set: { model.store.setOwnerUnlock($0) }
@@ -99,7 +99,7 @@ struct SettingsView: View {
                     Text("iPhone voice").tag(GuideVoiceChoice.system.storedValue)
                 }
                 if let voice = GuideVoiceChoice(storedValue: guideVoice).naturalVoice, voice.isPremium, !model.hasPremiumAccess {
-                    Text("\(voice.name) is a Premium voice. Each session with \(voice.name) uses one credit, or get Premium for every session.")
+                    Text("\(voice.name) is a Premium voice. Each session with \(voice.name) uses \(Rewards.sessionCost) credits, or get Premium for every session.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

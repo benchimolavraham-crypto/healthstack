@@ -6,8 +6,10 @@ import Observation
 /// * Free users get sessions up to `freeMinuteLimit` minutes, the free voices and every
 ///   sound and mode. Safety features are never locked.
 /// * Watching an optional rewarded ad earns one credit (at most `dailyAdLimit` a day).
-/// * One credit unlocks one longer session. `passCost` credits buy a 24-hour Premium pass:
-///   no ads, every voice, any length.
+/// * `sessionCost` credits unlock one Premium session (any length, any voice).
+///   `passCost` credits buy a 24-hour Premium pass: no ads, every voice, any length.
+/// * Each video earns roughly 1.5–2 US cents, so these costs are set so that ads are a
+///   real alternative for people who won't pay, not a cheaper Premium.
 ///
 /// Credits can't be bought; they're only earned by watching ads (App Store Guideline 3.1.1
 /// requires paid unlocks to go through In-App Purchase, which Premium does).
@@ -16,12 +18,13 @@ import Observation
 @Observable
 final class Rewards {
     static let freeMinuteLimit = 30
-    static let dailyAdLimit = 6
-    static let maxCredits = 10
-    static let passCost = 3
+    static let dailyAdLimit = 30
+    static let maxCredits = 40
+    static let sessionCost = 3
+    static let passCost = 20
     static let passHours = 24
-    /// New users start with one credit so they can try a long session once.
-    static let welcomeCredits = 1
+    /// New users start with enough credits to try one Premium session.
+    static let welcomeCredits = 3
 
     private enum Key {
         static let credits = "rewardCredits"

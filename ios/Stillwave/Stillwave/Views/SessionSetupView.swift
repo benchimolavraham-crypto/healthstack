@@ -229,7 +229,7 @@ struct SessionSetupView: View {
             }
             if !model.hasPremiumAccess {
                 Text(model.ads.rewardedAvailable
-                     ? "Free sessions are up to \(Rewards.freeMinuteLimit) min. Longer ones use a credit from a short video, or come with Premium."
+                     ? "Free sessions are up to \(Rewards.freeMinuteLimit) min. Longer ones use \(Rewards.sessionCost) credits from short videos, or come with Premium."
                      : "Free sessions are up to \(Rewards.freeMinuteLimit) min. Longer ones come with Premium.")
                     .font(Theme.body(12)).foregroundStyle(Theme.tertiaryText)
             }

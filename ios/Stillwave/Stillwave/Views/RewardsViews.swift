@@ -18,7 +18,7 @@ struct CreditsCard: View {
                       systemImage: "sparkles")
                     .font(Theme.body(14)).foregroundStyle(Theme.accent)
             }
-            Text("Watch a short video to earn a credit. One credit unlocks a full Premium session: any length, any voice. \(Rewards.passCost) credits unlock everything, with no ads, for \(Rewards.passHours) hours.")
+            Text("Each short video earns a credit. \(Rewards.sessionCost) credits unlock a full Premium session: any length, any voice. \(Rewards.passCost) credits unlock everything, with no ads, for \(Rewards.passHours) hours.")
                 .font(Theme.body(13)).foregroundStyle(Theme.secondaryText)
             HStack(spacing: 10) {
                 if model.ads.rewardedAvailable {
@@ -57,7 +57,7 @@ struct CreditsCard: View {
 }
 
 /// Shown when a free user picks a session longer than the free limit, or a Premium voice.
-/// One credit unlocks the whole session: any length and any voice.
+/// `Rewards.sessionCost` credits unlock the whole session: any length and any voice.
 struct LongSessionUnlockView: View {
     /// Set when the session is longer than the free limit.
     let minutes: Int?
@@ -88,15 +88,15 @@ struct LongSessionUnlockView: View {
                         CreditDots(count: rewards.credits)
                     }
 
-                    if rewards.credits > 0 {
-                        Button("Use 1 credit") {
-                            if rewards.spend(1) { choose(true) }
+                    if rewards.credits >= Rewards.sessionCost {
+                        Button("Use \(Rewards.sessionCost) credits") {
+                            if rewards.spend(Rewards.sessionCost) { choose(true) }
                         }
                         .buttonStyle(PrimaryButtonStyle(tint: tint))
-                    }
-                    if model.ads.rewardedAvailable && rewards.adsLeftToday > 0 {
-                        Button(working ? "Loading…" : "Watch a short video to unlock") { watch() }
-                            .buttonStyle(rewards.credits > 0 ? AnyButtonStyle(GhostButtonStyle()) : AnyButtonStyle(PrimaryButtonStyle(tint: tint)))
+                    } else if model.ads.rewardedAvailable && rewards.adsLeftToday > 0 {
+                        let needed = Rewards.sessionCost - rewards.credits
+                        Button(working ? "Loading…" : "Watch a short video · \(needed) to go") { watch() }
+                            .buttonStyle(PrimaryButtonStyle(tint: tint))
                             .disabled(working)
                     }
                     Button(model.store.trialEligible ? "Try Premium free for 7 days" : "Get Premium") { showPaywall = true }
@@ -128,13 +128,13 @@ struct LongSessionUnlockView: View {
     private var reason: String {
         switch (minutes, voiceName) {
         case let (m?, v?):
-            return "This \(m)-minute session with \(v) uses Premium: free sessions are up to \(Rewards.freeMinuteLimit) minutes with a free voice. One credit unlocks it."
+            return "This \(m)-minute session with \(v) uses Premium: free sessions are up to \(Rewards.freeMinuteLimit) minutes with a free voice. \(Rewards.sessionCost) credits unlock it."
         case let (m?, nil):
-            return "Free sessions are up to \(Rewards.freeMinuteLimit) minutes. One credit unlocks this \(m)-minute session."
+            return "Free sessions are up to \(Rewards.freeMinuteLimit) minutes. \(Rewards.sessionCost) credits unlock this \(m)-minute session."
         case let (nil, v?):
-            return "\(v) is a Premium voice. One credit lets you hear \(v) for this whole session."
+            return "\(v) is a Premium voice. \(Rewards.sessionCost) credits let you hear \(v) for this whole session."
         default:
-            return "One credit unlocks this session."
+            return "\(Rewards.sessionCost) credits unlock this session."
         }
     }
 
@@ -159,7 +159,12 @@ struct LongSessionUnlockView: View {
             working = false
             if earned {
                 model.rewards.earnCredit()
-                if model.rewards.spend(1) { choose(true) }
+                let left = Rewards.sessionCost - model.rewards.credits
+                if left > 0 {
+                    message = nil
+                } else if model.rewards.spend(Rewards.sessionCost) {
+                    choose(true)
+                }
             } else {
                 message = "The video didn't finish, so nothing was unlocked. Try again or pick another option."
             }
@@ -167,18 +172,18 @@ struct LongSessionUnlockView: View {
     }
 }
 
-/// Small row of dots showing the credit balance.
+/// The credit balance, with a small bar showing progress toward the day pass.
 struct CreditDots: View {
     let count: Int
 
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<min(Rewards.maxCredits, max(count, Rewards.passCost)), id: \.self) { i in
-                Circle()
-                    .fill(i < count ? Theme.accent : Theme.surfaceStrong)
-                    .frame(width: 7, height: 7)
+        HStack(spacing: 6) {
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.surfaceStrong).frame(width: 60, height: 6)
+                Capsule().fill(Theme.accent)
+                    .frame(width: 60 * min(1, CGFloat(count) / CGFloat(Rewards.passCost)), height: 6)
             }
-            Text("\(count)").font(Theme.label(12)).foregroundStyle(Theme.secondaryText).padding(.leading, 4)
+            Text("\(count)/\(Rewards.passCost)").font(Theme.label(12)).foregroundStyle(Theme.secondaryText)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(count) credits")
