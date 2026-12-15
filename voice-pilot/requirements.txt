@@ -1,0 +1,12 @@
+claude-agent-sdk>=0.2.190
+rumps>=0.4.0
+pyobjc-core>=10.3
+pyobjc-framework-Cocoa>=10.3
+pyobjc-framework-Quartz>=10.3
+pyobjc-framework-ApplicationServices>=10.3
+sounddevice>=0.4.6
+numpy>=1.26
+webrtcvad-wheels>=2.0.14
+pillow>=10.0
+mlx-whisper>=0.4.2 ; platform_machine == "arm64"
+faster-whisper>=1.0 ; platform_machine != "arm64"
