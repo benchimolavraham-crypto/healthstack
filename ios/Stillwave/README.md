@@ -302,6 +302,13 @@ subscriptions and hides it once it has been used.
   (no ads, every voice, any length). New users start with 3 credits. Limits live in
   `Store/Rewards.swift`. Debug builds without the ad SDK show a 5-second test ad, and
   Settings has "Add 10 test credits".
+* **Thank-you price:** after 30 reward videos, a free user gets a 72-hour offer of Premium
+  Yearly at $24.99 (instead of $39.99) or Lifetime at $49.99 (instead of $69.99). It can
+  come back at most once a month, after another 30 videos. The count stays on the device.
+  Create the two extra products in App Store Connect: `stillwave.premium.annual.thanks`
+  (auto-renewable, same "Stillwave Premium" group, $24.99/year, no trial) and
+  `stillwave.lifetime.thanks` (non-consumable, $49.99). DEBUG builds have
+  "Start thank-you offer" in Settings.
 * **Testing purchases in Xcode:** the scheme uses `Stillwave.storekit`, so the paywall works
   in the simulator and on your phone with fake purchases. If the paywall shows no prices,
   open **Product › Scheme › Edit Scheme › Run › Options** and pick `Stillwave.storekit`

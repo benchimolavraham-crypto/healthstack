@@ -1,8 +1,6 @@
 {
   "identifier" : "5A1C0F1E",
-  "nonRenewingSubscriptions" : [
-
-  ],
+  "nonRenewingSubscriptions" : [],
   "products" : [
     {
       "displayPrice" : "69.99",
@@ -18,6 +16,21 @@
       "productID" : "stillwave.lifetime",
       "referenceName" : "Lifetime",
       "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "49.99",
+      "familyShareable" : true,
+      "internalID" : "5A1C0F12",
+      "localizations" : [
+        {
+          "description" : "Every voice, sound and future update, forever. No ads.",
+          "displayName" : "Stillwave Lifetime (Thank-you price)",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "stillwave.lifetime.thanks",
+      "referenceName" : "Lifetime Thanks",
+      "type" : "NonConsumable"
     }
   ],
   "settings" : {
@@ -26,25 +39,17 @@
     "_failTransactionsEnabled" : false,
     "_locale" : "en_US",
     "_storefront" : "USA",
-    "_storeKitErrors" : [
-
-    ]
+    "_storeKitErrors" : []
   },
   "subscriptionGroups" : [
     {
       "id" : "5A1C0F20",
-      "localizations" : [
-
-      ],
+      "localizations" : [],
       "name" : "Stillwave Premium",
       "subscriptions" : [
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
+          "adHocOffers" : [],
+          "codeOffers" : [],
           "displayPrice" : "39.99",
           "familyShareable" : true,
           "groupNumber" : 1,
@@ -66,17 +71,11 @@
           "referenceName" : "Premium Yearly",
           "subscriptionGroupID" : "5A1C0F20",
           "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "winbackOffers" : []
         },
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
+          "adHocOffers" : [],
+          "codeOffers" : [],
           "displayPrice" : "7.99",
           "familyShareable" : true,
           "groupNumber" : 2,
@@ -98,9 +97,28 @@
           "referenceName" : "Premium Monthly",
           "subscriptionGroupID" : "5A1C0F20",
           "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "winbackOffers" : []
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "24.99",
+          "familyShareable" : true,
+          "groupNumber" : 1,
+          "internalID" : "5A1C0F25",
+          "localizations" : [
+            {
+              "description" : "All premium voices and sounds. No ads.",
+              "displayName" : "Stillwave Premium (Yearly, thank-you price)",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "stillwave.premium.annual.thanks",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Premium Yearly Thanks",
+          "subscriptionGroupID" : "5A1C0F20",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
         }
       ]
     }

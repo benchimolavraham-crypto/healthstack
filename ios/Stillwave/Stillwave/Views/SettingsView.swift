@@ -81,6 +81,7 @@ struct SettingsView: View {
             }
             #if DEBUG
             Button("Add 10 test credits") { model.rewards.debugAddCredits(10) }
+            Button("Start thank-you offer") { model.rewards.debugTriggerThanksOffer() }
             Toggle("Owner unlock (personal builds only)", isOn: Binding(
                 get: { UserDefaults.standard.bool(forKey: Store.ownerUnlockKey) },
                 set: { model.store.setOwnerUnlock($0) }

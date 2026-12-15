@@ -5,6 +5,7 @@ struct HomeView: View {
     @State private var selectedMode: SessionMode?
     @State private var pendingStart: SessionConfiguration?
     @State private var showPaywall = HomeView.paywallOnLaunch
+    @State private var showThanksOffer = false
     @AppStorage(Prefs.recommendedMode) private var recommendedMode = ""
 
     private static var paywallOnLaunch: Bool {
@@ -35,6 +36,9 @@ struct HomeView: View {
                     NavigationLink { ProgramsView() } label: { ProgramsHomeRow() }
                         .buttonStyle(.plain)
                     if !model.store.isPremium {
+                        if model.rewards.thanksOfferActive {
+                            ThanksOfferCard { showThanksOffer = true }
+                        }
                         premiumCard
                         if model.ads.rewardedAvailable { CreditsCard() }
                     }
@@ -53,8 +57,22 @@ struct HomeView: View {
             .environment(model)
         }
         // Siri, Shortcuts, a widget or a link asked for a practice: open its setup.
-        .onAppear { openPendingLaunch() }
+        .onAppear { openPendingLaunch(); presentThanksOfferIfNew() }
         .onChange(of: model.pendingLaunch) { _, _ in openPendingLaunch() }
+        .onChange(of: model.rewards.offerIntroPending) { _, _ in presentThanksOfferIfNew() }
+        .sheet(isPresented: $showThanksOffer) {
+            ThanksOfferView().environment(model).preferredColorScheme(.dark)
+        }
+    }
+
+    /// Shows the thank-you offer once, right after it starts (after the ad has closed).
+    private func presentThanksOfferIfNew() {
+        guard model.rewards.offerIntroPending, model.rewards.thanksOfferActive,
+              !model.store.isPremium, !model.session.isPresentingPlayer else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            guard model.rewards.offerIntroPending, selectedMode == nil, !showPaywall else { return }
+            showThanksOffer = true
+        }
     }
 
     private func openPendingLaunch() {

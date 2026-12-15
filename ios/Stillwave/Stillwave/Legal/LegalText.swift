@@ -142,6 +142,7 @@ The App stores the following **only on your iPhone**, in the App's private stora
 - your answers to the optional personal quiz (goal, when you listen, experience, and voice and sound preferences) and the practice it suggested;
 - your practice history (date, practice, length, whether it finished or was ended early), and any optional mood check-in or note you add after a session;
 - which days of a program you have finished, and when;
+- your reward credits, day passes and how many reward videos you have watched (used only to offer you a lower Premium price after you've watched many);
 - your optional daily reminder setting and time;
 - your optional "Wake me gently" setting and wake time;
 - your age confirmation, health screening answers, and the date and version of the Terms you accepted.

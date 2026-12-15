@@ -13,8 +13,12 @@ final class Store {
     static let lifetimeID = "stillwave.lifetime"
     static let annualID = "stillwave.premium.annual"
     static let monthlyID = "stillwave.premium.monthly"
-    static let productIDs = [lifetimeID, annualID, monthlyID]
-    static let subscriptionIDs = [annualID, monthlyID]
+    /// Cheaper "thank-you" versions, shown only to free users who watch a lot of ads
+    /// (see Rewards.offerAfterVideos). Same benefits; separate products so no server is needed.
+    static let thanksAnnualID = "stillwave.premium.annual.thanks"
+    static let thanksLifetimeID = "stillwave.lifetime.thanks"
+    static let productIDs = [lifetimeID, annualID, monthlyID, thanksAnnualID, thanksLifetimeID]
+    static let subscriptionIDs = [annualID, monthlyID, thanksAnnualID]
 
     /// UserDefaults key that the rest of the app (e.g. SessionController) can read.
     static let premiumCacheKey = "premiumActive"

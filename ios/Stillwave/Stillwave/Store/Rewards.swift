@@ -25,6 +25,11 @@ final class Rewards {
     static let passHours = 24
     /// New users start with enough credits to try one Premium session.
     static let welcomeCredits = 3
+    /// After this many videos, a free user gets a time-limited thank-you price on Premium.
+    static let offerAfterVideos = 30
+    static let offerHours = 72
+    /// The offer can come back at most once a month, after another `offerAfterVideos` videos.
+    static let offerCooldownDays = 30
 
     private enum Key {
         static let credits = "rewardCredits"
@@ -33,6 +38,11 @@ final class Rewards {
         static let adsToday = "rewardAdsToday"
         static let passExpiry = "rewardPassExpiry"
         static let sessionsSinceInterstitial = "sessionsSinceInterstitial"
+        static let videosWatched = "rewardVideosWatched"
+        static let videosAtLastOffer = "rewardVideosAtLastOffer"
+        static let offerExpiry = "thanksOfferExpiry"
+        static let offerNextAllowed = "thanksOfferNextAllowed"
+        static let offerIntroPending = "thanksOfferIntroPending"
     }
 
     private let defaults = UserDefaults.standard
@@ -40,6 +50,11 @@ final class Rewards {
     private var adsCount: Int
     private var adsDay: String
     private(set) var passExpiry: Date?
+    /// Every rewarded video this person has finished, on this device. Never leaves the device.
+    private(set) var videosWatched: Int
+    private(set) var offerExpiry: Date?
+    /// True until the thank-you offer has been presented once.
+    private(set) var offerIntroPending: Bool
 
     init() {
         if !defaults.bool(forKey: Key.started) {
@@ -50,6 +65,9 @@ final class Rewards {
         passExpiry = defaults.object(forKey: Key.passExpiry) as? Date
         adsDay = defaults.string(forKey: Key.adsDay) ?? ""
         adsCount = defaults.integer(forKey: Key.adsToday)
+        videosWatched = defaults.integer(forKey: Key.videosWatched)
+        offerExpiry = defaults.object(forKey: Key.offerExpiry) as? Date
+        offerIntroPending = defaults.bool(forKey: Key.offerIntroPending)
     }
 
     // MARK: Status
@@ -78,6 +96,35 @@ final class Rewards {
         defaults.set(adsDay, forKey: Key.adsDay)
         defaults.set(adsCount, forKey: Key.adsToday)
         defaults.set(credits, forKey: Key.credits)
+        videosWatched += 1
+        defaults.set(videosWatched, forKey: Key.videosWatched)
+        checkThanksOffer()
+    }
+
+    // MARK: Thank-you offer
+
+    var thanksOfferActive: Bool { (offerExpiry ?? .distantPast) > Date() }
+
+    /// Starts a \(offerHours)-hour offer once someone has watched enough videos since the last one,
+    /// and no more than once every `offerCooldownDays` days.
+    private func checkThanksOffer() {
+        guard !thanksOfferActive else { return }
+        let since = videosWatched - defaults.integer(forKey: Key.videosAtLastOffer)
+        let nextAllowed = (defaults.object(forKey: Key.offerNextAllowed) as? Date) ?? .distantPast
+        guard since >= Self.offerAfterVideos, Date() >= nextAllowed else { return }
+        let now = Date()
+        let expiry = now.addingTimeInterval(TimeInterval(Self.offerHours) * 3600)
+        offerExpiry = expiry
+        offerIntroPending = true
+        defaults.set(expiry, forKey: Key.offerExpiry)
+        defaults.set(true, forKey: Key.offerIntroPending)
+        defaults.set(videosWatched, forKey: Key.videosAtLastOffer)
+        defaults.set(now.addingTimeInterval(TimeInterval(Self.offerCooldownDays) * 86_400), forKey: Key.offerNextAllowed)
+    }
+
+    func markThanksOfferIntroShown() {
+        offerIntroPending = false
+        defaults.set(false, forKey: Key.offerIntroPending)
     }
 
     @discardableResult
@@ -117,6 +164,14 @@ final class Rewards {
     func debugAddCredits(_ n: Int) {
         credits = min(Self.maxCredits, credits + n)
         defaults.set(credits, forKey: Key.credits)
+    }
+
+    /// Pretend enough videos were watched to trigger the thank-you offer.
+    func debugTriggerThanksOffer() {
+        defaults.removeObject(forKey: Key.offerNextAllowed)
+        videosWatched = defaults.integer(forKey: Key.videosAtLastOffer) + Self.offerAfterVideos
+        defaults.set(videosWatched, forKey: Key.videosWatched)
+        checkThanksOffer()
     }
     #endif
 
