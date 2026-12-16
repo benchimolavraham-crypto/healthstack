@@ -18,6 +18,14 @@ RISKY_LABEL = re.compile(
     re.IGNORECASE,
 )
 
+# Buttons that back out of things are never risky, even inside a scary dialog.
+SAFE_LABEL = re.compile(
+    r"^\s*(cancel|close|no|not now|don'?t (send|delete|save)|keep|back|dismiss|later|skip|undo)\b",
+    re.IGNORECASE,
+)
+# Fields where Return just searches or navigates.
+HARMLESS_FIELD = re.compile(r"search|address|url|find|filter|go to|location|smart search", re.IGNORECASE)
+
 MESSAGING_APPS = {
     "mail", "microsoft outlook", "outlook", "messages", "slack", "whatsapp", "telegram",
     "microsoft teams", "teams", "discord", "signal", "superhuman", "spark", "messenger",
@@ -49,6 +57,9 @@ ALWAYS_SAFE_TOOLS = {
     "ToolSearch", "ListMcpResourcesTool", "ReadMcpResourceTool", "Skill",
     "mcp__mac__see_screen", "mcp__mac__read_ui", "mcp__mac__scroll", "mcp__mac__wait",
     "mcp__mac__open_app", "mcp__mac__open_url", "mcp__mac__drag",
+    "mcp__mac__point_at", "mcp__mac__clear_marks",
+    # do_steps checks each of its steps with classify() as it runs them.
+    "mcp__mac__do_steps",
 }
 
 
@@ -92,6 +103,17 @@ def _connector_question(name: str, args: dict) -> str:
     return f"{q}: {detail}" if detail else q
 
 
+def _return_submits(ctx: Context) -> bool:
+    """Return in a single-line form field usually submits the form
+    (Freefall safety/gate.py idea). Search and address bars are exempt."""
+    role = ctx.extra.get("focused_role", "")
+    if role not in ("AXTextField", "AXComboBox"):
+        return False
+    if ctx.extra.get("focused_subrole") == "AXSearchField":
+        return False
+    return not HARMLESS_FIELD.search(ctx.extra.get("focused_label", ""))
+
+
 def classify(tool_name: str, args: dict, ctx: Context | None = None) -> Risk:
     ctx = ctx or Context()
     args = args or {}
@@ -103,9 +125,10 @@ def classify(tool_name: str, args: dict, ctx: Context | None = None) -> Risk:
     # --- the Mac control tools -------------------------------------------
     if tool_name in ("mcp__mac__click", "mcp__mac__click_element"):
         label = ctx.target_label
-        if label and RISKY_LABEL.search(label):
+        own = label.split(" — dialog says:")[0]
+        if label and not SAFE_LABEL.search(own) and RISKY_LABEL.search(label):
             where = f" in {ctx.frontmost_app}" if ctx.frontmost_app else ""
-            return Risk(True, f"Click {_short(label, 40)}{where}")
+            return Risk(True, f"Click {_short(own or label, 40)}{where}")
         return Risk(False)
 
     if tool_name == "mcp__mac__set_text":
@@ -113,8 +136,10 @@ def classify(tool_name: str, args: dict, ctx: Context | None = None) -> Risk:
 
     if tool_name == "mcp__mac__type_text":
         text = str(args.get("text", ""))
-        if text.endswith("\n") and app in MESSAGING_APPS:
+        if "\n" in text.rstrip(" ") and app in MESSAGING_APPS:
             return Risk(True, f"Send a message in {ctx.frontmost_app}")
+        if "\n" in text and _return_submits(ctx):
+            return Risk(True, f"Type and press Return, which may submit a form in {ctx.frontmost_app or 'this app'}")
         return Risk(False)
 
     if tool_name == "mcp__mac__press_keys":
@@ -123,6 +148,8 @@ def classify(tool_name: str, args: dict, ctx: Context | None = None) -> Risk:
             return Risk(True, f"Send in {ctx.frontmost_app}")
         if re.search(r"(^|,)(return|enter)($|,)", keys) and app in MESSAGING_APPS:
             return Risk(True, f"Press Return to send in {ctx.frontmost_app}")
+        if re.search(r"(^|,)(return|enter)($|,)", keys) and _return_submits(ctx):
+            return Risk(True, f"Press Return, which may submit a form in {ctx.frontmost_app or 'this app'}")
         if re.search(r"(cmd|command)\+(shift\+)?(delete|backspace)", keys):
             return Risk(True, f"Delete with {keys} in {ctx.frontmost_app or 'this app'}")
         if re.search(r"(cmd|command)\+q\b", keys):
@@ -189,6 +216,11 @@ def describe(tool_name: str, args: dict) -> str:
     }
     if tool_name == "mcp__mac__click_element":
         return f"Clicking {a.get('_label') or 'a button'}"
+    if tool_name == "mcp__mac__do_steps":
+        n = len(a.get("steps") or [])
+        return f"Doing {n} step{'s' if n != 1 else ''}"
+    if tool_name == "mcp__mac__point_at":
+        return f"Pointing: {_short(a.get('text', ''), 50)}"
     if tool_name == "mcp__mac__click":
         return "Clicking"
     if tool_name == "mcp__mac__type_text":

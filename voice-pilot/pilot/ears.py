@@ -16,7 +16,7 @@ import sounddevice as sd
 import webrtcvad
 
 from .config import Settings
-from .segmenter import Segmenter
+from .segmenter import FINAL, RESUME, TENTATIVE, Segmenter
 
 log = logging.getLogger("pilot.ears")
 
@@ -74,9 +74,9 @@ class Ears:
         self.on_text = on_text  # (text, started_at, ended_at)
         self.on_speech = on_speech
         self.vad = webrtcvad.Vad(settings.vad_aggressiveness)
-        self.seg = Segmenter(end_silence_ms=settings.end_silence_ms)
+        self.seg = Segmenter(early_silence_ms=settings.early_silence_ms, end_silence_ms=settings.end_silence_ms)
         self.frames: queue.Queue[bytes] = queue.Queue(maxsize=2000)
-        self.utterances: queue.Queue[tuple[bytes, float, float]] = queue.Queue()
+        self.utterances: queue.Queue[tuple[int, str, bytes, float, float]] = queue.Queue()
         self.transcriber = Transcriber(settings)
         self.stream: sd.RawInputStream | None = None
         self.running = False
@@ -118,6 +118,7 @@ class Ears:
     def _segment_loop(self) -> None:
         started = 0.0
         was_active = False
+        uid = 0
         while self.running:
             try:
                 frame = self.frames.get(timeout=0.2)
@@ -129,27 +130,50 @@ class Ears:
                 speech = self.vad.is_speech(frame, RATE)
             except Exception:
                 speech = False
-            audio = self.seg.push(frame, speech)
+            event = self.seg.push(frame, speech)
             if self.seg.active and not was_active:
+                uid += 1
                 started = time.time() - 0.3
                 if self.on_speech:
                     self.on_speech()
             was_active = self.seg.active
-            if audio:
-                self.utterances.put((audio, started, time.time()))
+            if event:
+                kind, audio = event
+                self.utterances.put((uid, kind, audio, started, time.time()))
 
     def _transcribe_loop(self) -> None:
+        """Transcribes tentatives early; a final reuses the tentative text if
+        the speaker didn't resume, so the wait for silence overlaps with Whisper."""
+        tentative: dict[int, str] = {}
         while self.running:
             try:
-                audio, t0, t1 = self.utterances.get(timeout=0.2)
+                uid, kind, audio, t0, t1 = self.utterances.get(timeout=0.2)
             except queue.Empty:
                 continue
-            pcm = np.frombuffer(audio, dtype=np.int16).astype(np.float32) / 32768.0
-            try:
-                text = self.transcriber.transcribe(pcm)
-            except Exception:
-                log.exception("transcription failed")
+            if kind == RESUME:
+                tentative.pop(uid, None)
                 continue
-            log.info("heard (%.1fs audio, %.2fs to text): %r", len(pcm) / RATE, time.time() - t1, text)
+            if kind == FINAL and uid in tentative:
+                text = tentative.pop(uid)
+                log.info("heard (early transcript reused): %r", text)
+            else:
+                pcm = np.frombuffer(audio, dtype=np.int16).astype(np.float32) / 32768.0
+                begin = time.time()
+                try:
+                    text = self.transcriber.transcribe(pcm)
+                except Exception:
+                    log.exception("transcription failed")
+                    continue
+                log.info("%s (%.1fs audio, %.2fs whisper): %r", kind, len(pcm) / RATE, time.time() - begin, text)
+                if kind == TENTATIVE:
+                    # Keep it only if no resume arrived while we were transcribing.
+                    if not self._resumed_since(uid):
+                        tentative = {uid: text}
+                    continue
             if text:
-                self.on_text(text, t0, t1)
+                self.on_text(text, t0, time.time())
+
+    def _resumed_since(self, uid: int) -> bool:
+        """Peek at queued events for a resume of this utterance."""
+        with self.utterances.mutex:
+            return any(item[0] == uid and item[1] == RESUME for item in self.utterances.queue)

@@ -122,25 +122,80 @@ def test_files():
     assert not safety.classify("Write", {"file_path": "~/new.txt"}, C(extra={"file_exists": False})).needs_ok
 
 
+# ---------------- safety (borrowed rules) ----------------
+def test_dialog_text_counts():
+    ctx = C("Finder", "OK — dialog says: Delete “Q3 report”? This can't be undone.")
+    assert safety.classify("mcp__mac__click_element", {"id": 2}, ctx).needs_ok
+
+
+def test_backing_out_is_always_safe():
+    ctx = C("Finder", "Cancel — dialog says: Delete “Q3 report”?")
+    assert not safety.classify("mcp__mac__click_element", {"id": 3}, ctx).needs_ok
+    assert not safety.classify("mcp__mac__click", {"x": 1, "y": 1}, C("Mail", "Don't Send")).needs_ok
+
+
+def test_return_in_form_fields():
+    form = C("Safari", extra={"focused_role": "AXTextField", "focused_subrole": "", "focused_label": "Email"})
+    search = C("Safari", extra={"focused_role": "AXTextField", "focused_subrole": "AXSearchField", "focused_label": ""})
+    address = C("Google Chrome", extra={"focused_role": "AXTextField", "focused_subrole": "", "focused_label": "Address and search bar"})
+    body = C("Microsoft Word", extra={"focused_role": "AXTextArea", "focused_subrole": "", "focused_label": ""})
+    assert safety.classify("mcp__mac__press_keys", {"keys": "return"}, form).needs_ok
+    assert safety.classify("mcp__mac__type_text", {"text": "me@x.com\n"}, form).needs_ok
+    assert not safety.classify("mcp__mac__press_keys", {"keys": "return"}, search).needs_ok
+    assert not safety.classify("mcp__mac__press_keys", {"keys": "return"}, address).needs_ok
+    assert not safety.classify("mcp__mac__type_text", {"text": "line one\nline two"}, body).needs_ok
+
+
+def test_batch_and_pointing_are_gated_per_step():
+    assert not safety.classify("mcp__mac__do_steps", {"steps": [{"action": "click", "x": 1, "y": 1}]}).needs_ok
+    assert not safety.classify("mcp__mac__point_at", {"x": 1, "y": 1, "text": "here"}).needs_ok
+
+
+# ---------------- instant commands ----------------
+def test_instant_commands():
+    assert r("next tab").arg == "ctrl+tab"
+    assert r("Pilot, go back please").arg == "cmd+["
+    out = r("scroll down a little")
+    assert (out.kind, out.arg) == ("scroll", "3")
+    assert r("scroll up").arg == "-10"
+    assert r("a little more").kind == "again"
+    # Single ambiguous words stay with Claude (or get ignored), never instant.
+    assert r("back").kind == "agent"
+    assert r("copy").kind == "agent"
+    assert r("[BLANK_AUDIO]").kind == "ignore"
+
+
 # ---------------- segmenter ----------------
-def test_segmenter_finds_one_utterance():
-    seg = Segmenter(end_silence_ms=300)
-    speech, silence = b"S" * 960, b"_" * 960
-    out = []
-    for _ in range(10):
-        assert seg.push(silence, False) is None
-    for _ in range(30):
-        res = seg.push(speech, True)
-        assert res is None
-    for _ in range(20):
-        res = seg.push(silence, False)
-        if res:
-            out.append(res)
-    assert len(out) == 1
-    assert out[0].count(b"S") == 30 * 960
+S, Q = b"S" * 960, b"_" * 960
+
+
+def feed(seg, pattern):
+    events = []
+    for is_speech in pattern:
+        ev = seg.push(S if is_speech else Q, is_speech)
+        if ev:
+            events.append(ev)
+    return events
+
+
+def test_segmenter_early_then_final():
+    seg = Segmenter(early_silence_ms=240, end_silence_ms=500)
+    events = feed(seg, [False] * 10 + [True] * 30 + [False] * 20)
+    kinds = [k for k, _ in events]
+    assert kinds == ["tentative", "final"]
+    # The early transcript's audio is exactly what the final one would be.
+    assert events[0][1] == events[1][1]
+    assert events[1][1].count(b"S") == 30 * 960
+
+
+def test_segmenter_resume_cancels_early():
+    seg = Segmenter(early_silence_ms=240, end_silence_ms=500)
+    events = feed(seg, [True] * 20 + [False] * 9 + [True] * 20 + [False] * 20)
+    kinds = [k for k, _ in events]
+    assert kinds == ["tentative", "resume", "tentative", "final"]
+    assert events[-1][1].count(b"S") == 40 * 960
 
 
 def test_segmenter_ignores_clicks():
     seg = Segmenter()
-    for i in range(100):
-        assert seg.push(b"x" * 960, i % 20 == 0) is None
+    assert feed(seg, [i % 20 == 0 for i in range(100)]) == []

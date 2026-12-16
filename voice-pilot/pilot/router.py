@@ -53,15 +53,40 @@ _NOT_AN_APP = re.compile(
 )
 
 
+# Single ambiguous words ("back", "copy", "more") are left out on purpose: people
+# say them to each other. Whole-utterance commands run locally with no AI call (Freefall instant.py and
+# Opensky shortcuts.js idea). Keys use hands.press_keys syntax.
+INSTANT_KEYS = {
+    "next tab": "ctrl+tab", "previous tab": "ctrl+shift+tab", "last tab": "ctrl+shift+tab",
+    "new tab": "cmd+t", "close tab": "cmd+w", "close this tab": "cmd+w", "reopen tab": "cmd+shift+t",
+    "go back": "cmd+[", "go forward": "cmd+]", 
+    "reload": "cmd+r", "refresh": "cmd+r", "reload the page": "cmd+r", "refresh the page": "cmd+r",
+    "zoom in": "cmd+=", "zoom out": "cmd+-", "actual size": "cmd+0", "reset zoom": "cmd+0",
+    "undo": "cmd+z", "undo that": "cmd+z", "redo": "cmd+shift+z",
+    "copy that": "cmd+c", "paste it": "cmd+v", 
+    "select all": "cmd+a", "save it": "cmd+s", 
+    "new window": "cmd+n", "minimize": "cmd+m", "minimize this": "cmd+m",
+    "full screen": "ctrl+cmd+f", "fullscreen": "ctrl+cmd+f", "exit full screen": "ctrl+cmd+f",
+    "go to the top": "cmd+up", "top of the page": "cmd+up", "go to the bottom": "cmd+down",
+    "bottom of the page": "cmd+down", "page down": "pagedown", "page up": "pageup",
+    "escape": "escape", "press escape": "escape", "press enter": "return", "press return": "return",
+    "next app": "cmd+tab", "switch apps": "cmd+tab", "spotlight": "cmd+space",
+}
+_SCROLL_RE = re.compile(r"^(?:scroll|go)\s+(down|up)(?:\s+(a little|a bit|a lot|more|some))?$")
+AGAIN = {"again", "do that again", "a little more", "a bit more", "keep going", "keep scrolling",
+         "same again", "one more time", "once more"}
+
+
 @dataclass
 class Route:
-    kind: str  # ignore | stop | sleep | confirm_yes | confirm_no | open_app | open_url | agent
+    kind: str  # ignore | stop | sleep | confirm_yes | confirm_no | open_app | open_url | keys | scroll | again | agent
     text: str = ""
     arg: str = ""
 
 
 def normalize(text: str) -> str:
-    t = text.lower().replace("’", "'")
+    t = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", text)  # Whisper noise tags like [BLANK_AUDIO]
+    t = t.lower().replace("’", "'")
     t = re.sub(r"[^\w\s'./:-]", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
     return t.strip(".")
@@ -125,6 +150,16 @@ def route(
         return Route("ignore")
     if addressed and not n:
         return Route("ignore")
+
+    plain = re.sub(r"\s+(please|thanks|thank you)$", "", n)
+    if plain in INSTANT_KEYS:
+        return Route("keys", text=rest, arg=INSTANT_KEYS[plain])
+    m = _SCROLL_RE.match(plain)
+    if m:
+        amount = {"a little": 3, "a bit": 3, "a lot": 25, None: 10}.get(m.group(2), 10)
+        return Route("scroll", text=rest, arg=str(amount if m.group(1) == "down" else -amount))
+    if plain in AGAIN:
+        return Route("again", text=rest)
 
     m = _URL_RE.match(n)
     if m:

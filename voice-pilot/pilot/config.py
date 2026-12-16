@@ -42,9 +42,11 @@ class Settings:
     whisper_model: str = "mlx-community/whisper-large-v3-turbo"
     fallback_whisper_model: str = "small.en"
     vad_aggressiveness: int = 2  # 0-3, higher ignores more background noise
-    end_silence_ms: int = 650
+    early_silence_ms: int = 240  # start transcribing during the pause
+    end_silence_ms: int = 500
     max_screenshot_width: int = 1280
     confirm_timeout_s: float = 30.0
+    attach_screenshot: bool = True  # send what's on screen with every command
 
     @classmethod
     def load(cls) -> "Settings":

@@ -83,7 +83,7 @@ async def _check_claude(settings: Settings):
         def speak(self, *a, **k): pass
         def busy_changed(self, *a, **k): pass
 
-    async def no(_q):
+    async def no(*_args):
         return False
 
     brain = Brain(settings, Hands(settings), Quiet(), no)
@@ -119,7 +119,7 @@ def type_mode() -> int:
     async def main():
         loop = asyncio.get_running_loop()
 
-        async def confirm(question):
+        async def confirm(question, point=None):
             answer = await loop.run_in_executor(None, input, f"  ? {question}? [y/N] ")
             return answer.strip().lower() in ("y", "yes")
 

@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import math
 import subprocess
 import threading
 import time
 
+import concurrent.futures
+
+import Quartz
 import rumps
 from AppKit import NSEvent
 from PyObjCTools import AppHelper
@@ -22,16 +24,17 @@ from . import router
 from .brain import Brain
 from .config import ACTION_SPEEDS, BRAIN_MODELS, LOG_FILE, RULES_FILE, Settings
 from .ears import Ears
-from .hands import Hands
+from .hands import EVENT_TAG, USER_DATA_FIELD, Hands
 from .mouth import Mouth
 from .overlay import Overlay
 
 log = logging.getLogger("pilot.app")
 
 KEY_DOWN_MASK = 1 << 10
+POINTER_MASK = (1 << 1) | (1 << 3) | (1 << 5) | (1 << 6) | (1 << 22)  # down, right-down, moved, dragged, scroll
 SHIFT, CTRL, OPTION, CMD = 1 << 17, 1 << 18, 1 << 19, 1 << 20
 ESC, SPACE = 53, 49
-TAKEOVER_PX = 60
+SNAPSHOT_MAX_AGE = 10.0
 
 
 def notify(title: str, message: str) -> None:
@@ -51,6 +54,11 @@ class PilotApp(rumps.App):
         self.overlay = Overlay()
         self.mouth = Mouth(self.settings)
         self.hands = Hands(self.settings, on_action=lambda kind, x, y: self.overlay.ring_at(x, y))
+        self.hands.on_mark = self.overlay.mark
+        self.pool = concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="snap")
+        self.snap: concurrent.futures.Future | None = None
+        self.last_instant = None
+        self.user_moves: list[float] = []
         self.ears = Ears(self.settings, self._on_text, self._on_speech)
         self.loop = asyncio.new_event_loop()
         threading.Thread(target=self.loop.run_forever, daemon=True, name="asyncio").start()
@@ -65,7 +73,7 @@ class PilotApp(rumps.App):
 
         self._build_menu()
         self._key_monitor = NSEvent.addGlobalMonitorForEventsMatchingMask_handler_(KEY_DOWN_MASK, self._on_key)
-        threading.Thread(target=self._watch_mouse, daemon=True, name="mouse-watch").start()
+        self._pointer_monitor = NSEvent.addGlobalMonitorForEventsMatchingMask_handler_(POINTER_MASK, self._on_pointer)
         threading.Thread(target=self._warm_up, daemon=True, name="warm-up").start()
 
     # ================= UI protocol used by Brain =================
@@ -225,8 +233,14 @@ class PilotApp(rumps.App):
 
     # ================= hearing =================
     def _on_speech(self) -> None:
-        if self.session and not self.brain.busy and self.pending is None and not self.mouth.speaking:
+        if not self.session:
+            return
+        if not self.brain.busy and self.pending is None and not self.mouth.speaking:
             self.overlay.show("Hearing you…", "listening")
+            # Capture the screen while the user is still talking, so it's ready
+            # the moment they finish (Opensky realtime.js / Freefall idea).
+            # Not while a task runs: a fresh read would renumber the [id]s in use.
+            self.snap = self.pool.submit(self.hands.snapshot, self.settings.attach_screenshot)
 
     def _on_text(self, text: str, started: float, ended: float) -> None:
         if not self.session:
@@ -262,6 +276,13 @@ class PilotApp(rumps.App):
             return
 
         self.last_exchange = time.time()
+        if r.kind == "again" and self.last_instant is not None:
+            r = self.last_instant
+        if r.kind in ("keys", "scroll"):
+            self._instant(r)
+            return
+        if r.kind == "again":
+            r = router.Route("agent", text=r.text)
         if r.kind == "open_app":
             real = Hands.find_app(r.arg)
             if real:
@@ -276,6 +297,17 @@ class PilotApp(rumps.App):
             return
         self._send(r.text)
 
+    def _instant(self, r: router.Route) -> None:
+        """Shortcut or scroll with no AI call."""
+        self.last_instant = r
+        Mouth.sound("heard")
+        if r.kind == "keys":
+            self.overlay.show(f"Pressing {r.arg}", "acting")
+            threading.Thread(target=self.hands.press_keys, args=(r.arg,), daemon=True).start()
+        else:
+            self.overlay.show("Scrolling", "acting")
+            threading.Thread(target=self.hands.scroll, args=(None, None, int(r.arg)), daemon=True).start()
+
     def _send(self, text: str) -> None:
         if not self.brain_ready:
             self.overlay.show("Still connecting to Claude…", "error")
@@ -284,14 +316,32 @@ class PilotApp(rumps.App):
         Mouth.sound("heard")
         self.overlay.show(f"“{text}”", "thinking")
         self.last_exchange = time.time()
-        asyncio.run_coroutine_threadsafe(self.brain.send(text), self.loop)
+        snap = None if self.brain.busy else self.snap
+        self.snap = None
+        asyncio.run_coroutine_threadsafe(self._send_with_screen(text, snap), self.loop)
+
+    async def _send_with_screen(self, text: str, snap) -> None:
+        screen = None
+        try:
+            if snap is not None:
+                screen = await asyncio.wait_for(asyncio.wrap_future(snap), 2.0)
+            elif not self.brain.busy:
+                screen = await asyncio.wait_for(asyncio.to_thread(
+                    self.hands.snapshot, self.settings.attach_screenshot), 2.5)
+            if screen and time.time() - screen.get("at", 0) > SNAPSHOT_MAX_AGE:
+                screen = None
+        except Exception:
+            log.exception("screen snapshot failed")
+            screen = None
+        await self.brain.send(text, screen)
 
     # ================= confirmations =================
-    async def _confirm(self, question: str) -> bool:
+    async def _confirm(self, question: str, point=None) -> bool:
         if not self.session:
             return False
         fut = self.loop.create_future()
         self.pending = fut
+        self.overlay.target(point)
         self.overlay.show(f"{question}? Say yes or no.", "confirm")
         Mouth.sound("ask")
         self.mouth.say(question + "?")
@@ -302,6 +352,7 @@ class PilotApp(rumps.App):
             self.overlay.show("No answer, so I didn't do it.", "listening")
         finally:
             self.pending = None
+            self.overlay.target(None)
         self.last_exchange = time.time()
         log.info("confirm %r -> %s", question, ok)
         return ok
@@ -314,6 +365,7 @@ class PilotApp(rumps.App):
 
     # ================= stopping =================
     def _stop_task(self, message: str | None) -> None:
+        self.hands.cancelled.set()
         self._answer(False)
         self.mouth.stop()
         asyncio.run_coroutine_threadsafe(self.brain.stop(), self.loop)
@@ -321,9 +373,17 @@ class PilotApp(rumps.App):
             self.overlay.show(message, "listening")
             Mouth.sound("off")
 
+    @staticmethod
+    def _is_ours(event) -> bool:
+        """Events Pilot posted carry EVENT_TAG (Freefall Safety.swift idea)."""
+        try:
+            return Quartz.CGEventGetIntegerValueField(event.CGEvent(), USER_DATA_FIELD) == EVENT_TAG
+        except Exception:
+            return False
+
     def _on_key(self, event) -> None:
-        if time.time() - self.hands.last_synthetic < 0.3:
-            return  # Pilot's own keystrokes
+        if self._is_ours(event):
+            return
         code, flags = event.keyCode(), event.modifierFlags()
         if code == SPACE and flags & OPTION and not flags & (CMD | CTRL | SHIFT):
             self.toggle_session()
@@ -335,22 +395,20 @@ class PilotApp(rumps.App):
             else:
                 self.last_esc = now
 
-    def _watch_mouse(self) -> None:
-        """If you move the mouse while Pilot is using it, Pilot lets go."""
-        while True:
-            time.sleep(0.15)
-            ref = self.hands.expected_pos
-            if not (self.session and self.brain.busy and ref and self.pending is None):
-                continue
-            if time.time() - self.hands.last_synthetic < 0.5:
-                continue
-            try:
-                x, y = self.hands.mouse_pos()
-            except Exception:
-                continue
-            if math.hypot(x - ref[0], y - ref[1]) > TAKEOVER_PX:
-                self.hands.expected_pos = None
-                self._stop_task("You've got control")
+    def _on_pointer(self, event) -> None:
+        """If you move or click the mouse while Pilot is using it, Pilot lets go.
+        Needs three of your own pointer events within a quarter second, so a bumped
+        desk doesn't count."""
+        if not (self.session and self.brain.busy and self.hands.expected_pos and self.pending is None):
+            return
+        if self._is_ours(event):
+            return
+        now = time.time()
+        self.user_moves = [t for t in self.user_moves if now - t < 0.25] + [now]
+        if len(self.user_moves) >= 3 or event.type() in (1, 3):  # 1/3 = left/right mouse down
+            self.user_moves = []
+            self.hands.expected_pos = None
+            self._stop_task("You've got control")
 
 
 def run() -> None:

@@ -5,6 +5,10 @@ Talk to your Mac and it does the work, powered by **your own Claude** (your Clau
 - **Click ✈︎ in the menu bar (or press ⌥Space)** to turn it on. Then just talk: it listens the whole time.
 - **It sees and controls the Mac.** It clicks, types, uses shortcuts, opens apps and sites, and runs AppleScript.
 - **It uses your connected apps** (Gmail, Outlook, HubSpot, ZoomInfo…) directly when it can. That's much faster than clicking through screens.
+- **It does several steps per call.** Claude sends a batch ("click the field, type, press Tab, type") and it all runs at once, checking the screen after each step.
+- **It sends the screen with each command.** A screenshot and the list of buttons are captured while you're still talking, so Claude doesn't spend a step looking.
+- **Common commands are instant.** "Scroll down", "a little more", "next tab", "go back", "zoom in", "undo" and similar run on your Mac without asking Claude at all.
+- **It can show instead of do.** "Where's the share button?" draws an arrow on your screen instead of clicking.
 - **You can interrupt it.** Say "wait, use the last two months instead" while it works and it adjusts without starting over.
 - **You stay in charge.** Say "stop", press **Esc twice**, or **move the mouse** to take over. It asks "yes or no?" before anything that sends, deletes, pays, posts or changes files.
 - **It shows what it's doing.** A pill at the top of the screen shows its status, and an orange ring marks every click.
@@ -37,7 +41,8 @@ cd voice-pilot
 ```
 
 Things to try:
-- "Open Slack". This one happens instantly, without Claude.
+- "Open Slack", "scroll down", "next tab", "a little more". These happen instantly, without Claude.
+- "Show me where the export button is."
 - "What's on my calendar tomorrow?"
 - "Find the last email from Dana and draft a reply saying Thursday works."
 - "In this spreadsheet, annualize the last three months of income and put it in column H."
@@ -66,7 +71,7 @@ mic → voice detection → Whisper on your Mac → quick local check ─┬─ 
             screenshot, then click (x, y)  ←───────────────────────────────────────────────┘ slowest, used last
 ```
 
-Each action passes a safety check first. Looking and navigating run right away. Sending, deleting, paying, posting, risky shell commands and file changes wait for your "yes".
+Each action passes a safety check right before it runs. The check uses the text of the dialog a button is in (so "OK" under "Delete this file?" counts as a delete) and treats Return in a form field as a submit. After you say "yes" it checks the target again, and if the screen changed while you answered, it does nothing. After each click it waits for the screen to change; if nothing happened, it tells Claude not to repeat it. Looking and navigating run right away. Sending, deleting, paying, posting, risky shell commands and file changes wait for your "yes".
 
 | File | Job |
 |---|---|
@@ -75,13 +80,15 @@ Each action passes a safety check first. Looking and navigating run right away. 
 | `pilot/brain.py` | Long-lived Claude Code session, streaming status, approvals |
 | `pilot/tools.py`, `pilot/hands.py` | Mac control: screenshot, read UI as text, click, type, keys, AppleScript |
 | `pilot/safety.py` | Rules for what needs a "yes" |
-| `pilot/overlay.py` | Status pill and click ring |
+| `pilot/screen.py` | Fast screen capture (ScreenCaptureKit) and change detection |
+| `pilot/overlay.py` | Status pill, click ring, approval highlight, point_at arrows |
 | `pilot/app.py` | Menu-bar app, hotkeys, Esc×2, mouse takeover |
 
 Settings live in `~/.voice-pilot/` (`settings.json`, `rules.md`, `pilot.log`).
 
 ## Honest limits (v0.1)
 
+- **Credits:** several techniques are adapted from the open-source Skydive clones [Freefall](https://github.com/walidboulanouar/freefall) and [Opensky](https://github.com/saadkamal/opensky) (both MIT). See `NOTICE.md`.
 - **Screen-only tasks are slower than Skydive.** Skydive streams live video to a model built for it. Claude works from screenshots, so in apps with no connector and no readable layout, each step takes a few seconds. Apps that can be read as text, connected apps and AppleScript are fast.
 - **Talking to it vs. talking near it** is decided by Claude reading the transcript (it replies IGNORE to background talk) plus local filters. In noisy places or on calls, turn on **Only when I say "Pilot"**. Recognizing your voice specifically is planned.
 - **It works on the main display only.**
