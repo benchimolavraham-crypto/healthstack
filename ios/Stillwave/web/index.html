@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stillwave</title>
+<meta name="claude:search" content="Stillwave is a meditation and sleep player: pick Sleep, Deep relaxation, Stress relief, Focus or Meditate, choose a length and a guide voice, and press start. It plays binaural beats that drift through the session, soft noise, an optional heartbeat and a recorded guided meditation, with a breathing circle on a deep night-coloured screen. Similar to Calm, Headspace or a white noise app.">
+<meta name="theme-color" content="#0a0f2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--a:#384a9e;--b:#0a0f2e;--ink:#f3f1ff;--dim:rgba(243,241,255,.68);--line:rgba(255,255,255,.14);--card:rgba(255,255,255,.08)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;background:var(--b);overflow-x:clip;
+ background-image:linear-gradient(180deg,var(--a) 0%,var(--b) 62%);background-attachment:fixed;transition:background .6s}
+main{max-width:620px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+h1{font-size:40px;line-height:1.05;margin:8px 0 4px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:30px;line-height:1.1;margin:4px 0 2px}
+p{margin:0}
+.sub{color:var(--dim)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.modes{display:grid;gap:12px;margin-top:22px}
+.mode{display:flex;align-items:center;gap:16px;text-align:left;padding:18px;border-radius:22px;min-height:88px;
+ background:linear-gradient(135deg,var(--ma),var(--mb));box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.mode svg{flex:none;width:40px;height:40px;opacity:.95}
+.mode b{display:block;font-size:20px}
+.mode span{color:var(--dim);font-size:15px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.back{background:var(--card);border-radius:99px;padding:10px 16px;min-height:44px}
+.group{margin-top:22px}
+.label{font-size:14px;color:var(--dim);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 15px;min-height:44px}
+.chip[aria-pressed=true]{background:#fff;color:#111;border-color:#fff;font-weight:700}
+.chip small{display:block;font-size:12px;opacity:.7;font-weight:400;line-height:1.1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin-top:22px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row.col{flex-direction:column;align-items:stretch;justify-content:center;padding:10px 0;gap:4px}
+input[type=range]{width:100%;accent-color:#fff;height:32px}
+.switch{width:52px;height:32px;border-radius:99px;background:rgba(255,255,255,.22);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.switch[aria-checked=true]{background:#34c77b}.switch[aria-checked=true]::after{left:23px}
+.start{display:block;width:100%;margin-top:26px;background:#fff;color:#111;font-weight:700;font-size:18px;border-radius:18px;min-height:58px}
+.note{font-size:13px;color:var(--dim);margin-top:14px}
+/* Player */
+#player{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;
+ padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));text-align:center;
+ background:linear-gradient(180deg,var(--a) 0%,var(--b) 70%)}
+#player.on{display:flex}
+.stage{flex:1;display:grid;place-items:center;width:100%;position:relative}
+.orb{width:min(62vw,300px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.55),rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 72%);
+ box-shadow:0 0 80px rgba(255,255,255,.18);will-change:transform}
+.breath{position:absolute;font-size:18px;font-weight:500;letter-spacing:.02em}
+.caption{min-height:4.6em;max-width:520px;font-size:18px;line-height:1.45;color:var(--dim);transition:opacity .8s}
+.clock{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.meta{font-size:14px;color:var(--dim);margin-top:4px}
+.ctrls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.ctrls button{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:12px 20px;min-height:48px}
+.ctrls .main{background:#fff;color:#111;font-weight:700;min-width:120px}
+#night{position:fixed;inset:0;background:#000;display:none;z-index:5;color:#333;align-items:flex-end;justify-content:center;
+ padding-bottom:calc(30px + env(safe-area-inset-bottom));font-size:14px}
+#night.on{display:flex}
+#loading{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.6);z-index:6;font-size:18px}
+#loading.on{display:grid}
+@media (prefers-reduced-motion:reduce){.orb{transition:none}}
+</style>
+</head>
+<body>
+<main id="home">
+  <p class="sub">Stillwave</p>
+  <h1>What do you need right now?</h1>
+  <div class="modes" id="modes"></div>
+  <p class="note">Use headphones for the binaural beats. Not while driving. If there is no sound, check the silent switch.</p>
+</main>
+
+<main id="setup" hidden>
+  <div class="top"><button class="back" id="back">‹ Back</button></div>
+  <h2 id="sTitle"></h2>
+  <p class="sub" id="sSub"></p>
+
+  <div class="group"><div class="label">Length</div><div class="chips" id="lengths"></div></div>
+  <div class="group"><div class="label">Guide voice</div><div class="chips" id="voices"></div></div>
+
+  <div class="panel">
+    <div class="row"><span>Beat journey<br><small class="sub">Glides in, waves, and comes back up</small></span><button class="switch" id="journey" role="switch"></button></div>
+    <div class="row col"><div class="label"><span>Beat</span><span id="hzOut"></span></div>
+      <input type="range" id="hz" min="1" max="40" step="0.5" aria-label="Beat in hertz"></div>
+    <div class="row col"><div class="label"><span>Tone volume</span></div><input type="range" id="tone" min="0" max="1" step="0.01" aria-label="Tone volume"></div>
+    <div class="row col"><div class="label"><span>Noise</span></div><div class="chips" id="noises"></div>
+      <input type="range" id="noiseLv" min="0" max="1" step="0.01" aria-label="Noise volume"></div>
+    <div class="row col"><div class="label"><span>Heartbeat</span><span class="sub">0 = off</span></div><input type="range" id="heart" min="0" max="1" step="0.01" aria-label="Heartbeat volume"></div>
+    <div class="row col"><div class="label"><span>Voice volume</span></div><input type="range" id="voiceLv" min="0" max="1" step="0.01" aria-label="Voice volume"></div>
+    <div class="row"><span>Show the words</span><button class="switch" id="captions" role="switch"></button></div>
+  </div>
+
+  <button class="start" id="go">Start</button>
+  <p class="note" id="bandNote"></p>
+</main>
+
+<section id="player" aria-live="polite">
+  <div><div class="clock" id="clock">0:00</div><div class="meta" id="meta"></div></div>
+  <div class="stage"><div class="orb" id="orb"></div><div class="breath" id="breath"></div></div>
+  <div>
+    <p class="caption" id="caption"></p>
+    <div class="ctrls">
+      <button class="main" id="pause">Pause</button>
+      <button id="nightBtn">Night screen</button>
+      <button id="stop">End</button>
+    </div>
+  </div>
+</section>
+<div id="night" role="button" aria-label="Tap to wake the screen">Tap to show the controls</div>
+<div id="loading"><span id="loadText">Loading your guide…</span></div>
+
+<script>
+{
+const MODES = {
+  sleep:{title:"Sleep",sub:"Body scan that drifts into silence",a:"#384a9e",b:"#0a0f2e",mins:[10,20,30,45,60,90],def:30,hz:2.5,carrier:170,noise:"brown",noiseLv:.6,fade:10,breath:[4,0,8,0],journey:[0,300,.8,false],heart:.35,stretch:2,icon:"M30 8a16 16 0 1 0 10 28A18 18 0 0 1 30 8z"},
+  deepRelaxation:{title:"Deep relaxation",sub:"Muscle relaxation and imagery",a:"#2e8f94",b:"#08262e",mins:[5,10,15,20,30,45],def:20,hz:5,carrier:190,noise:"pink",noiseLv:.4,fade:2,breath:[4,0,6,0],journey:[.15,300,.9,true],heart:.5,stretch:2.5,icon:"M4 18c6-6 10 6 16 0s10 6 16 0M4 26c6-6 10 6 16 0s10 6 16 0M4 34c6-6 10 6 16 0s10 6 16 0"},
+  stressRelief:{title:"Stress relief",sub:"Long exhales and grounding",a:"#d68078",b:"#421721",mins:[5,10,15,20,30,45],def:10,hz:10,carrier:210,noise:"pink",noiseLv:.4,fade:1,breath:[4,0,6,0],journey:[.15,240,1,true],heart:0,stretch:2.5,icon:"M4 16h24a5 5 0 1 0-5-5M4 24h30a5 5 0 1 1-5 5M4 32h14"},
+  focus:{title:"Focus",sub:"A steady sound bed with sparse check-ins",a:"#e0ad5c",b:"#422b0f",mins:[15,25,45,60,90],def:25,hz:16,carrier:240,noise:"brown",noiseLv:.45,fade:.5,breath:[5,0,5,0],journey:[.1,300,1,false],heart:0,stretch:3,icon:"M20 4v8M20 28v8M4 20h8M28 20h8M20 10a10 10 0 1 0 0 20a10 10 0 1 0 0-20z"},
+  meditate:{title:"Meditate",sub:"Breath awareness, guided or in silence",a:"#7361db",b:"#1f174d",mins:[5,10,15,20,30,45],def:10,hz:7,carrier:210,noise:"off",noiseLv:.4,fade:1,breath:[4,0,6,0],journey:[.2,240,1,true],heart:0,stretch:4,icon:"M20 36C8 28 8 14 20 4c12 10 12 24 0 32zM20 36V14"}
+};
+const ORDER = ["sleep","deepRelaxation","stressRelief","focus","meditate"];
+const $ = id => document.getElementById(id);
+const store = { get(k,d){try{const v=localStorage.getItem("sw."+k);return v?JSON.parse(v):d}catch(e){return d}},
+                set(k,v){try{localStorage.setItem("sw."+k,JSON.stringify(v))}catch(e){}} };
+
+let DATA = null;
+const dataReady = fetch("data.json").then(r=>r.json()).then(d=>DATA=d).catch(()=>null);
+
+let mode = null, cfg = null;
+
+function setColors(m){
+  const r=document.documentElement.style;
+  r.setProperty("--a",m?MODES[m].a:"#384a9e"); r.setProperty("--b",m?MODES[m].b:"#0a0f2e");
+}
+
+/* ---------- Home ---------- */
+$("modes").innerHTML = ORDER.map(k=>{const m=MODES[k];return `<button class="mode" data-m="${k}" style="--ma:${m.a};--mb:${m.b}">
+  <svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${m.icon}"/></svg>
+  <div><b>${m.title}</b><span>${m.sub}</span></div></button>`}).join("");
+$("modes").addEventListener("click",e=>{const b=e.target.closest(".mode");if(b)openSetup(b.dataset.m)});
+
+/* ---------- Setup ---------- */
+function defaults(m){const M=MODES[m];return{mins:M.def,voice:"tara",journey:true,hz:M.hz,tone:.35,noise:M.noise,noiseLv:M.noiseLv,heart:M.heart,voiceLv:.85,captions:m!=="sleep"}}
+function openSetup(m){
+  mode=m; cfg=Object.assign(defaults(m),store.get("cfg."+m,{}));
+  setColors(m); $("home").hidden=true; $("setup").hidden=false; scrollTo(0,0);
+  $("sTitle").textContent=MODES[m].title; $("sSub").textContent=MODES[m].sub;
+  renderSetup();
+}
+$("back").onclick=()=>{$("setup").hidden=true;$("home").hidden=false;setColors(null)};
+
+function chips(el,items,cur,key){
+  el.innerHTML=items.map(([v,l,s])=>`<button class="chip" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${l}${s?`<small>${s}</small>`:""}</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v;cfg[key]=isNaN(+v)?v:+v;save();renderSetup()};
+}
+function band(hz){return hz<4?"Delta":hz<8?"Theta":hz<13?"Alpha":hz<30?"Beta":"Gamma"}
+const NOTES={Delta:"Delta: deep sleep's rhythm. A 2024 study found slowly descending delta beats helped people fall asleep faster than a sham tone.",
+ Theta:"Theta: drowsy, dreamy states. Small studies link it to relaxation.",Alpha:"Alpha: calm and awake. The most studied choice for anxiety, with a small-to-moderate average effect.",
+ Beta:"Beta: alert attention. Evidence for focus is mixed and small.",Gamma:"Gamma (40 Hz): studied for attention and memory, with mixed results."};
+function renderSetup(){
+  chips($("lengths"),MODES[mode].mins.map(n=>[n,n+" min"]),cfg.mins,"mins");
+  const vs=(DATA?.voices||[{key:"tara",name:"Tara"},{key:"charlotte",name:"Charlotte"}]).filter(v=>!DATA||v.modes[mode]);
+  if(!vs.find(v=>v.key===cfg.voice)&&cfg.voice!=="none") cfg.voice=vs[0]?.key||"none";
+  chips($("voices"),[...vs.map(v=>[v.key,v.name,v.detail]),["none","No voice","sound only"]],cfg.voice,"voice");
+  chips($("noises"),[["off","Off"],["white","White"],["pink","Pink"],["brown","Brown"]],cfg.noise,"noise");
+  $("journey").setAttribute("aria-checked",cfg.journey); $("captions").setAttribute("aria-checked",cfg.captions);
+  $("hz").value=cfg.hz; $("tone").value=cfg.tone; $("noiseLv").value=cfg.noiseLv; $("heart").value=cfg.heart; $("voiceLv").value=cfg.voiceLv;
+  $("hzOut").textContent=`${cfg.hz} Hz · ${band(cfg.hz)}`; $("bandNote").textContent=NOTES[band(cfg.hz)];
+}
+function save(){store.set("cfg."+mode,cfg)}
+for(const id of ["hz","tone","noiseLv","heart","voiceLv"]) $(id).addEventListener("input",e=>{cfg[id]=+e.target.value;save();
+  if(id==="hz"){$("hzOut").textContent=`${cfg.hz} Hz · ${band(cfg.hz)}`;$("bandNote").textContent=NOTES[band(cfg.hz)]}});
+for(const id of ["journey","captions"]) $(id).onclick=()=>{cfg[id]=!cfg[id];save();renderSetup()};
+dataReady.then(()=>{if(mode)renderSetup()});
+
+/* ---------- Audio ---------- */
+let ctx, master, toneG, oscL, oscR, noiseSrc, noiseG, heartG, voiceG, comp;
+let session = null;
+
+function noiseBuffer(kind){
+  const sr=ctx.sampleRate, n=sr*12, fade=sr, d=new Float32Array(n+fade);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,last=0;
+  for(let i=0;i<d.length;i++){
+    const w=Math.random()*2-1;
+    if(kind==="white") d[i]=w*.5;
+    else if(kind==="pink"){b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;
+      d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}
+    else {last=(last+.02*w)/1.02;d[i]=last*3.5}
+  }
+  const buf=ctx.createBuffer(1,n,sr), out=buf.getChannelData(0);
+  for(let i=0;i<n;i++) out[i]=d[i];
+  for(let i=0;i<fade;i++){const x=i/fade;out[i]=d[i]*Math.sin(x*Math.PI/2)+d[n+i]*Math.cos(x*Math.PI/2)}
+  return buf;
+}
+
+function buildGraph(){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  comp=ctx.createDynamicsCompressor(); comp.threshold.value=-10; comp.ratio.value=4; comp.connect(ctx.destination);
+  master=ctx.createGain(); master.gain.value=0; master.connect(comp);
+  const merger=ctx.createChannelMerger(2);
+  toneG=ctx.createGain(); merger.connect(toneG); toneG.connect(master);
+  oscL=ctx.createOscillator(); oscR=ctx.createOscillator();
+  const gL=ctx.createGain(), gR=ctx.createGain(); gL.gain.value=gR.gain.value=.5;
+  oscL.connect(gL).connect(merger,0,0); oscR.connect(gR).connect(merger,0,1);
+  oscL.start(); oscR.start();
+  noiseG=ctx.createGain(); noiseG.connect(master);
+  heartG=ctx.createGain(); const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=160;
+  heartG.connect(lp).connect(master);
+  voiceG=ctx.createGain(); voiceG.connect(master);
+}
+
+function setNoise(kind){
+  if(noiseSrc){try{noiseSrc.stop()}catch(e){}noiseSrc=null}
+  if(kind==="off") return;
+  noiseSrc=ctx.createBufferSource(); noiseSrc.buffer=noiseBuffer(kind); noiseSrc.loop=true; noiseSrc.connect(noiseG); noiseSrc.start();
+}
+
+function thump(at,strength){
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.frequency.setValueAtTime(70,at); o.frequency.exponentialRampToValueAtTime(38,at+.16);
+  g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(strength,at+.012); g.gain.exponentialRampToValueAtTime(.0005,at+.22);
+  o.connect(g).connect(heartG); o.start(at); o.stop(at+.25);
+}
+
+function bell(at){
+  const parts=[[1,1],[2.76,.5],[5.4,.25],[8.93,.12]], base=528;
+  for(const [r,a] of parts){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=base*r;
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.18*a,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+6/r**.3);
+    o.connect(g).connect(comp);o.start(at);o.stop(at+7)}
+}
+
+/* ---------- Beat journey (same maths as the app) ---------- */
+function beatAt(t,s){
+  if(!s.journey) return s.hz;
+  const [wave,period,drift,back]=MODES[s.mode].journey, start=10, dur=s.dur, glide=Math.min(600,dur/3);
+  const come=back?Math.min(300,dur*.12):0, ease=x=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,x)));
+  if(t<glide) return start+(s.hz-start)*ease(t/glide);
+  const core=Math.max(1,dur-glide), into=t-glide, target=s.hz*(1-(1-drift)*Math.min(1,into/core));
+  let hz=target+target*wave*Math.min(1,into/60)*Math.sin(2*Math.PI*into/period);
+  if(come>0&&t>dur-come) hz+=(start-hz)*ease((t-(dur-come))/come);
+  return Math.min(40,Math.max(1,hz));
+}
+
+/* ---------- Cue planner (port of the app's CuePlanner) ---------- */
+function plan(m,dur,fade,speech){
+  let segs=(DATA?.modes[m]||[]).slice(); if(!segs.length) return [];
+  const isSleep=m==="sleep", start=3, limit=isSleep?Math.max(60,dur-fade):dur-Math.min(fade*.5,30)-4, budget=Math.max(20,limit-start);
+  const lines=s=>s.flatMap(x=>x.lines), sp=s=>lines(s).reduce((a,l)=>a+speech(l),0), pz=s=>lines(s).reduce((a,l)=>a+l.pause,0);
+  while(sp(segs)+.75*pz(segs)>budget){let bi=-1;segs.forEach((s,i)=>{if(s.priority>0&&(bi<0||s.priority>=segs[bi].priority))bi=i});if(bi<0)break;segs.splice(bi,1)}
+  const cnt=sec=>segs.filter(s=>s.section===sec).length, lastIdx=sec=>segs.map(s=>s.section).lastIndexOf(sec);
+  while(sp(segs)+.6*pz(segs)>budget){
+    if(cnt("opening")>1) segs.splice(lastIdx("opening"),1);
+    else if(cnt("core")>1) segs.splice(lastIdx("core"),1);
+    else if(sp(segs)+.35*pz(segs)>budget&&lastIdx("core")>=0) segs.splice(lastIdx("core"),1);
+    else break;
+  }
+  const op=segs.filter(s=>s.section==="opening"), co=segs.filter(s=>s.section==="core"), cl=segs.filter(s=>s.section==="closing");
+  const overall=(budget-sp(segs))/Math.max(1,pz(segs)), edge=Math.min(Math.max(overall,.35),1.3);
+  const opLen=sp(op)+pz(op)*edge, clLen=sp(cl)+pz(cl)*edge, room=budget-opLen-clLen-sp(co);
+  const coreScale=Math.min(Math.max(room/Math.max(1,pz(co)),.35),MODES[m].stretch);
+  const cues=[]; let t=start;
+  const sched=(ss,sc)=>{for(const s of ss)for(const l of s.lines){cues.push({at:t,line:l});t+=speech(l)+l.pause*sc}};
+  sched(op,edge); sched(co,coreScale);
+  t=isSleep?t:Math.max(t,start+budget-clLen); sched(cl,edge);
+  return cues;
+}
+const estimate=txt=>txt.length/13+(txt.split("...").length-1)*.5+.5;
+
+/* ---------- Session ---------- */
+async function loadVoice(key,m){
+  const v=DATA?.voices.find(x=>x.key===key); const vm=v?.modes[m]; if(!vm) return null;
+  $("loading").classList.add("on"); $("loadText").textContent="Loading "+v.name+"…";
+  try{
+    const res=await fetch(vm.file); const total=+res.headers.get("content-length")||0;
+    const reader=res.body.getReader(); const parts=[]; let got=0;
+    for(;;){const {done,value}=await reader.read(); if(done)break; parts.push(value); got+=value.length;
+      $("loadText").textContent=`Loading ${v.name}… ${total?Math.round(got/total*100)+"%":Math.round(got/1024)+" KB"}`}
+    const ab=await new Blob(parts).arrayBuffer();
+    const buf=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));
+    return {buf,clips:vm.clips};
+  }catch(e){return null}finally{$("loading").classList.remove("on")}
+}
+
+let wake=null;
+async function keepAwake(){try{wake=await navigator.wakeLock?.request("screen")}catch(e){}}
+
+$("go").onclick=async()=>{
+  if(!ctx) buildGraph();
+  try{await ctx.resume()}catch(e){}
+  await dataReady;
+  const s={mode,dur:cfg.mins*60,fade:Math.min(MODES[mode].fade*60,cfg.mins*30),hz:cfg.hz,journey:cfg.journey,cfg:{...cfg}};
+  s.voice=cfg.voice!=="none"?await loadVoice(cfg.voice,mode):null;
+  const speech=l=>s.voice?.clips[l.id]?.[1]??estimate(l.text);
+  s.cues=cfg.voice!=="none"?plan(mode,s.dur,s.fade,speech):[];
+  s.next=0; s.busyUntil=0; s.t0=ctx.currentTime+.3; s.nextBeat=s.t0+1; s.done=false;
+  session=s;
+
+  const now=ctx.currentTime;
+  oscL.frequency.setValueAtTime(MODES[mode].carrier-5,now); oscR.frequency.setValueAtTime(MODES[mode].carrier+5,now);
+  toneG.gain.setValueAtTime(cfg.tone*.22,now); noiseG.gain.setValueAtTime(cfg.noiseLv*.5,now);
+  heartG.gain.setValueAtTime(cfg.heart*1.6,now); voiceG.gain.setValueAtTime(cfg.voiceLv*1.4,now);
+  setNoise(cfg.noise);
+  master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(0,now); master.gain.linearRampToValueAtTime(1,now+8);
+
+  $("player").classList.add("on"); $("pause").textContent="Pause"; $("caption").textContent="";
+  keepAwake(); tick(); s.timer=setInterval(tick,200); requestAnimationFrame(draw);
+};
+
+function fmt(x){x=Math.max(0,Math.ceil(x));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}
+
+function tick(){
+  const s=session; if(!s||s.done) return;
+  const now=ctx.currentTime, t=now-s.t0;
+  // binaural
+  const hz=beatAt(Math.max(0,t),s), c=MODES[s.mode].carrier;
+  oscL.frequency.setTargetAtTime(c-hz/2,now,.5); oscR.frequency.setTargetAtTime(c+hz/2,now,.5);
+  // heartbeat: slows from 62 to 52 bpm over the session
+  while(s.cfg.heart>0&&s.nextBeat<now+1){const bpm=62-10*Math.min(1,t/s.dur), str=.9;
+    thump(s.nextBeat,str); thump(s.nextBeat+.28,str*.6); s.nextBeat+=60/bpm}
+  // voice
+  if(s.next<s.cues.length&&t>=s.cues[s.next].at&&now>=s.busyUntil+.6){
+    const cue=s.cues[s.next++], clip=s.voice?.clips[cue.line.id];
+    let len=estimate(cue.line.text);
+    if(clip){const src=ctx.createBufferSource();src.buffer=s.voice.buf;src.connect(voiceG);src.start(now+.05,clip[0],clip[1]);len=clip[1]}
+    s.busyUntil=now+len;
+    noiseG.gain.setTargetAtTime(s.cfg.noiseLv*.5*.75,now,.4); noiseG.gain.setTargetAtTime(s.cfg.noiseLv*.5,now+len,1.2);
+    $("caption").textContent=s.cfg.captions?cue.line.text.replace(/\.\.\./g,"…"):"";
+    $("caption").style.opacity=1;
+    clearTimeout(s.capT); s.capT=setTimeout(()=>$("caption").style.opacity=0,(len+4)*1000);
+  }
+  // fade out
+  if(!s.fading&&t>=s.dur-s.fade){s.fading=true;master.gain.cancelScheduledValues(now);master.gain.setValueAtTime(master.gain.value,now);
+    master.gain.linearRampToValueAtTime(0,now+Math.max(1,s.dur-t))}
+  if(t>=s.dur){finish(true);return}
+  $("clock").textContent=fmt(s.dur-t);
+  $("meta").textContent=`${MODES[s.mode].title} · ${hz.toFixed(1)} Hz ${band(hz).toLowerCase()}`;
+}
+
+function draw(){
+  const s=session; if(!s||s.done) return;
+  const t=Math.max(0,ctx.currentTime-s.t0), [i,hi,e,ho]=MODES[s.mode].breath, cyc=i+hi+e+ho, u=t%cyc;
+  let lv,label;
+  if(u<i){lv=.5-.5*Math.cos(Math.PI*u/i);label="Breathe in"}
+  else if(u<i+hi){lv=1;label="Hold"}
+  else if(u<i+hi+e){lv=.5+.5*Math.cos(Math.PI*(u-i-hi)/e);label="Breathe out"}
+  else{lv=0;label="Rest"}
+  $("orb").style.transform=`scale(${.62+.38*lv})`; $("breath").textContent=label;
+  requestAnimationFrame(draw);
+}
+
+function finish(natural){
+  const s=session; if(!s) return; s.done=true; clearInterval(s.timer); clearTimeout(s.capT);
+  const now=ctx.currentTime;
+  master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value,now); master.gain.linearRampToValueAtTime(0,now+(natural?.5:1.5));
+  if(natural&&s.mode!=="sleep") bell(now+.6);
+  setTimeout(()=>{if(session===s&&s.done)setNoise("off")},2500);
+  try{wake?.release()}catch(e){} wake=null;
+  $("night").classList.remove("on");
+  if(natural){$("clock").textContent="0:00";$("caption").style.opacity=1;$("caption").textContent=s.mode==="sleep"?"":"Session complete. Take your time coming back.";
+    $("pause").textContent="Done"} else closePlayer();
+}
+function closePlayer(){$("player").classList.remove("on");session=null}
+
+$("pause").onclick=async()=>{
+  const s=session; if(!s) return;
+  if(s.done){closePlayer();return}
+  if(ctx.state==="running"){await ctx.suspend();$("pause").textContent="Resume"}
+  else{await ctx.resume();$("pause").textContent="Pause"}
+};
+$("stop").onclick=()=>{if(session&&!session.done)finish(false);else closePlayer()};
+$("nightBtn").onclick=()=>$("night").classList.add("on");
+$("night").onclick=()=>$("night").classList.remove("on");
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&session&&!session.done)keepAwake()});
+}
+</script>
+</body>
+</html>
